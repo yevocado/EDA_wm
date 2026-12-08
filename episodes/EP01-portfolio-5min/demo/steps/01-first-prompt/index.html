@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>홍길동 | 포트폴리오</title>
+  <style>
+    :root {
+      --bg: #FFF8F0;
+      --surface: #FFFFFF;
+      --text: #2F2A26;
+      --text-sub: #6B625B;
+      --text-faint: #9A8F86;
+      --accent: #E2825A;
+      --accent-text: #FFFFFF;
+      --accent-hover: #CC6C45;
+      --link: #D0693F;
+      --soft: #FCEADC;
+      --line: #F1E2D3;
+      --chart-1: #E2825A;
+      --chart-2: #F2B79C;
+      --chart-3: #F7DCCB;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕", "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 32px;
+    }
+
+    /* 상단 소개 */
+    .hero {
+      padding: 120px 0 96px;
+      text-align: center;
+    }
+
+    .hero h1 {
+      font-size: 56px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .hero .tagline {
+      margin-top: 16px;
+      font-size: 22px;
+      color: var(--text-sub);
+    }
+
+    .btn {
+      display: inline-block;
+      margin-top: 40px;
+      padding: 14px 36px;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-weight: 700;
+      text-decoration: none;
+      border-radius: 999px;
+    }
+
+    .btn:hover {
+      background: var(--accent-hover);
+    }
+
+    /* 공통 섹션 */
+    section {
+      padding: 64px 0;
+    }
+
+    .section-title {
+      font-size: 28px;
+      font-weight: 800;
+      margin-bottom: 28px;
+    }
+
+    .section-title::after {
+      content: "";
+      display: block;
+      width: 40px;
+      height: 4px;
+      margin-top: 10px;
+      background: var(--accent);
+      border-radius: 2px;
+    }
+
+    /* 자기소개 */
+    .about p {
+      max-width: 720px;
+      font-size: 18px;
+      color: var(--text-sub);
+    }
+
+    /* 프로젝트 */
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      padding: 20px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+    }
+
+    .thumb {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 140px;
+      margin-bottom: 20px;
+      background: var(--soft);
+      border-radius: 12px;
+    }
+
+    .thumb svg {
+      width: 75%;
+      height: 110px;
+    }
+
+    .c1 { fill: var(--chart-1); }
+    .c2 { fill: var(--chart-2); }
+    .c3 { fill: var(--chart-3); }
+    .line-c1 { fill: none; stroke: var(--chart-1); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+    .grid-line { stroke: var(--surface); stroke-width: 2; }
+    .ring { fill: none; stroke-width: 16; }
+
+    .card h3 {
+      font-size: 20px;
+      margin-bottom: 8px;
+    }
+
+    .card p {
+      font-size: 15px;
+      color: var(--text-sub);
+    }
+
+    .card .tools {
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--text-faint);
+    }
+
+    .card .more {
+      margin-top: auto;
+      padding-top: 16px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--link);
+      text-decoration: none;
+    }
+
+    /* 연락처 */
+    .contact-box {
+      padding: 56px 32px;
+      text-align: center;
+      background: var(--soft);
+      border-radius: 24px;
+    }
+
+    .contact-box h2 {
+      font-size: 28px;
+      font-weight: 800;
+    }
+
+    .contact-box p {
+      margin-top: 8px;
+      color: var(--text-sub);
+    }
+
+    .contact-box .email {
+      display: inline-block;
+      margin-top: 16px;
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--link);
+      text-decoration: none;
+    }
+
+    footer {
+      padding: 48px 0;
+      text-align: center;
+      font-size: 14px;
+      color: var(--text-faint);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 상단 소개 -->
+  <header class="hero">
+    <div class="container">
+      <h1>홍길동</h1>
+      <p class="tagline">아이디어를 웹으로 만드는 개발자</p>
+      <a class="btn" href="#projects">프로젝트 보기</a>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- 자기소개 -->
+    <section class="about" id="about">
+      <h2 class="section-title">자기소개</h2>
+      <p>
+        안녕하세요, 홍길동입니다.
+        사용하기 쉽고 보기 좋은 웹 서비스를 만드는 일을 좋아합니다.
+        작은 아이디어도 직접 만들어 보면서 꾸준히 배우고 있습니다.
+      </p>
+    </section>
+
+    <!-- 프로젝트 -->
+    <section class="projects" id="projects">
+      <h2 class="section-title">프로젝트</h2>
+      <div class="projects-grid">
+
+        <article class="card">
+          <div class="thumb">
+            <svg viewBox="0 0 200 110" role="img" aria-label="할 일 목록 그림">
+              <rect class="c1" x="30" y="18" width="16" height="16" rx="4"></rect>
+              <rect class="c2" x="56" y="22" width="110" height="8" rx="4"></rect>
+              <rect class="c1" x="30" y="47" width="16" height="16" rx="4"></rect>
+              <rect class="c2" x="56" y="51" width="84" height="8" rx="4"></rect>
+              <rect class="c3" x="30" y="76" width="16" height="16" rx="4"></rect>
+              <rect class="c3" x="56" y="80" width="96" height="8" rx="4"></rect>
+            </svg>
+          </div>
+          <h3>할 일 관리 앱</h3>
+          <p>오늘 할 일을 적고 완료 표시를 할 수 있는 간단한 할 일 관리 앱입니다.</p>
+          <p class="tools">사용 도구: HTML, CSS, JavaScript</p>
+          <a class="more" href="#">자세히 보기 (준비 중)</a>
+        </article>
+
+        <article class="card">
+          <div class="thumb">
+            <svg viewBox="0 0 200 110" role="img" aria-label="해와 구름 그림">
+              <circle class="c1" cx="82" cy="45" r="24"></circle>
+              <circle class="c3" cx="110" cy="66" r="20"></circle>
+              <circle class="c3" cx="134" cy="60" r="24"></circle>
+              <rect class="c3" x="92" y="64" width="66" height="24" rx="12"></rect>
+            </svg>
+          </div>
+          <h3>날씨 알림 서비스</h3>
+          <p>지역을 고르면 오늘의 날씨와 옷차림을 알려 주는 서비스입니다.</p>
+          <p class="tools">사용 도구: JavaScript, 날씨 API</p>
+          <a class="more" href="#">자세히 보기 (준비 중)</a>
+        </article>
+
+        <article class="card">
+          <div class="thumb">
+            <svg viewBox="0 0 200 110" role="img" aria-label="블로그 글 그림">
+              <rect class="c1" x="40" y="16" width="120" height="14" rx="4"></rect>
+              <rect class="c2" x="40" y="42" width="120" height="7" rx="3.5"></rect>
+              <rect class="c2" x="40" y="58" width="104" height="7" rx="3.5"></rect>
+              <rect class="c2" x="40" y="74" width="112" height="7" rx="3.5"></rect>
+              <rect class="c3" x="40" y="90" width="70" height="7" rx="3.5"></rect>
+            </svg>
+          </div>
+          <h3>개인 블로그</h3>
+          <p>공부한 내용을 정리해 올리는 개인 블로그입니다.</p>
+          <p class="tools">사용 도구: HTML, CSS</p>
+          <a class="more" href="#">자세히 보기 (준비 중)</a>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- 연락처 -->
+    <section class="contact" id="contact">
+      <div class="contact-box">
+        <h2>같이 일해요</h2>
+        <p>궁금한 점이 있다면 편하게 메일 주세요.</p>
+        <a class="email" href="mailto:your-email@example.com">your-email@example.com</a>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    © <span id="year">2026</span> 홍길동
+  </footer>
+
+  <script>
+    // 푸터의 연도를 올해로 자동 표시
+    document.getElementById("year").textContent = new Date().getFullYear();
+  </script>
+
+</body>
+</html>
