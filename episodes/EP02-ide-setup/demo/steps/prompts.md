@@ -42,7 +42,7 @@ curl -fsSL https://claude.ai/install.sh | bash
 irm https://claude.ai/install.ps1 | iex
 ```
 
-설치가 끝나면 확인.
+설치 중엔 아무것도 안 움직여 보여도 기다리세요. 설치가 끝나면(`Claude Code successfully installed!`) 터미널 창을 새로 열고 확인.
 
 ```
 claude --version
@@ -78,8 +78,11 @@ claude --version
 claude
 ```
 
-처음 켜면 화면 색 고르기 → 로그인 → 보안 안내 → **"이 폴더를 믿나요?"**가 차례로 나와요.
-마지막 화면은 그냥 엔터 치면 꺼져요. **화살표 ↓ 한 번 → `Yes, I trust this folder` → 엔터.**
+- **1편을 따라 한 분:** 1편에서 이 폴더를 이미 믿는다고 골랐다면 아래 화면 없이 바로 입력칸이 떠요.
+- **처음 켜는 분:** 화면 색 고르기 → 로그인 → 보안 안내 → 터미널 설정(그냥 엔터) → **"이 폴더를 믿나요?"**가 차례로 나와요. [확인 필요: 터미널 설정 화면(`Use Claude Code's terminal setup?`)이 실제 VS Code에서 나오는지]
+  마지막 화면은 그냥 엔터 치면 꺼져요. **화살표 ↓ 한 번 → `Yes, I trust this folder` → 엔터.**
+
+켜지면 맨 위에 지금 폴더 위치가 나와요. 끝이 `my-portfolio`면 맞게 켠 거예요.
 
 ---
 
