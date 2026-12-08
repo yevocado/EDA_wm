@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EP02 숏폼 1 — IDE가 뭐야? (9:16, 45초)</title>
+<!--
+  비개발자 제로베이스 EP.2 · 숏폼 1 "IDE가 뭐야?" 모션그래픽 (1080×1920, 45초)
+  - 대본: episodes/EP02-ide-setup/shorts.md 숏폼 1
+  - 비유: IDE = 작업실. 책상(보고 고치기) / 선반(파일철) / 창구(터미널). 작업실 그림은 오리지널 일러스트이고
+    VS Code 화면·로고, Anthropic/Claude 로고·마스코트는 그리지 않는다.
+  - 모든 움직임은 GSAP 타임라인 시간 t의 함수 (Date.now / Math.random 없음).
+  - 기본: 열면 바로 재생, 끝나면 처음부터 반복. Space 일시정지, R 처음부터, H 스크럽 막대.
+  - ?debug=1 스크럽 막대 · ?clean=1 자동 재생 안 함(내보내기용) · ?t=12.5 그 시점에 멈춤
+  - ?noeng=1  "Integrated Development Environment" 줄 숨김 ([확인 필요] factcheck #38 확인 전이면)
+  - ?slot=1   0:32~0:40에 작업실 그림 대신 "녹화본 자리" 틀을 보여줌 (편집에서 VS Code 녹화본을 그 아래 깔 때)
+  - ?teaser=1 마지막 자막을 "EP.2 곧 공개"로 (롱폼 공개 전 예고판)
+  - 내보내기 인터페이스: window.OPENER = { tl, DURATION, seek(t), ready }
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;800;900&family=JetBrains+Mono:wght@500;700&display=block" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<style>
+:root{
+  --ink:#1C1517;          /* 채널 배경 */
+  --coral:#E2825A;
+  --peri:#8C98F2;
+  --cream:#F6EEE7;
+  --cream-dim:rgba(246,238,231,.62);
+  --kr:'Noto Sans KR',sans-serif;
+  --mono:'JetBrains Mono','Noto Sans KR',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#0E0A0B}
+body{font-family:var(--kr);color:var(--cream);-webkit-font-smoothing:antialiased}
+
+#stage{position:absolute;left:50%;top:50%;width:1080px;height:1920px;
+  transform-origin:50% 50%;overflow:hidden;background:var(--ink)}
+
+/* ---------- 배경: 웜톤 다크 + 은은한 빛 + 천천히 도는 링 + 그레인 ---------- */
+#bg{position:absolute;inset:0;overflow:hidden;
+  background:
+    radial-gradient(70% 38% at 50% 28%, #2C2023 0%, rgba(44,32,35,0) 70%),
+    radial-gradient(90% 40% at 50% 100%, #231A1C 0%, rgba(35,26,28,0) 70%),
+    linear-gradient(180deg,#1E1618 0%,#1C1517 45%,#191314 100%)}
+.glow{position:absolute;border-radius:50%;filter:blur(110px);will-change:transform,opacity}
+#gC{left:-160px;top:120px;width:860px;height:760px;
+  background:radial-gradient(circle,rgba(226,130,90,.62),rgba(226,130,90,0) 68%)}
+#gP{left:400px;top:260px;width:900px;height:800px;
+  background:radial-gradient(circle,rgba(140,152,242,.6),rgba(140,152,242,0) 68%)}
+#gL{left:140px;top:1180px;width:800px;height:600px;
+  background:radial-gradient(circle,rgba(226,130,90,.16),rgba(226,130,90,0) 70%)}
+.ring{position:absolute;left:540px;top:510px;border-radius:50%;pointer-events:none}
+#ring1{width:1180px;height:1180px;border:2px dashed rgba(246,238,231,.07)}
+#ring2{width:820px;height:820px;border:1px solid rgba(140,152,242,.10)}
+#ring2::after{content:"";position:absolute;left:50%;top:-6px;width:12px;height:12px;margin-left:-6px;
+  border-radius:50%;background:rgba(140,152,242,.45);box-shadow:0 0 18px rgba(140,152,242,.6)}
+#grain{position:absolute;inset:-120px;opacity:.06;mix-blend-mode:overlay;pointer-events:none;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+
+/* ---------- 카메라 리그 ---------- */
+#world{position:absolute;inset:0;transform-origin:540px 540px}
+
+/* ---------- 유리 카드 (x 120~960, y 220~800) ---------- */
+.card{position:absolute;left:120px;top:220px;width:840px;height:580px;border-radius:30px;
+  transform-origin:50% 50%;will-change:transform,opacity}
+.card .skin{position:absolute;inset:0;border-radius:30px;overflow:hidden;
+  background:radial-gradient(120% 80% at 0% 0%,rgba(226,130,90,.10),rgba(226,130,90,0) 60%),linear-gradient(160deg,#35292C,#1F1719);
+  border:1.5px solid rgba(246,238,231,.13);
+  box-shadow:0 46px 90px rgba(0,0,0,.55),0 10px 24px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.09);
+  backdrop-filter:blur(16px)}
+.card .skin::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:6;border-radius:30px;
+  background:linear-gradient(125deg,rgba(255,255,255,.07),rgba(255,255,255,0) 34%)}
+.card .shade{position:absolute;inset:0;border-radius:30px;background:#120D0E;opacity:0;pointer-events:none;z-index:8}
+/* 제목줄: 글자·칩은 y 270 아래(위 250px 안전영역)에 오도록 위쪽 여백 30px */
+.bar{position:absolute;left:0;right:0;top:0;height:118px;display:flex;align-items:center;padding:30px 34px 0 30px;gap:16px;
+  border-bottom:1px solid rgba(246,238,231,.08)}
+.dots{display:flex;gap:10px;flex:none;margin-right:6px}
+.dots i{width:16px;height:16px;border-radius:50%;background:rgba(246,238,231,.22)}
+.dots i:first-child{background:rgba(226,130,90,.85)}
+.dots i:nth-child(2){background:rgba(246,238,231,.35)}
+.dots i:last-child{background:rgba(140,152,242,.8)}
+
+/* 칩 */
+.chip{display:inline-flex;align-items:center;gap:10px;height:48px;padding:0 20px;border-radius:999px;
+  font:700 28px/1 var(--kr);white-space:nowrap;color:var(--cream);
+  background:rgba(28,21,23,.86);border:1.5px solid rgba(246,238,231,.18);
+  box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.chip .d{width:12px;height:12px;border-radius:50%;flex:none}
+
+/* ---------- 작업실 카드 ---------- */
+#room .zoomer{position:absolute;inset:0;transform-origin:539px 470px}
+#room .skin{background:linear-gradient(160deg,#2E2326,#1D1517)}
+#roomArt{position:absolute;inset:0;width:840px;height:580px}
+#bp{transform-box:fill-box;transform-origin:50% 100%}
+.zlabel{position:absolute;z-index:4}
+.zlabel .d{background:var(--coral);box-shadow:0 0 10px rgba(226,130,90,.8)}
+#lbDesk{left:290px;top:62px}
+#lbShelf{left:16px;top:474px}
+#lbWin{left:556px;top:396px}
+#lbWin .d{background:var(--peri);box-shadow:0 0 10px rgba(140,152,242,.8)}
+.slabel{position:absolute;z-index:5;height:62px;padding:0 26px;font-size:36px;font-weight:800;border:2.5px solid var(--coral)}
+#sS{left:62px;top:220px}
+#sD{left:470px;top:150px}
+#sW{left:476px;top:430px}
+#hlArt{position:absolute;inset:0;width:840px;height:580px;z-index:3;pointer-events:none}
+#hlArt rect{fill:none;stroke:var(--coral);stroke-width:7;stroke-linecap:round;stroke-dasharray:1 1;
+  filter:drop-shadow(0 0 10px rgba(226,130,90,.7))}
+#slot{position:absolute;left:0;right:0;top:15px;height:550px;border-radius:24px;z-index:2;
+  border:3px dashed rgba(246,238,231,.35);background:rgba(12,9,10,.6);
+  display:flex;align-items:center;justify-content:center;font:700 32px/1 var(--kr);color:var(--cream-dim)}
+
+/* ---------- 터미널 카드 (= 창구) ---------- */
+.tt{font:800 32px/1 var(--kr);color:var(--cream);letter-spacing:-.01em;white-space:nowrap}
+.path{font:500 28px/1 var(--mono);color:rgba(246,238,231,.5);white-space:nowrap}
+.status{position:relative;margin-left:auto;width:140px;height:48px;flex:none}
+.status .chip{position:absolute;right:0;top:0}
+#cWin{border-color:rgba(226,130,90,.75)}
+#cWin .d{background:var(--coral);box-shadow:0 0 12px var(--coral)}
+.tbody{position:absolute;left:0;right:0;top:118px;bottom:0}
+.log{position:absolute;left:30px;right:30px;top:18px;height:304px;overflow:hidden;
+  -webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,0) 0,#000 50px,#000 100%);mask-image:linear-gradient(180deg,rgba(0,0,0,0) 0,#000 50px,#000 100%)}
+.ln{position:absolute;left:0;right:0;height:60px;display:flex;align-items:center;gap:14px;white-space:nowrap}
+.ln .gt{font:700 32px/1 var(--mono);color:var(--coral)}
+.ln .me{font:700 32px/1 var(--kr);color:var(--cream)}
+.ln .ad{width:12px;height:12px;border-radius:50%;background:var(--peri);opacity:.8;flex:none;margin:0 6px 0 4px}
+.ln .bar2{height:16px;border-radius:8px;background:rgba(246,238,231,.24);flex:none}
+.input{position:absolute;left:24px;right:24px;top:340px;height:86px;border-radius:22px;display:flex;align-items:center;gap:16px;padding:0 26px;
+  background:rgba(12,9,10,.55);border:1.5px solid rgba(246,238,231,.16);box-shadow:inset 0 2px 10px rgba(0,0,0,.35)}
+.input .gt{font:700 34px/1 var(--mono);color:var(--coral)}
+.typed{font:700 34px/1 var(--kr);color:var(--cream);white-space:pre}
+.caret{display:inline-block;width:4px;height:40px;margin-left:-10px;border-radius:2px;background:var(--coral);box-shadow:0 0 12px rgba(226,130,90,.7)}
+
+/* 종이 3장 + 물음표 */
+.pw{position:absolute;left:836px;width:100px;height:125px}
+#pw1{top:300px}#pw2{top:458px}#pw3{top:616px}
+.pw svg{width:100px;height:125px;opacity:.5;filter:blur(1.2px)}
+#qm{position:absolute;left:770px;top:420px;width:62px;height:140px;display:flex;align-items:center;justify-content:center;
+  font:900 104px/1 var(--kr);color:var(--coral);text-shadow:0 6px 24px rgba(0,0,0,.5)}
+#qm span{display:inline-block}
+
+/* ---------- 큰 글자 (IDE가 뭐야? / IDE = 작업실 / 풀네임) ---------- */
+.plate{position:absolute;left:150px;width:780px;border-radius:32px;
+  background:rgba(20,14,15,.8);border:1.5px solid rgba(246,238,231,.14);
+  box-shadow:0 30px 70px rgba(0,0,0,.5);backdrop-filter:blur(10px)}
+#plA{top:336px;height:200px}
+#plC{top:310px;height:380px}
+.big{position:absolute;left:120px;width:840px;top:366px;height:140px;display:flex;align-items:center;justify-content:center;
+  font:900 116px/1 var(--kr);letter-spacing:-.03em;color:#fff;white-space:nowrap;
+  text-shadow:0 6px 22px rgba(0,0,0,.55),0 2px 3px rgba(0,0,0,.6)}
+.big em{font-style:normal;color:var(--coral)}
+.big .eq{margin:0 .22em;color:rgba(246,238,231,.75);font-weight:800}
+#tC{font-size:170px;top:350px;height:170px}
+.nm{position:absolute;left:120px;width:840px;display:flex;justify-content:center;white-space:nowrap}
+.nm .w{position:relative;display:inline-block}
+.nm .strike{position:absolute;left:-10px;right:-10px;top:52%;height:5px;margin-top:-2px;border-radius:3px;background:var(--coral);
+  transform-origin:0 50%;transform:scaleX(0);box-shadow:0 0 10px rgba(226,130,90,.6)}
+#eng{top:540px;font:700 32px/1.2 var(--kr);color:var(--cream-dim)}
+#kor{top:596px;font:800 42px/1.2 var(--kr);color:var(--cream)}
+
+/* VS Code · 무료 칩 */
+#vsChips{position:absolute;left:146px;top:276px;display:flex;gap:12px;z-index:12}
+#cVS{border-color:rgba(140,152,242,.8)}
+#cVS .d{background:var(--peri)}
+#cFree{border-color:rgba(226,130,90,.8)}
+#cFree .d{background:var(--coral)}
+
+/* EP 칩 */
+#ep{position:absolute;right:160px;top:768px;z-index:22;border-color:rgba(226,130,90,.8)}
+#ep .d{background:var(--coral)}
+
+/* ---------- 자막 (가운데, y≈875) ---------- */
+#subs{position:absolute;left:120px;width:840px;top:815px;height:120px;pointer-events:none;z-index:30}
+.sub{position:absolute;left:0;right:0;top:0;height:120px;display:flex;align-items:center;justify-content:center;
+  font:800 80px/1.1 var(--kr);letter-spacing:-.02em;color:#fff;white-space:nowrap;
+  text-shadow:0 4px 18px rgba(0,0,0,.55),0 2px 3px rgba(0,0,0,.6)}
+.sub .w{display:inline-block;opacity:0;margin:0 .14em;will-change:transform,opacity,filter}
+.sub .w.k-c{color:#F4A584}
+.sub .w.k-p{color:#B3BCFA}
+
+/* 디버그 패널 (?debug=1, H) */
+#ui{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:none;align-items:center;gap:14px;
+  padding:11px 18px;border-radius:16px;background:rgba(14,10,11,.92);border:1px solid rgba(255,255,255,.12);
+  font:13px/1 system-ui,sans-serif;color:#C9BFB8;z-index:99}
+#ui.on{display:flex}
+#ui button{background:#33292B;color:#fff;border:none;padding:8px 14px;border-radius:9px;font:inherit;cursor:pointer}
+#scrub{width:360px;accent-color:#E2825A}
+#clock{font-variant-numeric:tabular-nums;min-width:6ch;text-align:right}
+</style>
+</head>
+<body>
+
+<div id="stage">
+  <div id="bg">
+    <div class="glow" id="gC"></div>
+    <div class="glow" id="gP"></div>
+    <div class="glow" id="gL"></div>
+    <div class="ring" id="ring1"></div>
+    <div class="ring" id="ring2"></div>
+  </div>
+
+  <div id="world">
+    <!-- 작업실 카드: 왼쪽 선반 / 가운데 책상 / 아래 창구 (오리지널 일러스트) -->
+    <div class="card" id="room">
+      <div class="zoomer" id="zoomer">
+        <div class="skin">
+          <svg id="roomArt" viewBox="0 0 840 580"></svg>
+          <svg id="hlArt" viewBox="0 0 840 580">
+            <rect id="hS" pathLength="1" x="16" y="16" width="230" height="548" rx="24"/>
+            <rect id="hD" pathLength="1" x="254" y="16" width="570" height="356" rx="24"/>
+            <rect id="hW" pathLength="1" x="254" y="376" width="570" height="188" rx="24"/>
+          </svg>
+          <div id="slot">VS Code 녹화본 자리 (840×550)</div>
+          <span class="chip zlabel" id="lbDesk"><span class="d"></span>책상: 보고 고치기</span>
+          <span class="chip zlabel" id="lbShelf"><span class="d"></span>선반: 파일철</span>
+          <span class="chip zlabel" id="lbWin"><span class="d"></span>창구: 말 걸기</span>
+          <span class="chip slabel" id="sS">선반</span>
+          <span class="chip slabel" id="sD">책상</span>
+          <span class="chip slabel" id="sW">창구</span>
+        </div>
+      </div>
+      <div class="shade" id="roomShade"></div>
+    </div>
+
+    <!-- 종이 3장 (펼쳐지지 않음) + 물음표 -->
+    <div class="pw" id="pw1"><svg viewBox="0 0 120 150"></svg></div>
+    <div class="pw" id="pw2"><svg viewBox="0 0 120 150"></svg></div>
+    <div class="pw" id="pw3"><svg viewBox="0 0 120 150"></svg></div>
+    <div id="qm"><span id="qmIn">?</span></div>
+
+    <!-- 터미널 카드 = 창구 (오리지널 디자인) -->
+    <div class="card" id="term">
+      <div class="skin">
+        <div class="bar">
+          <div class="dots"><i></i><i></i><i></i></div>
+          <span class="tt">터미널</span>
+          <span class="path">~/my-portfolio</span>
+          <div class="status"><span class="chip" id="cWin"><span class="d"></span>창구</span></div>
+        </div>
+        <div class="tbody">
+          <div class="log"><div id="logIn"></div></div>
+          <div class="input"><span class="gt">&gt;</span><span class="typed" id="typed"></span><i class="caret" id="caret"></i></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 큰 글자 -->
+    <div class="plate" id="plA"></div>
+    <div class="plate" id="plC"></div>
+    <div class="big" id="tA">IDE가 뭐야?</div>
+    <div class="big" id="tC">IDE</div>
+    <div class="nm" id="eng"><span class="w"><span id="engT">Integrated Development Environment</span><i class="strike" id="sk1"></i></span></div>
+    <div class="nm" id="kor"><span class="w"><span id="korT">통합 개발 환경</span><i class="strike" id="sk2"></i></span></div>
+    <div class="big" id="tB">IDE<span class="eq">=</span><em>작업실</em></div>
+
+    <div id="vsChips"><span class="chip" id="cVS"><span class="d"></span>VS Code</span><span class="chip" id="cFree"><span class="d"></span>무료</span></div>
+    <span class="chip" id="ep"><span class="d"></span>비개발자 제로베이스 EP.2</span>
+  </div>
+
+  <div id="grain"></div>
+  <div id="subs"></div>
+</div>
+
+<div id="ui">
+  <button id="btn-play">Pause</button>
+  <button id="btn-restart">처음</button>
+  <input id="scrub" type="range" min="0" max="1000" value="0">
+  <span id="clock">0.00s</span>
+</div>
+
+<script>
+/* ===================== 준비 ===================== */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const Q = new URLSearchParams(location.search);
+const DURATION = 45;
+const NOENG = Q.has('noeng'), SLOT = Q.has('slot'), TEASER = Q.has('teaser');
+
+/* 자막: [시작, 끝, 텍스트, 강조 단어 {단어:'c'|'p'}] — shorts.md 숏폼 1 대본 표 시간 그대로 */
+const SUBS = [
+  [0.0,  1.9,  '이름만 어려워요'],
+  [2.0,  4.9,  '그냥 작업실', {'작업실':'c'}],
+  [5.0,  7.9,  '까만 창 = 터미널'],
+  [8.0,  10.9, '말 거는 창구', {'창구':'p'}],
+  [11.0, 12.9, '글자만 오가요'],
+  [13.0, 15.9, '펼쳐 보긴 어려워요'],
+  [16.0, 18.9, '그래서 작업실', {'작업실':'c'}],
+  [19.0, 20.9, '책상: 보고 고치기', {'책상:':'c'}],
+  [21.0, 22.9, '선반: 파일철', {'선반:':'c'}],
+  [23.0, 24.9, '벽엔 그 창구', {'창구':'p'}],
+  [25.0, 27.9, '이게 IDE예요'],
+  [28.0, 29.9, '통합 개발 환경'],
+  [30.0, 31.9, '이름만 어렵죠'],
+  [32.0, 34.9, '이것도 작업실', {'작업실':'c'}],
+  [35.0, 36.9, '왼쪽 선반'],
+  [37.0, 37.9, '가운데 책상'],
+  [38.0, 39.9, '아래 창구'],
+  [40.0, 44.8, TEASER ? 'EP.2 곧 공개' : '풀영상은 채널에서'],
+];
+
+/* ===================== 작업실 일러스트 (오리지널) ===================== */
+function binders(list, baseY){            // [x, w, h, color, tilt]
+  return list.map(([x, w, h, c, tilt = 0]) => {
+    const y = baseY - h;
+    return `<g transform="rotate(${tilt} ${x} ${baseY})">
+      <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="${c}"/>
+      <rect x="${x + 5}" y="${y + 14}" width="${w - 10}" height="20" rx="3" fill="rgba(255,255,255,.82)"/>
+      <rect x="${x + 5}" y="${y + 18}" width="${w - 14}" height="3" rx="1.5" fill="rgba(40,30,32,.45)"/>
+      <circle cx="${x + w / 2}" cy="${baseY - 24}" r="5.5" fill="rgba(28,20,22,.55)"/>
+    </g>`;
+  }).join('');
+}
+const C = { co: '#E2825A', pe: '#8C98F2', cr: '#EFE4DA', sa: '#D9B79A', co2: '#C9714E', pe2: '#6F7BD6' };
+$('#roomArt').innerHTML = `
+<defs>
+  <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B2D30"/><stop offset="1" stop-color="#2A1F22"/></linearGradient>
+  <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A9765A"/><stop offset="1" stop-color="#7A5140"/></linearGradient>
+  <linearGradient id="coneG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(255,190,150,.55)"/><stop offset="1" stop-color="rgba(226,130,90,0)"/></linearGradient>
+  <pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" fill="none" stroke="rgba(140,152,242,.3)" stroke-width="1"/></pattern>
+</defs>
+<!-- 선반 -->
+<g id="zS">
+  <rect x="24" y="24" width="214" height="532" rx="18" fill="url(#wall)" stroke="rgba(246,238,231,.08)" stroke-width="1.5"/>
+  ${binders([[44, 30, 104, C.co], [78, 26, 96, C.pe], [108, 32, 110, C.cr], [144, 28, 92, C.sa], [176, 30, 100, C.co2, 9]], 162)}
+  <rect x="36" y="162" width="190" height="12" rx="4" fill="url(#wood)"/>
+  ${binders([[46, 28, 96, C.pe2], [78, 32, 108, C.co], [114, 26, 90, C.sa], [144, 30, 104, C.pe], [178, 28, 96, C.cr]], 288)}
+  <rect x="36" y="288" width="190" height="12" rx="4" fill="url(#wood)"/>
+  ${binders([[46, 32, 100, C.cr], [82, 28, 108, C.co2], [114, 30, 94, C.pe]], 414)}
+  <rect x="152" y="376" width="62" height="38" rx="6" fill="#5A4239"/><rect x="164" y="388" width="38" height="8" rx="4" fill="rgba(246,238,231,.35)"/>
+  <rect x="36" y="414" width="190" height="12" rx="4" fill="url(#wood)"/>
+  <rect x="40" y="436" width="182" height="108" rx="10" fill="#4A3833" stroke="rgba(246,238,231,.1)"/>
+  <path d="M40 490h182" stroke="rgba(0,0,0,.3)" stroke-width="3"/>
+  <rect x="112" y="456" width="38" height="7" rx="3.5" fill="#C9A58A"/><rect x="112" y="510" width="38" height="7" rx="3.5" fill="#C9A58A"/>
+  <rect id="gS" x="24" y="24" width="214" height="532" rx="18" fill="none" stroke="#E2825A" stroke-width="3" style="filter:drop-shadow(0 0 10px rgba(226,130,90,.8))"/>
+  <rect id="dS" x="24" y="24" width="214" height="532" rx="18" fill="#120C0D"/>
+</g>
+<!-- 책상 -->
+<g id="zD">
+  <rect x="262" y="24" width="554" height="340" rx="18" fill="url(#wall)" stroke="rgba(246,238,231,.08)" stroke-width="1.5"/>
+  <path id="cone" d="M656 102 L744 102 L806 300 L560 300 Z" fill="url(#coneG)"/>
+  <g id="bp">
+    <rect x="350" y="112" width="334" height="170" rx="6" fill="#222C5C" stroke="#8C98F2" stroke-width="3"/>
+    <rect x="352" y="114" width="330" height="166" fill="url(#grid)"/>
+    <rect x="380" y="134" width="150" height="16" rx="4" fill="rgba(140,152,242,.85)"/>
+    <rect x="380" y="160" width="220" height="9" rx="4.5" fill="rgba(140,152,242,.5)"/>
+    <rect x="380" y="180" width="84" height="22" rx="11" fill="#E2825A"/>
+    <rect x="380" y="216" width="86" height="48" rx="6" fill="none" stroke="rgba(140,152,242,.8)" stroke-width="2.4"/>
+    <rect x="476" y="216" width="86" height="48" rx="6" fill="none" stroke="rgba(140,152,242,.8)" stroke-width="2.4"/>
+    <rect x="572" y="216" width="86" height="48" rx="6" fill="none" stroke="rgba(140,152,242,.8)" stroke-width="2.4"/>
+    <circle cx="362" cy="124" r="4.5" fill="#EFE4DA"/><circle cx="672" cy="124" r="4.5" fill="#EFE4DA"/>
+  </g>
+  <line x1="700" y1="24" x2="700" y2="66" stroke="rgba(246,238,231,.45)" stroke-width="3"/>
+  <path d="M670 66 H730 L752 100 H648 Z" fill="#E2825A"/>
+  <ellipse cx="700" cy="102" rx="22" ry="6" fill="#FFE2C8"/>
+  <path d="M300 300 H792 L772 282 H320 Z" fill="url(#wood)"/>
+  <rect x="296" y="300" width="500" height="16" rx="3" fill="#6B4636"/>
+  <rect x="318" y="316" width="14" height="44" rx="3" fill="#5A3B2E"/><rect x="760" y="316" width="14" height="44" rx="3" fill="#5A3B2E"/>
+  <rect x="716" y="254" width="30" height="28" rx="6" fill="#EFE4DA"/><path d="M746 262 q12 0 12 8 q0 8 -12 8" fill="none" stroke="#EFE4DA" stroke-width="4"/>
+  <rect id="gD" x="262" y="24" width="554" height="340" rx="18" fill="none" stroke="#E2825A" stroke-width="3" style="filter:drop-shadow(0 0 10px rgba(226,130,90,.8))"/>
+  <rect id="dD" x="262" y="24" width="554" height="340" rx="18" fill="#120C0D"/>
+</g>
+<!-- 창구 -->
+<g id="zW">
+  <rect x="262" y="384" width="554" height="172" rx="18" fill="url(#wall)" stroke="rgba(246,238,231,.08)" stroke-width="1.5"/>
+  <rect x="300" y="400" width="478" height="116" rx="14" fill="#120D0E" stroke="#B98F74" stroke-width="6"/>
+  <rect id="wGlow" x="306" y="406" width="466" height="104" rx="10" fill="none" stroke="#8C98F2" stroke-width="2.5" style="filter:drop-shadow(0 0 8px rgba(140,152,242,.8))"/>
+  <g id="mini">
+    <text x="326" y="452" font-family="JetBrains Mono, monospace" font-weight="700" font-size="28" fill="#E2825A">&gt;</text>
+    <rect id="miniCaret" x="350" y="430" width="4" height="26" rx="2" fill="#E2825A"/>
+    <circle cx="332" cy="482" r="5" fill="#8C98F2" opacity=".8"/>
+    <rect x="346" y="476" width="150" height="12" rx="6" fill="rgba(246,238,231,.25)"/>
+    <rect x="504" y="476" width="84" height="12" rx="6" fill="rgba(246,238,231,.25)"/>
+  </g>
+  <rect x="288" y="516" width="502" height="18" rx="6" fill="url(#wood)"/>
+  <path d="M724 516 a16 14 0 0 1 32 0 z" fill="#C9A58A"/><rect x="738" y="498" width="4" height="6" rx="2" fill="#C9A58A"/>
+  <rect id="gW" x="262" y="384" width="554" height="172" rx="18" fill="none" stroke="#8C98F2" stroke-width="3" style="filter:drop-shadow(0 0 10px rgba(140,152,242,.8))"/>
+  <rect id="dW" x="262" y="384" width="554" height="172" rx="18" fill="#120C0D"/>
+</g>`;
+
+/* 종이 한 장 아이콘 */
+$$('.pw svg').forEach(svg => svg.innerHTML = `
+  <path d="M10 8 h70 l30 30 v104 a6 6 0 0 1 -6 6 h-94 a6 6 0 0 1 -6 -6 v-128 a6 6 0 0 1 6 -6z" fill="#EFE4DA" stroke="rgba(246,238,231,.9)" stroke-width="2"/>
+  <path d="M80 8 v24 a6 6 0 0 0 6 6 h24" fill="#D8CABD"/>
+  <rect x="22" y="56" width="66" height="8" rx="4" fill="#B9AA9C"/><rect x="22" y="76" width="76" height="8" rx="4" fill="#B9AA9C"/>
+  <rect x="22" y="96" width="52" height="8" rx="4" fill="#B9AA9C"/><rect x="22" y="116" width="70" height="8" rx="4" fill="#B9AA9C"/>`);
+
+/* 터미널 로그 줄: 글자만 오가는 창구 */
+const LINES = [
+  { t: 6.35, me: '안녕' }, { t: 6.85, w: [120, 90, 150] }, { t: 7.15, w: [160, 70] },
+  { t: 8.75, me: '파일 보여줘' }, { t: 9.2, w: [90, 140, 110, 60] }, { t: 9.45, w: [150, 100] },
+  { t: 9.7, w: [70, 130, 160] }, { t: 9.95, w: [110, 80] }, { t: 10.2, w: [140, 90, 120] }, { t: 10.45, w: [100, 60] },
+];
+const LH = 60, ROWS = 5;
+LINES.forEach((L, i) => {
+  const d = document.createElement('div');
+  d.className = 'ln';
+  d.innerHTML = L.me ? `<span class="gt">&gt;</span><span class="me">${L.me}</span>`
+                     : `<i class="ad"></i>` + L.w.map(w => `<i class="bar2" style="width:${w}px"></i>`).join('');
+  $('#logIn').appendChild(d);
+  L.el = d;
+});
+const TYPES = [{ a: 5.85, text: '안녕', cps: 4.4, sent: 6.35 }, { a: 7.6, text: '파일 보여줘', cps: 5.6, sent: 8.75 }];
+
+if (NOENG) $('#eng').style.display = 'none';
+if (!SLOT) $('#slot').style.display = 'none';
+
+/* ===================== 키프레임 엔진 (t의 순수 함수) =====================
+   K(대상, {o, x, y, s, r, sx, sy, b, '--변수', dash}: [[시간, 값, 이징], ...])
+   이징은 그 키로 "들어오는" 구간에 적용. 같은 시간 키 두 개 = 순간 전환. */
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const EASES = {};
+const ez = n => EASES[n] || (EASES[n] = gsap.parseEase(n));
+const TRACKS = [];
+function K(sel, props){
+  const els = [].concat(sel).flatMap(x => typeof x === 'string' ? $$(x) : [x]);
+  els.forEach(el => {
+    let e = TRACKS.find(x => x.el === el);
+    if (!e){ e = { el, p: {} }; TRACKS.push(e); }
+    for (const k in props) e.p[k] = (e.p[k] || []).concat(props[k]).sort((a, b) => a[0] - b[0]);
+  });
+}
+function V(keys, t){
+  if (t <= keys[0][0]) return keys[0][1];
+  for (let i = 1; i < keys.length; i++){
+    if (t < keys[i][0]){
+      const [t0, v0] = keys[i - 1], [t1, v1, e] = keys[i];
+      return v0 + (v1 - v0) * ez(e || 'power2.inOut')((t - t0) / (t1 - t0));
+    }
+  }
+  return keys[keys.length - 1][1];
+}
+function applyTracks(t){
+  for (const { el, p } of TRACKS){
+    const s = el.style;
+    if (p.x || p.y || p.s || p.r || p.sx || p.sy){
+      s.transform = `translate(${p.x ? V(p.x, t).toFixed(2) : 0}px,${p.y ? V(p.y, t).toFixed(2) : 0}px)` +
+        (p.r ? ` rotate(${V(p.r, t).toFixed(2)}deg)` : '') + (p.s ? ` scale(${V(p.s, t).toFixed(4)})` : '') +
+        (p.sx || p.sy ? ` scale(${p.sx ? V(p.sx, t).toFixed(4) : 1},${p.sy ? V(p.sy, t).toFixed(4) : 1})` : '');
+    }
+    if (p.o){ const o = clamp(V(p.o, t), 0, 1); s.opacity = o.toFixed(3); s.visibility = o < .002 ? 'hidden' : ''; }
+    if (p.b){ const b = V(p.b, t); s.filter = b > .02 ? `blur(${b.toFixed(2)}px)` : 'none'; }
+    if (p.dash) s.strokeDashoffset = V(p.dash, t).toFixed(4);
+    for (const k in p) if (k.startsWith('--')) s.setProperty(k, V(p[k], t).toFixed(4));
+  }
+}
+/* 나타났다 사라지기: show(대상, [[들어올 때, 나갈 때], ...], 옵션) — 아래에서 올라오며 방향 블러 */
+function show(sel, wins, { y = 18, blur = 6, s = 1, din = .4, dout = .3, eIn = 'power3.out', eOut = 'power2.in', yOut = null } = {}){
+  const o = [], yy = [], bb = [], ss = [];
+  const push = (t, ov, yv, bv, sv, e) => { o.push([t, ov, e]); yy.push([t, yv, e]); bb.push([t, bv, e]); ss.push([t, sv, e]); };
+  wins.forEach(([a, b]) => {
+    if (a <= 0) push(0, 1, 0, 0, 1); else { push(a, 0, y, blur, s); push(a + din, 1, 0, 0, 1, eIn); }
+    if (b != null && b < DURATION){ push(b - dout, 1, 0, 0, 1); push(b, 0, yOut == null ? -y : yOut, blur, s, eOut); }
+  });
+  const props = { o };
+  if (y || yOut) props.y = yy;
+  if (blur) props.b = bb;
+  if (s !== 1) props.s = ss;
+  K(sel, props);
+}
+
+/* ---------- 자막 DOM ---------- */
+const subEls = SUBS.map(([a, b, text, keys]) => {
+  const el = document.createElement('div');
+  el.className = 'sub';
+  text.split(' ').forEach(word => {
+    const w = document.createElement('span');
+    w.className = 'w' + (keys && keys[word] ? ' k-' + keys[word] : '');
+    w.textContent = word;
+    el.appendChild(w);
+  });
+  $('#subs').appendChild(el);
+  return el;
+});
+function fitSubs(){                      // 840px 안에 들어가게 (11자 이상은 72~76px)
+  subEls.forEach(el => {
+    el.style.fontSize = '80px';
+    const w = Array.from(el.children).reduce((s, c) => s + c.offsetWidth, 0) + el.children.length * 80 * .28;
+    if (w > 800) el.style.fontSize = Math.max(68, Math.floor(80 * 800 / w)) + 'px';
+  });
+}
+
+/* ===================== 타임라인 ===================== */
+const tl = gsap.timeline({ paused: true });
+const ft = (target, from, to, at, dur, ease = 'power2.inOut') =>
+  tl.fromTo(target, from, Object.assign({}, to, { duration: dur, ease, immediateRender: false }), at);
+
+/* 카메라 [시간, 값] — 세계 전체가 같이 움직인다 (원점 540, 540). 책상·선반·창구 점등 때 그쪽으로 살짝 다가감 */
+const CAM = {
+  s: [[0, 1], [4.9, 1.03, 'sine.inOut'], [5.7, 1, 'power2.inOut'], [10.9, 1.02, 'sine.inOut'], [11.6, 1, 'power2.inOut'],
+      [18.8, 1], [19.5, 1.04, 'power2.inOut'], [20.8, 1.04], [21.4, 1.035, 'power2.inOut'], [22.8, 1.035], [23.4, 1.035, 'power2.inOut'], [24.5, 1, 'power2.inOut'],
+      [25.0, 1], [31.8, 1.03, 'sine.inOut'], [32.4, 1, 'power2.inOut'], [34.9, 1], [35.4, 1.03, 'power2.inOut'], [39.4, 1.03], [40.2, 1, 'power2.inOut'], [44.9, 1.02, 'sine.inOut']],
+  x: [[18.8, 0], [19.5, -26, 'power2.inOut'], [20.8, -26], [21.4, 34, 'power2.inOut'], [22.8, 34], [23.4, -18, 'power2.inOut'], [24.5, 0, 'power2.inOut'],
+      [34.9, 0], [35.4, 30, 'power2.inOut'], [36.9, 30], [37.4, -20, 'power2.inOut'], [37.9, -20], [38.4, -16, 'power2.inOut'], [39.4, -16], [40.2, 0, 'power2.inOut']],
+  y: [[18.8, 0], [19.5, 14, 'power2.inOut'], [22.8, 14], [23.4, -20, 'power2.inOut'], [24.5, 0, 'power2.inOut'],
+      [37.9, 0], [38.4, -20, 'power2.inOut'], [39.4, -20], [40.2, 0, 'power2.inOut']],
+};
+/* 배경 빛: 0 = 코랄 우세, 1 = 퍼리윙클 우세 */
+const COOL = [[0, .2], [5.0, .2], [5.8, .6, 'sine.inOut'], [15.8, .6], [16.8, .2, 'sine.inOut'], [22.8, .2], [23.6, .45, 'sine.inOut'],
+              [25.0, .45], [25.8, .3, 'sine.inOut'], [44.9, .35]];
+
+/* --- 작업실 카드: 0:05 창구 속으로 확대되며 빠짐 → 0:16 다시(불 꺼진 상태) → 0:40 축소 --- */
+K('#room', { o: [[0, 1], [5.05, 1], [5.6, 0, 'power2.in'], [16.0, 0], [16.6, 1, 'power2.out']],
+             s: [[0, 1], [15.95, 1], [15.95, .95], [16.7, 1, 'power3.out'], [40.0, 1], [40.9, .86, 'power3.inOut']],
+             y: [[40.0, 0], [40.9, -16, 'power3.inOut']] });
+K('#zoomer', { s: [[0, 1], [5.0, 1], [5.7, 2.3, 'power2.in'], [15.9, 2.3], [15.9, 1]] });
+K('#roomShade', { o: [[24.9, 0], [25.4, .68], [31.8, .68], [32.3, 0]] });
+/* 구역 점등: 책상 0:19 → 선반 0:21 → 창구 0:23 (훅에서는 모두 켜짐) */
+K('#dD', { o: [[0, 0], [15.9, 0], [15.9, .8], [19.0, .8], [19.5, 0, 'power2.out']] });
+K('#dS', { o: [[0, 0], [15.9, 0], [15.9, .8], [21.0, .8], [21.5, 0, 'power2.out']] });
+K('#dW', { o: [[0, 0], [15.9, 0], [15.9, .8], [23.2, .8], [23.65, 0, 'power2.out']] });
+K('#cone', { o: [[0, 1], [15.9, 1], [15.9, 0], [19.0, 0], [19.7, 1, 'power2.out']] });
+K('#bp', { sy: [[0, 1], [15.9, 1], [15.9, .04], [19.05, .04], [19.75, 1, 'power3.out']] });
+K('#gD', { o: [[0, 0], [19.0, 0], [19.3, 1, 'power1.out'], [20.4, 0, 'power1.in']] });
+K('#gS', { o: [[0, 0], [21.0, 0], [21.3, 1, 'power1.out'], [22.4, 0, 'power1.in']] });
+K('#gW', { o: [[0, 0], [23.2, 0], [23.5, 1, 'power1.out'], [24.6, 0, 'power1.in']] });
+K('#wGlow', { o: [[0, .6], [15.9, .6], [15.9, 0], [23.25, 0], [23.6, .8, 'power2.out'], [25, .55]] });
+show('#lbDesk', [[19.1, 24.9]], { y: 16, blur: 6, s: .9, eIn: 'back.out(2)' });
+show('#lbShelf', [[21.1, 24.9]], { y: 16, blur: 6, s: .9, eIn: 'back.out(2)' });
+show('#lbWin', [[23.3, 24.9]], { y: 16, blur: 6, s: .9, eIn: 'back.out(2)' });
+
+/* --- 0:00~0:05 훅: IDE가 뭐야? → 0:02 IDE = 작업실 --- */
+show('#plA', [[0, 4.95]], { y: 0, blur: 0 });
+show('#tA', [[0, 2.05]], { y: 30, blur: 10, dout: .3 });
+show('#tB', [[2.0, 4.95], [30.45, 31.85]], { y: 30, blur: 10, din: .45 });
+
+/* --- 0:05~0:11 창구로 들어가기: 터미널 카드만 남음 → 글자 줄이 위로 흐름 --- */
+K('#term', {
+  o: [[5.0, 0], [5.35, 1, 'power2.out'], [22.95, 1], [23.4, 0, 'power2.in']],
+  s: [[5.0, .3], [5.8, 1, 'power3.out'], [11.0, 1], [11.7, .8, 'power3.inOut'], [16.0, .8], [16.8, .34, 'power3.inOut'], [22.95, .34], [23.4, .2, 'power2.in']],
+  x: [[5.0, 119], [5.8, 0, 'power3.out'], [11.0, 0], [11.7, -105, 'power3.inOut'], [16.0, -105], [16.8, 175, 'power3.inOut'], [22.95, 175], [23.4, 119, 'power2.in']],
+  y: [[5.0, 180], [5.8, 0, 'power3.out'], [16.0, 0], [16.8, 150, 'power3.inOut'], [22.95, 150], [23.4, 180, 'power2.in']],
+});
+show('#cWin', [[8.05, null]], { y: 16, blur: 4, s: .8, eIn: 'back.out(2.2)' });
+
+/* --- 0:11~0:16 종이 3장 + 물음표 (펼쳐지지 않음) --- */
+show('#pw1', [[11.6, 16.0]], { y: 30, blur: 8, din: .5 });
+show('#pw2', [[11.8, 16.0]], { y: 30, blur: 8, din: .5 });
+show('#pw3', [[12.0, 16.0]], { y: 30, blur: 8, din: .5 });
+show('#qm', [[12.5, 16.0]], { y: 20, blur: 8, s: .7, eIn: 'back.out(2)' });
+
+/* --- 0:25~0:32 IDE 풀네임 → 줄 긋기 → = 작업실 --- */
+show('#plC', [[25.0, 31.9]], { y: 0, blur: 0, din: .45 });
+show('#tC', [[25.1, 30.45]], { y: 30, blur: 10, din: .45 });
+show('#eng', [[26.0, 31.85]], { y: 18, blur: 8 });
+show('#kor', [[27.9, 31.85]], { y: 18, blur: 8 });
+K('#sk1', { sx: [[30.0, 0], [30.3, 1, 'power2.out']] });
+K('#sk2', { sx: [[30.15, 0], [30.45, 1, 'power2.out']] });
+K(['#engT', '#korT'], { o: [[30.3, 1], [30.7, .45]] });
+
+/* --- 0:32~0:40 이것도 작업실: 왼쪽 선반 → 가운데 책상 → 아래 창구 (녹화본 자리) --- */
+show('#cVS', [[32.25, 39.9]], { y: 16, blur: 6, s: .9, eIn: 'back.out(2)' });
+show('#cFree', [[32.5, 39.9]], { y: 16, blur: 6, s: .9, eIn: 'back.out(2)' });
+K('#hS', { dash: [[35.0, 1], [35.55, 0, 'power2.out']], o: [[0, 0], [34.95, 0], [35.0, 1], [36.9, 1], [37.2, .35], [39.7, .35], [40.0, 0]] });
+K('#hD', { dash: [[37.0, 1], [37.5, 0, 'power2.out']], o: [[0, 0], [36.95, 0], [37.0, 1], [37.9, 1], [38.2, .35], [39.7, .35], [40.0, 0]] });
+K('#hW', { dash: [[38.0, 1], [38.5, 0, 'power2.out']], o: [[0, 0], [37.95, 0], [38.0, 1], [39.7, 1], [40.0, 0]] });
+show('#sS', [[35.15, 39.9]], { y: 16, blur: 6, s: .85, eIn: 'back.out(2)' });
+show('#sD', [[37.1, 39.9]], { y: 16, blur: 6, s: .85, eIn: 'back.out(2)' });
+show('#sW', [[38.1, 39.9]], { y: 16, blur: 6, s: .85, eIn: 'back.out(2)' });
+if (SLOT){
+  K('#roomArt', { o: [[0, 1], [31.9, 1], [32.3, 0], [39.9, 0], [40.3, 1]] });
+  show('#slot', [[32.0, 40.0]], { y: 0, blur: 0 });
+}
+
+/* --- 0:40~0:45 끝 카드 --- */
+show('#ep', [[40.4, null]], { y: 22, blur: 6, s: .9, din: .45, eIn: 'back.out(1.8)' });
+
+/* --- 자막: 단어별로 아래에서 위로 + 방향 블러, 나갈 때는 위로 짧게 --- */
+subEls.forEach((el, i) => {
+  const [a, b] = SUBS[i];
+  const words = Array.from(el.children);
+  if (a <= 0) gsap.set(words, { opacity: 1 });
+  else ft(words, { opacity: 0, y: 36, filter: 'blur(10px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', stagger: .07 }, a, .38, 'power3.out');
+  ft(el, { opacity: 1, y: 0, filter: 'blur(0px)' }, { opacity: 0, y: -26, filter: 'blur(6px)' }, b - .2, .2, 'power2.in');
+});
+
+tl.to({}, { duration: .01 }, DURATION - .01);
+
+/* ===================== 매 프레임 그리기 (t의 순수 함수) ===================== */
+const blink = (t, t0 = 0) => .5 + .5 * Math.cos(2 * Math.PI * (t - t0));   // 1초에 1번, 부드럽게
+const ui = { gC: $('#gC'), gP: $('#gP'), gL: $('#gL'), r1: $('#ring1'), r2: $('#ring2'), grain: $('#grain'), world: $('#world'),
+  typed: $('#typed'), caret: $('#caret'), mini: $('#miniCaret'), qm: $('#qmIn'), papers: $$('.pw svg') };
+const ePop = ez('power3.out');
+let lastTyped = null;
+function render(t){
+  applyTracks(t);
+
+  /* 배경 */
+  const cool = V(COOL, t);
+  ui.gC.style.transform = `translate(${50 * Math.sin(t * .23)}px,${36 * Math.cos(t * .19)}px) scale(${1 + .07 * Math.sin(t * .31)})`;
+  ui.gC.style.opacity = (.95 - .6 * cool).toFixed(3);
+  ui.gP.style.transform = `translate(${-46 * Math.sin(t * .21 + 1)}px,${40 * Math.sin(t * .17)}px) scale(${1 + .07 * Math.cos(t * .27)})`;
+  ui.gP.style.opacity = (.28 + .62 * cool).toFixed(3);
+  ui.gL.style.transform = `translate(${30 * Math.sin(t * .15)}px,0)`;
+  ui.r1.style.transform = `translate(-50%,-50%) rotate(${t * 4}deg)`;
+  ui.r2.style.transform = `translate(-50%,-50%) rotate(${-t * 9}deg)`;
+  const gs = Math.floor(t * 6);
+  ui.grain.style.backgroundPosition = `${(gs * 67) % 240}px ${(gs * 113) % 240}px`;
+
+  /* 카메라: 키프레임 + 숨쉬기 */
+  const s = V(CAM.s, t) * (1 + .004 * Math.sin(t * 1.1));
+  ui.world.style.transform = `translate(${V(CAM.x, t).toFixed(2)}px,${(V(CAM.y, t) + 4 * Math.sin(t * .7)).toFixed(2)}px) scale(${s.toFixed(4)})`;
+
+  /* 입력칸 타이핑 → 엔터 치면 로그로 올라감 */
+  let txt = '', typing = false;
+  for (const T of TYPES){
+    if (t >= T.a && t < T.sent){ txt = Array.from(T.text).slice(0, clamp(Math.floor((t - T.a) * T.cps) + 1, 0, T.text.length)).join(''); typing = true; }
+  }
+  if (txt !== lastTyped){ ui.typed.textContent = txt; lastTyped = txt; }
+  ui.caret.style.opacity = typing ? 1 : blink(t).toFixed(3);
+
+  /* 로그: 줄이 생길 때마다 위로 흘러감 (모두 t의 함수) */
+  let c = 0;
+  const pr = LINES.map(L => { const p = ePop(clamp((t - L.t) / .3, 0, 1)); c += p; return p; });
+  const off = Math.max(0, c - ROWS) * LH;
+  LINES.forEach((L, i) => {
+    L.el.style.transform = `translateY(${(i * LH - off + (1 - pr[i]) * 24).toFixed(2)}px)`;
+    L.el.style.opacity = pr[i].toFixed(3);
+  });
+
+  /* 창구 미니 터미널 커서, 종이 둥실, 물음표 갸웃 */
+  ui.mini.style.opacity = blink(t).toFixed(3);
+  ui.papers.forEach((p, i) => { p.style.transform = `translateY(${(8 * Math.sin(t * 1.3 + i * 1.7)).toFixed(2)}px) rotate(${(4 * Math.sin(t * .9 + i * 2.1) + (i - 1) * 5).toFixed(2)}deg)`; });
+  ui.qm.style.transform = `rotate(${(10 * Math.sin(t * 1.6)).toFixed(2)}deg)`;
+}
+
+/* ===================== 재생기 ===================== */
+const stage = $('#stage');
+const fit = () => {
+  const k = Math.min(innerWidth / 1080, innerHeight / 1920);
+  stage.style.transform = `translate(-50%,-50%) scale(${k})`;
+};
+addEventListener('resize', fit); fit();
+
+const clock = $('#clock'), scrub = $('#scrub'), btn = $('#btn-play');
+let scrubbing = false;
+(function frame(){
+  const t = tl.time(); render(t);
+  clock.textContent = t.toFixed(2) + 's';
+  if (!scrubbing) scrub.value = String(t / DURATION * 1000);
+  requestAnimationFrame(frame);
+})();
+const toggle = () => {
+  if (tl.paused() || tl.progress() >= 1){ if (tl.progress() >= 1) tl.progress(0); tl.play(); btn.textContent = 'Pause'; }
+  else { tl.pause(); btn.textContent = 'Play'; }
+};
+btn.onclick = toggle;
+$('#btn-restart').onclick = () => { tl.pause(0); tl.play(); btn.textContent = 'Pause'; };
+scrub.addEventListener('pointerdown', () => { scrubbing = true; tl.pause(); btn.textContent = 'Play'; });
+addEventListener('pointerup', () => scrubbing = false);
+scrub.addEventListener('input', () => { tl.pause(); tl.time(scrub.value / 1000 * DURATION); });
+addEventListener('keydown', e => {
+  if (e.code === 'Space'){ e.preventDefault(); toggle(); }
+  if (/^[rR]$/.test(e.key)){ tl.pause(0); tl.play(); }
+  if (/^[hH]$/.test(e.key)) $('#ui').classList.toggle('on');
+});
+if (Q.has('debug')) $('#ui').classList.add('on');
+tl.eventCallback('onComplete', () => { tl.play(0); });        // 기본: 반복
+
+/* 내보내기용: 시간을 정확히 맞추고 즉시 그린다 */
+const seek = t => { tl.pause(); tl.time(t, false); render(t); };
+window.OPENER = { tl, DURATION, seek, ready: false };
+
+/* 한글 글꼴(Noto Sans KR)은 유니코드 구간별로 나뉘어 받아지므로, 화면에 나올 글자를 미리 전부 불러 둔다 */
+const ALLTEXT = SUBS.map(s => s[2]).join('') + 'EP.2 곧 공개' + document.getElementById('stage').textContent + 'ABCDEFGHIJKLMNOPQRSTUVWXYZ×.~/>+=?:0123456789';
+Promise.all([
+  ...['500', '700', '800', '900'].map(w => document.fonts.load(`${w} 40px "Noto Sans KR"`, ALLTEXT)),
+  ...['500', '700'].map(w => document.fonts.load(`${w} 30px "JetBrains Mono"`, '~/my-portfolio >')),
+]).catch(() => {}).then(() => document.fonts.ready).then(() => {
+  fitSubs();
+  seek(0);
+  window.OPENER.ready = true;
+  if (Q.has('t')){ seek(parseFloat(Q.get('t')) || 0); return; }
+  if (!Q.has('clean')) tl.play(0);
+});
+</script>
+</body>
+</html>

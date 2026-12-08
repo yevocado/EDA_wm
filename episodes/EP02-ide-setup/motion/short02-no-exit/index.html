@@ -140,10 +140,10 @@ body{font-family:var(--kr);color:var(--cream);-webkit-font-smoothing:antialiased
 .input .gt{font:700 36px/1 var(--mono);color:var(--coral)}
 .input .hint{margin-left:auto;font:700 28px/1 var(--kr);color:rgba(246,238,231,.45);white-space:nowrap}
 
-.bshade{position:absolute;left:0;right:0;top:118px;bottom:0;background:#140E0F;opacity:0;pointer-events:none}
+.bshade{position:absolute;left:0;right:0;top:118px;bottom:0;background:#140E0F;opacity:0;pointer-events:none;z-index:2}
 
 /* 마우스 X / 화살표 O */
-.vs{position:absolute;left:24px;right:24px;top:96px;bottom:24px;display:flex;gap:24px}
+.vs{position:absolute;left:24px;right:24px;top:96px;bottom:24px;display:flex;gap:24px;z-index:3}
 .vsp{position:relative;flex:1;border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;
   background:rgba(28,21,23,.85);border:1.5px solid rgba(246,238,231,.14)}
 .vsp .lbl{font:800 32px/1 var(--kr);color:var(--cream);white-space:nowrap}
@@ -166,7 +166,7 @@ body{font-family:var(--kr);color:var(--cream);-webkit-font-smoothing:antialiased
 .sfold{position:absolute;left:270px;top:30px;display:flex;flex-direction:column;align-items:center;gap:16px}
 .sfold svg{width:170px;height:136px}
 .sfold span{font:700 34px/1 var(--mono);color:var(--cream)}
-.stamp{position:absolute;left:430px;top:150px;display:flex;align-items:center;gap:12px;height:84px;padding:0 26px;border-radius:18px;
+.stamp{position:absolute;left:440px;top:62px;display:flex;align-items:center;gap:12px;height:84px;padding:0 26px;border-radius:18px;
   border:4px solid var(--coral);color:#FFD2BE;font:900 38px/1 var(--kr);white-space:nowrap;
   background:rgba(226,130,90,.14);box-shadow:0 0 30px rgba(226,130,90,.35)}
 .stamp svg{width:38px;height:38px}
@@ -348,7 +348,7 @@ const EASES = {};
 const ez = n => EASES[n] || (EASES[n] = gsap.parseEase(n));
 const TRACKS = [];
 function K(sel, props){
-  const els = typeof sel === 'string' ? $$(sel) : [].concat(sel);
+  const els = [].concat(sel).flatMap(x => typeof x === 'string' ? $$(x) : [x]);
   els.forEach(el => {
     let e = TRACKS.find(x => x.el === el);
     if (!e){ e = { el, p: {} }; TRACKS.push(e); }
@@ -430,7 +430,7 @@ const CAM = {
   s: [[0, 1], [4.8, 1.035, 'sine.inOut'], [5.6, 1, 'power2.inOut'], [10.0, 1], [11.2, 1.05, 'power2.inOut'], [14.9, 1.05], [15.35, 1, 'power2.inOut'],
       [22.2, 1], [22.9, 1.04, 'power2.inOut'], [24.9, 1.04], [25.6, 1, 'power2.inOut'], [31.0, 1], [32.0, 1.035, 'power2.inOut'],
       [33.0, 1.035], [33.6, 1, 'power2.inOut'], [36.0, 1], [40.9, 1.025, 'sine.inOut']],
-  y: [[0, 0], [10.0, 0], [11.2, -14, 'power2.inOut'], [14.9, -14], [15.35, 0, 'power2.inOut'], [22.2, 0], [22.9, -10, 'power2.inOut'], [24.9, -10], [25.6, 0, 'power2.inOut']],
+  y: [[0, 0], [10.0, 0], [11.2, 6, 'power2.inOut'], [14.9, 6], [15.35, 0, 'power2.inOut'], [22.2, 0], [22.9, 4, 'power2.inOut'], [24.9, 4], [25.6, 0, 'power2.inOut']],
 };
 /* 배경 빛: 0 = 코랄 우세, 1 = 퍼리윙클 우세 */
 const COOL = [[0, .15], [5.0, .15], [6.0, .45, 'sine.inOut'], [15.5, .45], [16.2, .1, 'sine.inOut'], [20.0, .1], [21.0, .5, 'sine.inOut'], [25.0, .5], [26.0, .9, 'sine.inOut'], [36, .9], [40.9, .6, 'sine.inOut']];
@@ -443,7 +443,7 @@ K('#pickW', {
   o: [[0, 1], [5.0, 1], [5.35, 0, 'power2.in'], [7.2, 0], [7.7, 1, 'power3.out'], [15.65, 1], [15.95, 0, 'power2.in'],
       [21.4, 0], [21.9, 1, 'power3.out'], [24.65, 1], [24.95, 0, 'power2.in']],
   y: [[0, 0], [5.0, 0], [5.35, 70, 'power2.in'], [7.2, 70], [7.7, 0, 'power3.out'], [21.4, 0], [21.4, 70], [21.9, 0, 'power3.out']],
-  b: [[0, 0], [5.0, 0], [5.35, 6], [7.2, 6], [7.7, 0, 'power3.out'], [21.4, 6], [21.9, 0, 'power3.out']],
+  b: [[0, 0], [5.0, 0], [5.35, 6], [7.2, 6], [7.7, 0, 'power3.out'], [21.4, 0], [21.4, 6], [21.9, 0, 'power3.out']],
 });
 K('#pick', { sy: [[0, 1], [15.6, 1], [15.95, .06, 'power3.in'], [21.3, .06], [21.3, 1], [24.6, 1], [24.95, .06, 'power3.in']] });
 /* 되감기 줄무늬 + 칩 */

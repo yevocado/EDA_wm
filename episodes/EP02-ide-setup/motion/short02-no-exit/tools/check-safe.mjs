@@ -15,18 +15,23 @@ for (let i = 0; i * STEP <= duration; i++){
     while ((n = walker.nextNode())){
       const text = n.textContent.trim();
       if (!text) continue;
-      let o = 1, hidden = false;
+      let o = 1, hidden = false, clip = { top: -1e9, bottom: 1e9, left: -1e9, right: 1e9 };
       for (let e = n.parentElement; e && e !== document.body; e = e.parentElement){
         const cs = getComputedStyle(e);
         if (cs.display === 'none' || cs.visibility === 'hidden'){ hidden = true; break; }
         o *= parseFloat(cs.opacity);
+        if (cs.overflow !== 'visible' && e.id !== 'stage'){   // overflow:hidden 상자 밖으로 나간 글자는 안 보이므로 잘라서 본다
+          const c = e.getBoundingClientRect();
+          clip = { top: Math.max(clip.top, c.top), bottom: Math.min(clip.bottom, c.bottom), left: Math.max(clip.left, c.left), right: Math.min(clip.right, c.right) };
+        }
       }
       if (hidden || o < .05) continue;
       r.selectNodeContents(n);
       let rects = Array.from(r.getClientRects());
       if (!rects.length) rects = [n.parentElement.getBoundingClientRect()];
-      for (const b of rects){
-        if (b.width < 1 || b.height < 1) continue;
+      for (const r0 of rects){
+        const b = { top: Math.max(r0.top, clip.top), bottom: Math.min(r0.bottom, clip.bottom), left: Math.max(r0.left, clip.left), right: Math.min(r0.right, clip.right) };
+        if (b.right - b.left < 1 || b.bottom - b.top < 1) continue;
         const why = [];
         if (b.top < 250) why.push(`위 ${b.top.toFixed(0)}px`);
         if (b.bottom > 1500) why.push(`아래 ${b.bottom.toFixed(0)}px`);
