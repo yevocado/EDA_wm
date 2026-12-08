@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EP02 숏폼 2 — 엔터 쳤더니 꺼졌어요 (9:16, 41초)</title>
+<!--
+  비개발자 제로베이스 EP.2 · 숏폼 2 "엔터 쳤더니 꺼졌어요" 모션그래픽 (1080×1920, 41초)
+  - 대본: episodes/EP02-ide-setup/shorts.md 숏폼 2 (factcheck #12, #13)
+  - 폴더 신뢰 화면은 실제 Claude Code 화면을 따라 그리지 않은 오리지널 "선택 카드"다.
+    선택지 글자 두 줄(No, exit / Yes, I trust this folder)만 쓰고, 현재 선택은 코랄 삼각형 커서 + 코랄 띠로 표시한다.
+  - 모든 움직임은 GSAP 타임라인 시간 t의 함수 (Date.now / Math.random 없음).
+  - 기본: 열면 바로 재생, 끝나면 처음부터 반복. Space 일시정지, R 처음부터, H 스크럽 막대.
+  - ?debug=1 스크럽 막대 · ?clean=1 자동 재생 안 함(내보내기용) · ?t=12.5 그 시점에 멈춤
+  - 내보내기 인터페이스: window.OPENER = { tl, DURATION, seek(t), ready }
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;800;900&family=JetBrains+Mono:wght@500;700&display=block" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<style>
+:root{
+  --ink:#1C1517;          /* 채널 배경 */
+  --coral:#E2825A;
+  --peri:#8C98F2;
+  --cream:#F6EEE7;
+  --cream-dim:rgba(246,238,231,.62);
+  --red:#E8545A;          /* "범인" 형광펜 */
+  --kr:'Noto Sans KR',sans-serif;
+  --mono:'JetBrains Mono','Noto Sans KR',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#0E0A0B}
+body{font-family:var(--kr);color:var(--cream);-webkit-font-smoothing:antialiased}
+
+#stage{position:absolute;left:50%;top:50%;width:1080px;height:1920px;
+  transform-origin:50% 50%;overflow:hidden;background:var(--ink)}
+
+/* ---------- 배경: 웜톤 다크 + 은은한 빛 + 천천히 도는 링 + 그레인 ---------- */
+#bg{position:absolute;inset:0;overflow:hidden;
+  background:
+    radial-gradient(70% 38% at 50% 28%, #2C2023 0%, rgba(44,32,35,0) 70%),
+    radial-gradient(90% 40% at 50% 100%, #231A1C 0%, rgba(35,26,28,0) 70%),
+    linear-gradient(180deg,#1E1618 0%,#1C1517 45%,#191314 100%)}
+.glow{position:absolute;border-radius:50%;filter:blur(110px);will-change:transform,opacity}
+#gC{left:-160px;top:120px;width:860px;height:760px;
+  background:radial-gradient(circle,rgba(226,130,90,.62),rgba(226,130,90,0) 68%)}
+#gP{left:400px;top:260px;width:900px;height:800px;
+  background:radial-gradient(circle,rgba(140,152,242,.6),rgba(140,152,242,0) 68%)}
+#gL{left:140px;top:1180px;width:800px;height:600px;
+  background:radial-gradient(circle,rgba(226,130,90,.16),rgba(226,130,90,0) 70%)}
+.ring{position:absolute;left:540px;top:510px;border-radius:50%;pointer-events:none}
+#ring1{width:1180px;height:1180px;border:2px dashed rgba(246,238,231,.07)}
+#ring2{width:820px;height:820px;border:1px solid rgba(140,152,242,.10)}
+#ring2::after{content:"";position:absolute;left:50%;top:-6px;width:12px;height:12px;margin-left:-6px;
+  border-radius:50%;background:rgba(140,152,242,.45);box-shadow:0 0 18px rgba(140,152,242,.6)}
+#grain{position:absolute;inset:-120px;opacity:.06;mix-blend-mode:overlay;pointer-events:none;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+
+/* ---------- 카메라 리그 ---------- */
+#world{position:absolute;inset:0;transform-origin:540px 540px}
+
+/* ---------- 유리 카드 (x 120~960, y 220~800) ---------- */
+.card{position:absolute;left:120px;top:220px;width:840px;height:580px;border-radius:30px;
+  transform-origin:50% 50%;will-change:transform,opacity}
+.card .skin{position:absolute;inset:0;border-radius:30px;overflow:hidden;
+  background:radial-gradient(120% 80% at 0% 0%,rgba(226,130,90,.10),rgba(226,130,90,0) 60%),linear-gradient(160deg,#35292C,#1F1719);
+  border:1.5px solid rgba(246,238,231,.13);
+  box-shadow:0 46px 90px rgba(0,0,0,.55),0 10px 24px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.09);
+  backdrop-filter:blur(16px)}
+.card .skin::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:6;border-radius:30px;
+  background:linear-gradient(125deg,rgba(255,255,255,.07),rgba(255,255,255,0) 34%)}
+.card .halo{position:absolute;inset:-4px;border-radius:34px;opacity:0;pointer-events:none;
+  box-shadow:0 0 0 2px rgba(140,152,242,.6),0 0 50px 6px rgba(140,152,242,.3)}
+/* 제목줄: 글자·칩은 y 270 아래(위 250px 안전영역)에 오도록 위쪽 여백 30px */
+.bar{position:absolute;left:0;right:0;top:0;height:118px;display:flex;align-items:center;padding:30px 34px 0 30px;gap:16px;
+  border-bottom:1px solid rgba(246,238,231,.08)}
+.dots{display:flex;gap:10px;flex:none;margin-right:6px}
+.dots i{width:16px;height:16px;border-radius:50%;background:rgba(246,238,231,.22)}
+.dots i:first-child{background:rgba(226,130,90,.85)}
+.dots i:nth-child(2){background:rgba(246,238,231,.35)}
+.dots i:last-child{background:rgba(140,152,242,.8)}
+
+/* 칩 */
+.chip{display:inline-flex;align-items:center;gap:10px;height:48px;padding:0 20px;border-radius:999px;
+  font:700 28px/1 var(--kr);white-space:nowrap;color:var(--cream);
+  background:rgba(28,21,23,.82);border:1.5px solid rgba(246,238,231,.18);
+  box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.chip .d{width:12px;height:12px;border-radius:50%;flex:none}
+
+/* ---------- 터미널 카드 ---------- */
+.tt{font:800 32px/1 var(--kr);color:var(--cream);letter-spacing:-.01em;white-space:nowrap}
+.path{position:relative;display:inline-flex;align-items:center;gap:10px;font:500 28px/1 var(--mono);color:rgba(246,238,231,.5);white-space:nowrap}
+#pchk{width:30px;height:30px;flex:none}
+.status{position:relative;margin-left:auto;width:170px;height:48px;flex:none}
+.status .chip{position:absolute;right:0;top:0}
+#sCul{background:rgba(232,84,90,.18);border:2px solid var(--red);color:#FFD9D6}
+#sCul .d{background:var(--red);box-shadow:0 0 12px var(--red)}
+#sOff{color:rgba(246,238,231,.7)}
+#sOff .d{background:rgba(246,238,231,.35)}
+#sReady .d{background:var(--peri);box-shadow:0 0 12px var(--peri)}
+#sReady{border-color:rgba(140,152,242,.6)}
+
+.tbody{position:absolute;left:0;right:0;top:118px;bottom:0}
+.shell{position:absolute;left:30px;right:30px;top:22px;height:56px;display:flex;align-items:center;gap:14px;white-space:nowrap}
+.shell .fic{width:34px;height:28px;flex:none}
+.where{font:500 28px/1 var(--mono);color:var(--peri)}
+.dollar{font:700 30px/1 var(--mono);color:rgba(226,130,90,.8)}
+.cmd{font:700 34px/1 var(--mono);color:var(--cream)}
+.caret{display:inline-block;width:4px;height:40px;border-radius:2px;background:var(--coral);box-shadow:0 0 12px rgba(226,130,90,.7);flex:none}
+#caretS{margin-left:-8px}
+
+/* 선택 카드 (오리지널 부품) */
+.pickW{position:absolute;left:24px;right:24px;top:92px;height:304px}
+.pick{position:absolute;inset:0;border-radius:24px;transform-origin:50% 0;
+  background:rgba(12,9,10,.55);border:1.5px solid rgba(246,238,231,.16);box-shadow:inset 0 2px 10px rgba(0,0,0,.35),0 18px 40px rgba(0,0,0,.3)}
+.ph{position:absolute;left:28px;top:18px;height:48px;display:flex;align-items:center;gap:14px;
+  font:700 30px/1 var(--kr);color:var(--cream-dim);white-space:nowrap}
+.ph svg{width:36px;height:30px}
+#mine{position:absolute;right:20px;top:18px;border-color:rgba(140,152,242,.8);color:#DCE0FF}
+#mine .d{background:var(--peri);box-shadow:0 0 10px var(--peri)}
+.band{position:absolute;left:12px;right:12px;top:86px;height:76px;border-radius:16px;
+  background:linear-gradient(90deg,rgba(226,130,90,.30),rgba(226,130,90,.07) 70%);border:1.5px solid rgba(226,130,90,.55)}
+.tri{position:absolute;left:20px;top:24px;width:24px;height:28px}
+.opt{position:absolute;left:12px;right:12px;height:76px;display:flex;align-items:center;padding-left:64px;white-space:nowrap}
+#o1{top:86px}
+#o2{top:174px}
+.otw{position:relative;display:inline-block}
+.ot{position:relative;font:700 34px/1 var(--mono);color:var(--cream)}
+.hlr{position:absolute;left:-12px;right:-12px;top:-8px;bottom:-10px;border-radius:8px;background:rgba(232,84,90,.5);
+  transform-origin:0 50%;transform:scaleX(0)}
+#tr1{margin-left:30px;border-color:rgba(226,130,90,.75)}
+
+.nope{position:absolute;left:0;right:0;top:150px;display:flex;justify-content:center;gap:22px}
+.nope .chip{height:66px;padding:0 26px;font-size:34px;gap:14px}
+.nope svg{width:34px;height:34px}
+
+.input{position:absolute;left:24px;right:24px;top:110px;height:90px;border-radius:22px;display:flex;align-items:center;gap:16px;padding:0 28px;
+  background:rgba(12,9,10,.55);border:1.5px solid rgba(140,152,242,.55);box-shadow:inset 0 2px 10px rgba(0,0,0,.35),0 0 30px rgba(140,152,242,.22)}
+.input .gt{font:700 36px/1 var(--mono);color:var(--coral)}
+.input .hint{margin-left:auto;font:700 28px/1 var(--kr);color:rgba(246,238,231,.45);white-space:nowrap}
+
+.bshade{position:absolute;left:0;right:0;top:118px;bottom:0;background:#140E0F;opacity:0;pointer-events:none}
+
+/* 마우스 X / 화살표 O */
+.vs{position:absolute;left:24px;right:24px;top:96px;bottom:24px;display:flex;gap:24px}
+.vsp{position:relative;flex:1;border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;
+  background:rgba(28,21,23,.85);border:1.5px solid rgba(246,238,231,.14)}
+.vsp .lbl{font:800 32px/1 var(--kr);color:var(--cream);white-space:nowrap}
+#vsL .lbl{color:rgba(246,238,231,.6)}
+.mouse{width:118px;height:150px}
+.badge{position:absolute;top:18px;right:18px;width:76px;height:76px}
+.badge path,.badge circle{stroke-dasharray:1 1}
+.akeys{display:flex;align-items:flex-end;gap:16px}
+.cluster{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:60px 60px;gap:8px}
+.ak{border-radius:12px;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(180deg,#3B2F31,#2A2123);box-shadow:0 6px 0 #0E0A0B}
+.ak svg{width:28px;height:28px}
+.ak.up{grid-column:2;grid-row:1}.ak.lf{grid-column:1;grid-row:2}.ak.dn{grid-column:2;grid-row:2}.ak.rt{grid-column:3;grid-row:2}
+.ak.ent{width:112px;height:60px;font:700 28px/1 var(--mono);color:var(--cream)}
+.ak.dn{box-shadow:0 6px 0 #0E0A0B,0 0 0 calc(var(--g,0)*4px) rgba(140,152,242,.9)}
+.ak.ent{box-shadow:0 6px 0 #0E0A0B,0 0 0 calc(var(--g,0)*4px) rgba(140,152,242,.9)}
+
+/* 믿음 저장 도장 */
+.stampG{position:absolute;left:0;right:0;top:96px;height:330px}
+.sfold{position:absolute;left:270px;top:30px;display:flex;flex-direction:column;align-items:center;gap:16px}
+.sfold svg{width:170px;height:136px}
+.sfold span{font:700 34px/1 var(--mono);color:var(--cream)}
+.stamp{position:absolute;left:430px;top:150px;display:flex;align-items:center;gap:12px;height:84px;padding:0 26px;border-radius:18px;
+  border:4px solid var(--coral);color:#FFD2BE;font:900 38px/1 var(--kr);white-space:nowrap;
+  background:rgba(226,130,90,.14);box-shadow:0 0 30px rgba(226,130,90,.35)}
+.stamp svg{width:38px;height:38px}
+
+/* 되감기 줄무늬 */
+.rew{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:7;
+  background:repeating-linear-gradient(180deg,rgba(246,238,231,.08) 0 3px,rgba(246,238,231,0) 3px 26px),
+             linear-gradient(180deg,rgba(140,152,242,.10),rgba(140,152,242,0) 60%)}
+#rewChip{position:absolute;left:0;right:0;margin:0 auto;width:fit-content;top:300px;z-index:9;border-color:rgba(140,152,242,.8);font-size:32px;height:60px;padding:0 26px}
+#rewChip svg{width:36px;height:24px}
+
+/* 키 칩 */
+.kplate{position:absolute;top:684px;display:flex;align-items:center;padding:18px 22px 24px;border-radius:26px;z-index:20;
+  background:rgba(28,21,23,.92);border:1.5px solid rgba(246,238,231,.16);box-shadow:0 30px 70px rgba(0,0,0,.55)}
+#kpDown{left:566px}
+#kpEnter{left:710px}
+.key{min-width:88px;height:78px;padding:0 22px;border-radius:16px;display:flex;align-items:center;justify-content:center;
+  font:700 34px/1 var(--mono);color:var(--cream);background:linear-gradient(180deg,#3B2F31,#2A2123);
+  box-shadow:0 calc(8px - var(--g,0)*6px) 0 #0E0A0B,0 0 0 calc(var(--g,0)*4px) rgba(226,130,90,calc(var(--g,0)*.9))}
+.key svg{width:34px;height:34px}
+
+/* EP 칩 */
+#ep{position:absolute;right:160px;top:768px;z-index:22;border-color:rgba(226,130,90,.8)}
+#ep .d{background:var(--coral)}
+
+/* ---------- 자막 (가운데, y≈875) ---------- */
+#subs{position:absolute;left:120px;width:840px;top:815px;height:120px;pointer-events:none;z-index:30}
+.sub{position:absolute;left:0;right:0;top:0;height:120px;display:flex;align-items:center;justify-content:center;
+  font:800 80px/1.1 var(--kr);letter-spacing:-.02em;color:#fff;white-space:nowrap;
+  text-shadow:0 4px 18px rgba(0,0,0,.55),0 2px 3px rgba(0,0,0,.6)}
+.sub .w{display:inline-block;opacity:0;margin:0 .14em;will-change:transform,opacity,filter}
+.sub .w.k-c{color:#F4A584}
+.sub .w.k-p{color:#B3BCFA}
+
+/* 디버그 패널 (?debug=1, H) */
+#ui{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:none;align-items:center;gap:14px;
+  padding:11px 18px;border-radius:16px;background:rgba(14,10,11,.92);border:1px solid rgba(255,255,255,.12);
+  font:13px/1 system-ui,sans-serif;color:#C9BFB8;z-index:99}
+#ui.on{display:flex}
+#ui button{background:#33292B;color:#fff;border:none;padding:8px 14px;border-radius:9px;font:inherit;cursor:pointer}
+#scrub{width:360px;accent-color:#E2825A}
+#clock{font-variant-numeric:tabular-nums;min-width:6ch;text-align:right}
+</style>
+</head>
+<body>
+
+<div id="stage">
+  <div id="bg">
+    <div class="glow" id="gC"></div>
+    <div class="glow" id="gP"></div>
+    <div class="glow" id="gL"></div>
+    <div class="ring" id="ring1"></div>
+    <div class="ring" id="ring2"></div>
+  </div>
+
+  <div id="world">
+    <!-- 터미널 카드 (오리지널 디자인 — 실제 Claude Code 화면 아님) -->
+    <div class="card" id="term">
+      <div class="halo" id="halo"></div>
+      <div class="skin">
+        <div class="bar">
+          <div class="dots"><i></i><i></i><i></i></div>
+          <span class="tt">터미널</span>
+          <span class="path" id="path">~/my-portfolio<svg id="pchk" viewBox="0 0 30 30"><circle cx="15" cy="15" r="13" fill="rgba(140,152,242,.22)" stroke="#8C98F2" stroke-width="2.4"/><path d="M9 15.5l4 4 8-9" fill="none" stroke="#8C98F2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <div class="status">
+            <span class="chip" id="sCul"><span class="d"></span>범인</span>
+            <span class="chip" id="sOff"><span class="d"></span>꺼짐</span>
+            <span class="chip" id="sReady"><span class="d"></span>READY</span>
+          </div>
+        </div>
+        <div class="tbody">
+          <div class="shell" id="shell">
+            <svg class="fic" viewBox="0 0 34 28"><path d="M2 6a3 3 0 0 1 3-3h8l4 4h12a3 3 0 0 1 3 3v13a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="rgba(140,152,242,.2)" stroke="#8C98F2" stroke-width="2.2" stroke-linejoin="round"/></svg>
+            <span class="where">my-portfolio</span><span class="dollar">$</span><span class="cmd" id="cmd">claude</span><i class="caret" id="caretS"></i>
+          </div>
+
+          <div class="pickW" id="pickW">
+            <div class="pick" id="pick">
+              <div class="ph"><svg viewBox="0 0 36 30"><path d="M2 7a3 3 0 0 1 3-3h9l4 4h13a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="rgba(226,130,90,.2)" stroke="#E2825A" stroke-width="2.2" stroke-linejoin="round"/><text x="18" y="23" text-anchor="middle" font-family="Noto Sans KR" font-weight="800" font-size="14" fill="#F6EEE7">?</text></svg>이 폴더를 믿나요?</div>
+              <span class="chip" id="mine"><span class="d"></span>내 폴더일 때만</span>
+              <div class="band" id="band"><svg class="tri" id="tri" viewBox="0 0 24 28"><path d="M4 3.5c0-1.6 1.8-2.6 3.1-1.7l13.3 10.5c1 .8 1 2.6 0 3.4L7.1 26.2C5.8 27.1 4 26.1 4 24.5z" fill="#E2825A"/></svg></div>
+              <div class="opt" id="o1"><span class="otw"><span class="hlr" id="hlr"></span><span class="ot" id="o1t">No, exit</span></span><span class="chip" id="tr1">= 아니요, 끝내기</span></div>
+              <div class="opt" id="o2"><span class="otw"><span class="ot" id="o2t">Yes, I trust this folder</span></span></div>
+            </div>
+          </div>
+
+          <div class="nope" id="nope">
+            <span class="chip" id="n1">고장<svg viewBox="0 0 34 34"><circle cx="17" cy="17" r="14.5" fill="rgba(226,130,90,.18)" stroke="#E2825A" stroke-width="2.6"/><path d="M11.5 11.5l11 11M22.5 11.5l-11 11" stroke="#E2825A" stroke-width="3.2" stroke-linecap="round"/></svg></span>
+            <span class="chip" id="n2">설치 실패<svg viewBox="0 0 34 34"><circle cx="17" cy="17" r="14.5" fill="rgba(226,130,90,.18)" stroke="#E2825A" stroke-width="2.6"/><path d="M11.5 11.5l11 11M22.5 11.5l-11 11" stroke="#E2825A" stroke-width="3.2" stroke-linecap="round"/></svg></span>
+          </div>
+
+          <div class="input" id="input"><span class="gt">&gt;</span><i class="caret" id="caretI"></i><span class="hint" id="hint">이제 말 걸면 돼요</span></div>
+
+          <div class="vs" id="vs">
+            <div class="vsp" id="vsL">
+              <svg class="mouse" viewBox="0 0 118 150"><path d="M22 10v112l28-26 20 44 20-9-20-43h38z" fill="rgba(246,238,231,.12)" stroke="rgba(246,238,231,.75)" stroke-width="5" stroke-linejoin="round"/></svg>
+              <span class="lbl">마우스 클릭</span>
+              <svg class="badge" id="bX" viewBox="0 0 76 76"><circle pathLength="1" cx="38" cy="38" r="33" fill="rgba(226,130,90,.16)" stroke="#E2825A" stroke-width="5"/><path pathLength="1" d="M25 25l26 26M51 25L25 51" fill="none" stroke="#E2825A" stroke-width="6" stroke-linecap="round"/></svg>
+            </div>
+            <div class="vsp" id="vsR">
+              <div class="akeys">
+                <div class="cluster">
+                  <span class="ak up"><svg viewBox="0 0 28 28"><path d="M14 22V6M7 13l7-7 7 7" fill="none" stroke="#F6EEE7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                  <span class="ak lf"><svg viewBox="0 0 28 28"><path d="M22 14H6M13 7l-7 7 7 7" fill="none" stroke="#F6EEE7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                  <span class="ak dn" id="akDn"><svg viewBox="0 0 28 28"><path d="M14 6v16M7 15l7 7 7-7" fill="none" stroke="#F6EEE7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                  <span class="ak rt"><svg viewBox="0 0 28 28"><path d="M6 14h16M15 7l7 7-7 7" fill="none" stroke="#F6EEE7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                </div>
+                <span class="ak ent" id="akEnt">Enter</span>
+              </div>
+              <span class="lbl">화살표 + Enter</span>
+              <svg class="badge" id="bO" viewBox="0 0 76 76"><circle pathLength="1" cx="38" cy="38" r="30" fill="rgba(140,152,242,.16)" stroke="#8C98F2" stroke-width="7"/></svg>
+            </div>
+          </div>
+
+          <div class="stampG" id="stampG">
+            <div class="sfold">
+              <svg viewBox="0 0 170 136"><path d="M6 20a12 12 0 0 1 12-12h40l18 18h76a12 12 0 0 1 12 12v80a12 12 0 0 1-12 12H18a12 12 0 0 1-12-12z" fill="rgba(140,152,242,.18)" stroke="#8C98F2" stroke-width="5" stroke-linejoin="round"/><path d="M6 46h158" stroke="#8C98F2" stroke-width="4" opacity=".55"/></svg>
+              <span>my-portfolio</span>
+            </div>
+            <div class="stamp" id="stamp"><svg viewBox="0 0 38 38"><path d="M7 20l8 8L31 10" fill="none" stroke="#E2825A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>믿음 저장</div>
+          </div>
+        </div>
+        <div class="bshade" id="bshade"></div>
+        <div class="rew" id="rew"></div>
+      </div>
+      <span class="chip" id="rewChip"><svg viewBox="0 0 36 24"><path d="M17 3L4 12l13 9zM32 3L19 12l13 9z" fill="#8C98F2"/></svg>되감기</span>
+    </div>
+
+    <!-- 키 칩 -->
+    <div class="kplate" id="kpDown"><span class="key" id="kDown"><svg viewBox="0 0 34 34"><path d="M17 6v22M8 19l9 9 9-9" fill="none" stroke="#F6EEE7" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+    <div class="kplate" id="kpEnter"><span class="key" id="kEnter">Enter</span></div>
+
+    <span class="chip" id="ep"><span class="d"></span>비개발자 제로베이스 EP.2</span>
+  </div>
+
+  <div id="grain"></div>
+  <div id="subs"></div>
+</div>
+
+<div id="ui">
+  <button id="btn-play">Pause</button>
+  <button id="btn-restart">처음</button>
+  <input id="scrub" type="range" min="0" max="1000" value="0">
+  <span id="clock">0.00s</span>
+</div>
+
+<script>
+/* ===================== 준비 ===================== */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const Q = new URLSearchParams(location.search);
+const DURATION = 41;
+
+/* 자막: [시작, 끝, 텍스트, 강조 단어 {단어:'c'|'p'}] — shorts.md 숏폼 2 대본 표 시간 그대로 */
+const SUBS = [
+  [0.0,  1.9,  '켜자마자 꺼졌다면'],
+  [2.0,  4.9,  '범인은 이 화면', {'범인은':'c'}],
+  [5.0,  6.9,  '처음 켜는 폴더에선'],
+  [7.0,  9.9,  '믿냐고 물어요'],
+  [10.0, 11.9, '처음 선택은'],
+  [12.0, 12.9, 'No, exit', {'No,':'c', 'exit':'c'}],
+  [13.0, 14.9, '= 끝내기', {'끝내기':'c'}],
+  [15.0, 17.9, '그냥 엔터 = 꺼짐'],
+  [18.0, 19.9, '고장 아니에요'],
+  [20.0, 21.9, '다시 켜고'],
+  [22.0, 23.9, '↓ 한 번', {'↓':'p'}],
+  [24.0, 26.9, 'Yes 고르고 엔터', {'Yes':'p'}],
+  [27.0, 30.9, '클릭 말고 화살표'],
+  [31.0, 32.9, '한 번 믿으면'],
+  [33.0, 35.9, '다음부턴 안 물어요'],
+  [36.0, 40.8, '풀영상은 채널에서'],
+];
+
+/* ===================== 키프레임 엔진 (t의 순수 함수) =====================
+   K(대상, {o, x, y, s, r, sx, sy, b, '--변수'}: [[시간, 값, 이징], ...])
+   이징은 그 키로 "들어오는" 구간에 적용. 같은 시간 키 두 개 = 순간 전환. */
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const EASES = {};
+const ez = n => EASES[n] || (EASES[n] = gsap.parseEase(n));
+const TRACKS = [];
+function K(sel, props){
+  const els = typeof sel === 'string' ? $$(sel) : [].concat(sel);
+  els.forEach(el => {
+    let e = TRACKS.find(x => x.el === el);
+    if (!e){ e = { el, p: {} }; TRACKS.push(e); }
+    for (const k in props) e.p[k] = (e.p[k] || []).concat(props[k]).sort((a, b) => a[0] - b[0]);
+  });
+}
+function V(keys, t){
+  if (t <= keys[0][0]) return keys[0][1];
+  for (let i = 1; i < keys.length; i++){
+    if (t < keys[i][0]){
+      const [t0, v0] = keys[i - 1], [t1, v1, e] = keys[i];
+      return v0 + (v1 - v0) * ez(e || 'power2.inOut')((t - t0) / (t1 - t0));
+    }
+  }
+  return keys[keys.length - 1][1];
+}
+function applyTracks(t){
+  for (const { el, p } of TRACKS){
+    const s = el.style;
+    if (p.x || p.y || p.s || p.r || p.sx || p.sy){
+      s.transform = `translate(${p.x ? V(p.x, t).toFixed(2) : 0}px,${p.y ? V(p.y, t).toFixed(2) : 0}px)` +
+        (p.r ? ` rotate(${V(p.r, t).toFixed(2)}deg)` : '') + (p.s ? ` scale(${V(p.s, t).toFixed(4)})` : '') +
+        (p.sx || p.sy ? ` scale(${p.sx ? V(p.sx, t).toFixed(4) : 1},${p.sy ? V(p.sy, t).toFixed(4) : 1})` : '');
+    }
+    if (p.o){ const o = clamp(V(p.o, t), 0, 1); s.opacity = o.toFixed(3); s.visibility = o < .002 ? 'hidden' : ''; }
+    if (p.b){ const b = V(p.b, t); s.filter = b > .02 ? `blur(${b.toFixed(2)}px)` : 'none'; }
+    if (p.dash) s.strokeDashoffset = V(p.dash, t).toFixed(4);
+    for (const k in p) if (k.startsWith('--')) s.setProperty(k, V(p[k], t).toFixed(4));
+  }
+}
+/* 나타났다 사라지기: show(대상, [[들어올 때, 나갈 때], ...], 옵션) — 아래에서 올라오며 방향 블러 */
+function show(sel, wins, { y = 18, blur = 6, s = 1, din = .4, dout = .3, eIn = 'power3.out', eOut = 'power2.in', yOut = null } = {}){
+  const o = [], yy = [], bb = [], ss = [];
+  const push = (t, ov, yv, bv, sv, e) => { o.push([t, ov, e]); yy.push([t, yv, e]); bb.push([t, bv, e]); ss.push([t, sv, e]); };
+  wins.forEach(([a, b]) => {
+    if (a <= 0) push(0, 1, 0, 0, 1); else { push(a, 0, y, blur, s); push(a + din, 1, 0, 0, 1, eIn); }
+    if (b != null && b < DURATION){ push(b - dout, 1, 0, 0, 1); push(b, 0, yOut == null ? -y : yOut, blur, s, eOut); }
+  });
+  const props = { o };
+  if (y || yOut) props.y = yy;
+  if (blur) props.b = bb;
+  if (s !== 1) props.s = ss;
+  K(sel, props);
+}
+/* 키 누르기: 아래로 6px + 코랄 테두리 */
+function press(sel, at){
+  K(sel, { y: [[at - .12, 0], [at, 6, 'power2.in'], [at + .3, 0, 'power2.out']],
+           '--g': [[at - .12, 0], [at, 1, 'power2.in'], [at + .45, 0, 'power2.out']] });
+}
+
+/* ---------- 자막 DOM ---------- */
+const subEls = SUBS.map(([a, b, text, keys]) => {
+  const el = document.createElement('div');
+  el.className = 'sub';
+  text.split(' ').forEach(word => {
+    const w = document.createElement('span');
+    w.className = 'w' + (keys && keys[word] ? ' k-' + keys[word] : '');
+    w.textContent = word;
+    el.appendChild(w);
+  });
+  $('#subs').appendChild(el);
+  return el;
+});
+function fitSubs(){                      // 840px 안에 들어가게 (11자 이상은 72~76px)
+  subEls.forEach(el => {
+    el.style.fontSize = '80px';
+    const w = Array.from(el.children).reduce((s, c) => s + c.offsetWidth, 0) + el.children.length * 80 * .28;
+    if (w > 800) el.style.fontSize = Math.max(68, Math.floor(80 * 800 / w)) + 'px';
+  });
+}
+
+/* ===================== 타임라인 ===================== */
+const tl = gsap.timeline({ paused: true });
+const ft = (target, from, to, at, dur, ease = 'power2.inOut') =>
+  tl.fromTo(target, from, Object.assign({}, to, { duration: dur, ease, immediateRender: false }), at);
+
+/* 카메라 [시간, 값] — 세계 전체가 같이 움직인다 (원점 540, 540) */
+const CAM = {
+  s: [[0, 1], [4.8, 1.035, 'sine.inOut'], [5.6, 1, 'power2.inOut'], [10.0, 1], [11.2, 1.05, 'power2.inOut'], [14.9, 1.05], [15.35, 1, 'power2.inOut'],
+      [22.2, 1], [22.9, 1.04, 'power2.inOut'], [24.9, 1.04], [25.6, 1, 'power2.inOut'], [31.0, 1], [32.0, 1.035, 'power2.inOut'],
+      [33.0, 1.035], [33.6, 1, 'power2.inOut'], [36.0, 1], [40.9, 1.025, 'sine.inOut']],
+  y: [[0, 0], [10.0, 0], [11.2, -14, 'power2.inOut'], [14.9, -14], [15.35, 0, 'power2.inOut'], [22.2, 0], [22.9, -10, 'power2.inOut'], [24.9, -10], [25.6, 0, 'power2.inOut']],
+};
+/* 배경 빛: 0 = 코랄 우세, 1 = 퍼리윙클 우세 */
+const COOL = [[0, .15], [5.0, .15], [6.0, .45, 'sine.inOut'], [15.5, .45], [16.2, .1, 'sine.inOut'], [20.0, .1], [21.0, .5, 'sine.inOut'], [25.0, .5], [26.0, .9, 'sine.inOut'], [36, .9], [40.9, .6, 'sine.inOut']];
+
+/* --- 0:00~0:05 훅: 선택 카드 정지 화면, No, exit 빨간 형광펜 + 범인 --- */
+K('#hlr', { sx: [[0, 0], [.35, 0], [.9, 1, 'power2.out'], [4.85, 1], [5.15, 0, 'power2.in']] });
+show('#sCul', [[.55, 4.9]], { y: 16, blur: 4, s: .8, eIn: 'back.out(2.2)' });
+/* 선택 카드: 훅(0~5.3) → 되감기로 내려가며 사라짐 → 7.2 다시 올라옴 → 15.6 엔터로 접힘 → 21.4 다시 → 24.6 Yes 엔터로 접힘 */
+K('#pickW', {
+  o: [[0, 1], [5.0, 1], [5.35, 0, 'power2.in'], [7.2, 0], [7.7, 1, 'power3.out'], [15.65, 1], [15.95, 0, 'power2.in'],
+      [21.4, 0], [21.9, 1, 'power3.out'], [24.65, 1], [24.95, 0, 'power2.in']],
+  y: [[0, 0], [5.0, 0], [5.35, 70, 'power2.in'], [7.2, 70], [7.7, 0, 'power3.out'], [21.4, 0], [21.4, 70], [21.9, 0, 'power3.out']],
+  b: [[0, 0], [5.0, 0], [5.35, 6], [7.2, 6], [7.7, 0, 'power3.out'], [21.4, 6], [21.9, 0, 'power3.out']],
+});
+K('#pick', { sy: [[0, 1], [15.6, 1], [15.95, .06, 'power3.in'], [21.3, .06], [21.3, 1], [24.6, 1], [24.95, .06, 'power3.in']] });
+/* 되감기 줄무늬 + 칩 */
+K('#rew', { o: [[4.95, 0], [5.12, .9, 'power1.out'], [5.5, .9], [5.75, 0, 'power1.in']] });
+show('#rewChip', [[5.0, 5.75]], { y: 14, blur: 6, din: .25, dout: .25 });
+
+/* --- 0:05~0:10 claude 입력 → Enter → 선택 카드 --- */
+show('#kpEnter', [[6.55, 7.45], [15.05, 16.05], [20.95, 21.75], [22.35, 24.95], [34.0, 34.85]], { y: 22, blur: 0, s: .92, din: .3, dout: .25 });
+show('#kpDown', [[22.35, 24.95]], { y: 22, blur: 0, s: .92, din: .3, dout: .25 });
+[6.95, 15.45, 21.25, 24.45, 34.4].forEach(at => press('#kEnter', at));
+press('#kDown', 22.7);
+
+/* --- 0:10~0:15 처음 선택 = No, exit → 번역 칩 --- */
+show('#tr1', [[12.3, 15.6]], { y: 14, blur: 6, s: .85, eIn: 'back.out(2)' });
+
+/* --- 0:15~0:20 그냥 엔터 → 꺼짐 → 고장 X, 설치 실패 X --- */
+K('#term', { y: [[15.62, 0], [15.74, 8, 'power2.in'], [16.05, 0, 'power2.out']] });
+show('#sOff', [[16.0, 20.2]], { y: 16, blur: 4, s: .85, eIn: 'back.out(2)' });
+show('#n1', [[18.05, 19.9]], { y: 24, blur: 8, s: .9, eIn: 'back.out(2)' });
+show('#n2', [[18.3, 19.9]], { y: 24, blur: 8, s: .9, eIn: 'back.out(2)' });
+
+/* --- 0:20~0:27 다시 켜고 → 내 폴더일 때만 → ↓ → Yes → Enter → READY --- */
+show('#mine', [[22.0, 24.6]], { y: 14, blur: 6, s: .85, eIn: 'back.out(2)' });
+K('#band', { y: [[0, 0], [22.72, 0], [23.0, 88, 'power3.inOut'], [24.95, 88], [24.95, 0]] });
+K('#o1t', { o: [[0, 1], [22.72, 1], [22.95, .5], [24.95, .5], [24.95, 1]] });
+K('#o2t', { o: [[0, .5], [22.72, .5], [22.95, 1], [24.95, 1], [24.95, .5]] });
+show('#input', [[25.0, 30.95], [34.55, null]], { y: 22, blur: 6, din: .45 });
+show('#hint', [[25.6, 30.95], [35.1, null]], { y: 0, blur: 6, din: .4 });
+show('#sReady', [[25.2, 31.0], [34.7, null]], { y: 16, blur: 4, s: .8, eIn: 'back.out(2.2)' });
+K('#halo', { o: [[25.2, 0], [25.5, 1, 'power1.out'], [26.4, 0, 'power1.in'], [34.7, 0], [35.0, 1, 'power1.out'], [35.9, 0, 'power1.in']] });
+
+/* --- 0:27~0:31 마우스 X / 화살표 O --- */
+K('#bshade', { o: [[26.95, 0], [27.3, .78], [30.6, .78], [30.95, 0]] });
+show('#vsL', [[27.05, 30.85]], { y: 30, blur: 8, din: .45 });
+show('#vsR', [[27.8, 30.85]], { y: 30, blur: 8, din: .45 });
+K('#bX circle', { dash: [[27.5, 1], [27.85, 0, 'power2.out']] });
+K('#bX path', { dash: [[27.75, 1], [28.05, 0, 'power2.out']] });
+K('#bO circle', { dash: [[28.3, 1], [28.75, 0, 'power2.out']] });
+press('#akDn', 29.2); press('#akEnt', 29.75);
+
+/* --- 0:31~0:36 믿음 저장 도장 → 다시 claude → 질문 없이 바로 입력칸 --- */
+K('#stampG', {
+  o: [[31.05, 0], [31.45, 1, 'power3.out'], [32.95, 1], [33.4, 0, 'power2.in']],
+  x: [[31.05, 0], [32.95, 0], [33.4, -230, 'power2.in']],
+  y: [[31.05, 24], [31.45, 0, 'power3.out'], [32.95, 0], [33.4, -250, 'power2.in']],
+  s: [[31.05, .94], [31.45, 1, 'power3.out'], [32.95, 1], [33.4, .18, 'power2.in']],
+});
+K('#stamp', { o: [[31.6, 0], [31.78, 1, 'power2.in']], s: [[31.6, 1.6], [31.8, 1, 'power3.in'], [31.95, 1.04, 'power1.out'], [32.15, 1, 'power2.out']],
+              r: [[31.6, -16], [31.8, -8, 'power3.in']] });
+K('#pchk', { o: [[0, 0], [33.3, 0], [33.45, 1]], s: [[33.3, 0], [33.65, 1, 'back.out(2.4)']] });
+
+/* --- 0:36~0:41 끝: 입력칸 커서 + EP 칩 --- */
+show('#ep', [[36.3, null]], { y: 22, blur: 6, s: .9, din: .45, eIn: 'back.out(1.8)' });
+
+/* --- 자막: 단어별로 아래에서 위로 + 방향 블러, 나갈 때는 위로 짧게 --- */
+subEls.forEach((el, i) => {
+  const [a, b] = SUBS[i];
+  const words = Array.from(el.children);
+  if (a <= 0) gsap.set(words, { opacity: 1 });
+  else ft(words, { opacity: 0, y: 36, filter: 'blur(10px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', stagger: .07 }, a, .38, 'power3.out');
+  ft(el, { opacity: 1, y: 0, filter: 'blur(0px)' }, { opacity: 0, y: -26, filter: 'blur(6px)' }, b - .2, .2, 'power2.in');
+});
+
+tl.to({}, { duration: .01 }, DURATION - .01);
+
+/* ===================== 매 프레임 그리기 (t의 순수 함수) ===================== */
+const CMD = 'claude';
+function cmdChars(t){                    // 셸 줄에 보이는 글자 수
+  const W = CMD.length;
+  if (t < 5.0) return W;                                                    // 훅: 이미 친 상태
+  if (t < 5.45) return Math.max(0, Math.ceil(W * (1 - (t - 5.0) / .45)));   // 되감기: 거꾸로 지워짐
+  if (t < 5.8) return 0;
+  if (t < 6.8) return clamp(Math.floor((t - 5.8) * 6.2) + 1, 0, W);
+  if (t < 16.0) return W;
+  if (t < 20.2) return 0;                                                   // 꺼진 뒤 빈 줄
+  if (t < 21.0) return clamp(Math.floor((t - 20.2) * 7.8) + 1, 0, W);
+  if (t < 31.0) return W;
+  if (t < 33.45) return 0;
+  if (t < 34.15) return clamp(Math.floor((t - 33.45) * 9) + 1, 0, W);
+  return W;
+}
+const inAny = (t, wins) => wins.some(([a, b]) => t >= a && t < b);
+const blink = (t, t0 = 0) => .5 + .5 * Math.cos(2 * Math.PI * (t - t0));   // 1초에 1번, 부드럽게
+const ui = { gC: $('#gC'), gP: $('#gP'), gL: $('#gL'), r1: $('#ring1'), r2: $('#ring2'), grain: $('#grain'), world: $('#world'),
+  cmd: $('#cmd'), caretS: $('#caretS'), caretI: $('#caretI'), tri: $('#tri'), rew: $('#rew') };
+let lastN = -1;
+function render(t){
+  applyTracks(t);
+
+  /* 배경 */
+  const cool = V(COOL, t);
+  ui.gC.style.transform = `translate(${50 * Math.sin(t * .23)}px,${36 * Math.cos(t * .19)}px) scale(${1 + .07 * Math.sin(t * .31)})`;
+  ui.gC.style.opacity = (.95 - .6 * cool).toFixed(3);
+  ui.gP.style.transform = `translate(${-46 * Math.sin(t * .21 + 1)}px,${40 * Math.sin(t * .17)}px) scale(${1 + .07 * Math.cos(t * .27)})`;
+  ui.gP.style.opacity = (.28 + .62 * cool).toFixed(3);
+  ui.gL.style.transform = `translate(${30 * Math.sin(t * .15)}px,0)`;
+  ui.r1.style.transform = `translate(-50%,-50%) rotate(${t * 4}deg)`;
+  ui.r2.style.transform = `translate(-50%,-50%) rotate(${-t * 9}deg)`;
+  const gs = Math.floor(t * 6);
+  ui.grain.style.backgroundPosition = `${(gs * 67) % 240}px ${(gs * 113) % 240}px`;
+
+  /* 카메라: 키프레임 + 숨쉬기 */
+  const s = V(CAM.s, t) * (1 + .004 * Math.sin(t * 1.1));
+  ui.world.style.transform = `translate(0px,${(V(CAM.y, t) + 4 * Math.sin(t * .7)).toFixed(2)}px) scale(${s.toFixed(4)})`;
+
+  /* 셸 줄 타이핑 */
+  const n = cmdChars(t);
+  if (n !== lastN){ ui.cmd.textContent = CMD.slice(0, n); lastN = n; }
+  const typing = inAny(t, [[5.8, 6.8], [20.2, 21.0], [33.45, 34.15]]);
+  const waiting = inAny(t, [[5.45, 7.0], [16.0, 21.3], [31.0, 34.45]]);
+  ui.caretS.style.opacity = typing ? 1 : waiting ? blink(t).toFixed(3) : 0;
+  ui.caretI.style.opacity = blink(t).toFixed(3);
+
+  /* 코랄 삼각형 커서: 0:10~0:15에만 천천히 깜빡 (1초에 1번) */
+  ui.tri.style.opacity = inAny(t, [[10.0, 15.4]]) ? (.35 + .65 * blink(t, 10)).toFixed(3) : 1;
+
+  /* 되감기 줄무늬: 위로 천천히 흐름 (번쩍임 없음) */
+  ui.rew.style.backgroundPosition = `0 ${(-t * 240).toFixed(1)}px, 0 0`;
+}
+
+/* ===================== 재생기 ===================== */
+const stage = $('#stage');
+const fit = () => {
+  const k = Math.min(innerWidth / 1080, innerHeight / 1920);
+  stage.style.transform = `translate(-50%,-50%) scale(${k})`;
+};
+addEventListener('resize', fit); fit();
+
+const clock = $('#clock'), scrub = $('#scrub'), btn = $('#btn-play');
+let scrubbing = false;
+(function frame(){
+  const t = tl.time(); render(t);
+  clock.textContent = t.toFixed(2) + 's';
+  if (!scrubbing) scrub.value = String(t / DURATION * 1000);
+  requestAnimationFrame(frame);
+})();
+const toggle = () => {
+  if (tl.paused() || tl.progress() >= 1){ if (tl.progress() >= 1) tl.progress(0); tl.play(); btn.textContent = 'Pause'; }
+  else { tl.pause(); btn.textContent = 'Play'; }
+};
+btn.onclick = toggle;
+$('#btn-restart').onclick = () => { tl.pause(0); tl.play(); btn.textContent = 'Pause'; };
+scrub.addEventListener('pointerdown', () => { scrubbing = true; tl.pause(); btn.textContent = 'Play'; });
+addEventListener('pointerup', () => scrubbing = false);
+scrub.addEventListener('input', () => { tl.pause(); tl.time(scrub.value / 1000 * DURATION); });
+addEventListener('keydown', e => {
+  if (e.code === 'Space'){ e.preventDefault(); toggle(); }
+  if (/^[rR]$/.test(e.key)){ tl.pause(0); tl.play(); }
+  if (/^[hH]$/.test(e.key)) $('#ui').classList.toggle('on');
+});
+if (Q.has('debug')) $('#ui').classList.add('on');
+tl.eventCallback('onComplete', () => { tl.play(0); });        // 기본: 반복
+
+/* 내보내기용: 시간을 정확히 맞추고 즉시 그린다 */
+const seek = t => { tl.pause(); tl.time(t, false); render(t); };
+window.OPENER = { tl, DURATION, seek, ready: false };
+
+/* 한글 글꼴(Noto Sans KR)은 유니코드 구간별로 나뉘어 받아지므로, 화면에 나올 글자를 미리 전부 불러 둔다 */
+const ALLTEXT = SUBS.map(s => s[2]).join('') + document.getElementById('stage').textContent + 'ABCDEFGHIJKLMNOPQRSTUVWXYZ×.~/>+=?↓0123456789';
+Promise.all([
+  ...['500', '700', '800', '900'].map(w => document.fonts.load(`${w} 40px "Noto Sans KR"`, ALLTEXT)),
+  ...['500', '700'].map(w => document.fonts.load(`${w} 30px "JetBrains Mono"`, '~/my-portfolio $ claude No, exit Yes, I trust this folder > Enter')),
+]).catch(() => {}).then(() => document.fonts.ready).then(() => {
+  fitSubs();
+  seek(0);
+  window.OPENER.ready = true;
+  if (Q.has('t')){ seek(parseFloat(Q.get('t')) || 0); return; }
+  if (!Q.has('clean')) tl.play(0);
+});
+</script>
+</body>
+</html>
