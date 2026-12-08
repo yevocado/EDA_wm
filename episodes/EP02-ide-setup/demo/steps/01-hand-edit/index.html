@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>김하늘 | 데이터 분석가 포트폴리오</title>
+  <style>
+    :root {
+      /* 파스텔톤: 연한 퍼리윙클(보라빛 하늘색) */
+      --bg: #F5F6FE;
+      --surface: #FFFFFF;
+      --text: #2E3157;
+      --text-sub: #5F6488;
+      --text-faint: #8D92B5;
+      --accent: #B4BEF5;
+      --accent-text: #2E3157;
+      --accent-hover: #A3AEF0;
+      --link: #6675D6;
+      --soft: #E7EAFC;
+      --line: #DDE1F9;
+      --chart-1: #9AA8EE;
+      --chart-2: #F4B9C8;
+      --chart-3: #BFE3D6;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕", "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 32px;
+    }
+
+    /* 상단 소개 */
+    .hero {
+      padding: 120px 0 96px;
+      text-align: center;
+    }
+
+    .hero h1 {
+      font-size: 56px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .hero .tagline {
+      margin-top: 16px;
+      font-size: 22px;
+      color: var(--text-sub);
+    }
+
+    .btn {
+      display: inline-block;
+      margin-top: 40px;
+      padding: 14px 36px;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-weight: 700;
+      text-decoration: none;
+      border-radius: 999px;
+    }
+
+    .btn:hover {
+      background: var(--accent-hover);
+    }
+
+    /* 공통 섹션 */
+    section {
+      padding: 64px 0;
+    }
+
+    .section-title {
+      font-size: 28px;
+      font-weight: 800;
+      margin-bottom: 28px;
+    }
+
+    .section-title::after {
+      content: "";
+      display: block;
+      width: 40px;
+      height: 4px;
+      margin-top: 10px;
+      background: var(--accent);
+      border-radius: 2px;
+    }
+
+    /* 자기소개 */
+    .about p {
+      max-width: 720px;
+      font-size: 18px;
+      color: var(--text-sub);
+    }
+
+    /* 프로젝트 */
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      padding: 20px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+    }
+
+    .thumb {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 140px;
+      margin-bottom: 20px;
+      background: var(--soft);
+      border-radius: 12px;
+    }
+
+    .thumb svg {
+      width: 75%;
+      height: 110px;
+    }
+
+    .c1 { fill: var(--chart-1); }
+    .c2 { fill: var(--chart-2); }
+    .c3 { fill: var(--chart-3); }
+    .line-c1 { fill: none; stroke: var(--chart-1); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+    .grid-line { stroke: var(--surface); stroke-width: 2; }
+    .ring { fill: none; stroke-width: 16; }
+
+    .card h3 {
+      font-size: 20px;
+      margin-bottom: 8px;
+    }
+
+    .card p {
+      font-size: 15px;
+      color: var(--text-sub);
+    }
+
+    .card .tools {
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--text-faint);
+    }
+
+    .card .more {
+      margin-top: auto;
+      padding-top: 16px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--link);
+      text-decoration: none;
+    }
+
+    /* 연락처 */
+    .contact-box {
+      padding: 56px 32px;
+      text-align: center;
+      background: var(--soft);
+      border-radius: 24px;
+    }
+
+    .contact-box h2 {
+      font-size: 28px;
+      font-weight: 800;
+    }
+
+    .contact-box p {
+      margin-top: 8px;
+      color: var(--text-sub);
+    }
+
+    .contact-box .email {
+      display: inline-block;
+      margin-top: 16px;
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--link);
+      text-decoration: none;
+    }
+
+    footer {
+      padding: 48px 0;
+      text-align: center;
+      font-size: 14px;
+      color: var(--text-faint);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 상단 소개 -->
+  <header class="hero">
+    <div class="container">
+      <h1>김하늘</h1>
+      <p class="tagline">숫자 속에서 이야기를 찾는 데이터 분석가</p>
+      <a class="btn" href="#projects">프로젝트 구경하기</a>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- 자기소개 -->
+    <section class="about" id="about">
+      <h2 class="section-title">자기소개</h2>
+      <p>
+        안녕하세요, 데이터 분석가 김하늘입니다.
+        엑셀과 SQL로 흩어진 데이터를 정리하고, 한눈에 보이는 그래프로 바꾸는 일을 좋아합니다.
+        최근에는 동네 가게처럼 작은 비즈니스가 데이터로 더 나은 결정을 내리도록 돕는 데 관심이 많습니다.
+      </p>
+    </section>
+
+    <!-- 프로젝트 -->
+    <section class="projects" id="projects">
+      <h2 class="section-title">프로젝트</h2>
+      <div class="projects-grid">
+
+        <article class="card">
+          <div class="thumb">
+            <svg viewBox="0 0 200 110" role="img" aria-label="요일별 매출 막대그래프">
+              <rect class="c2" x="14" y="60" width="18" height="40" rx="3"></rect>
+              <rect class="c2" x="40" y="45" width="18" height="55" rx="3"></rect>
+              <rect class="c2" x="66" y="52" width="18" height="48" rx="3"></rect>
+              <rect class="c2" x="92" y="38" width="18" height="62" rx="3"></rect>
+              <rect class="c1" x="118" y="15" width="18" height="85" rx="3"></rect>
+              <rect class="c2" x="144" y="30" width="18" height="70" rx="3"></rect>
+              <rect class="c2" x="170" y="55" width="18" height="45" rx="3"></rect>
+              <rect class="c3" x="8" y="100" width="186" height="3" rx="1.5"></rect>
+            </svg>
+          </div>
+          <h3>매출 대시보드</h3>
+          <p>동네 카페의 1년 치 매출을 정리해 요일·시간대별 인기 메뉴를 한눈에 보이게 만들고, 신메뉴 출시 시간을 제안했습니다.</p>
+          <p class="tools">사용 도구: 엑셀, 피벗 테이블</p>
+          <a class="more" href="#">자세히 보기 (준비 중)</a>
+        </article>
+
+        <article class="card">
+          <div class="thumb">
+            <svg viewBox="0 0 200 110" role="img" aria-label="월별 고객 유지율 꺾은선그래프">
+              <line class="grid-line" x1="10" y1="30" x2="190" y2="30"></line>
+              <line class="grid-line" x1="10" y1="60" x2="190" y2="60"></line>
+              <line class="grid-line" x1="10" y1="90" x2="190" y2="90"></line>
+              <polyline class="line-c1" points="20,22 52,30 84,28 116,50 148,62 180,80"></polyline>
+              <circle class="c1" cx="20" cy="22" r="5"></circle>
+              <circle class="c1" cx="52" cy="30" r="5"></circle>
+              <circle class="c1" cx="84" cy="28" r="5"></circle>
+              <circle class="c1" cx="116" cy="50" r="5"></circle>
+              <circle class="c1" cx="148" cy="62" r="5"></circle>
+              <circle class="c1" cx="180" cy="80" r="5"></circle>
+            </svg>
+          </div>
+          <h3>고객 이탈 분석</h3>
+          <p>온라인 쇼핑몰 주문 기록에서 발길이 끊기기 쉬운 고객의 특징을 찾아, 쿠폰을 보낼 대상을 골랐습니다.</p>
+          <p class="tools">사용 도구: SQL</p>
+          <a class="more" href="#">자세히 보기 (준비 중)</a>
+        </article>
+
+        <article class="card">
+          <div class="thumb">
+            <svg viewBox="0 0 200 110" role="img" aria-label="설문 만족도 요인 도넛 차트">
+              <g transform="rotate(-90 60 55)">
+                <circle class="ring" cx="60" cy="55" r="32" style="stroke: var(--chart-1)" stroke-dasharray="110.6 201.1"></circle>
+                <circle class="ring" cx="60" cy="55" r="32" style="stroke: var(--chart-2)" stroke-dasharray="60.3 201.1" stroke-dashoffset="-110.6"></circle>
+                <circle class="ring" cx="60" cy="55" r="32" style="stroke: var(--chart-3)" stroke-dasharray="30.2 201.1" stroke-dashoffset="-170.9"></circle>
+              </g>
+              <rect class="c1" x="116" y="30" width="10" height="10" rx="2"></rect>
+              <rect class="c1" x="132" y="32" width="52" height="6" rx="3"></rect>
+              <rect class="c2" x="116" y="50" width="10" height="10" rx="2"></rect>
+              <rect class="c2" x="132" y="52" width="38" height="6" rx="3"></rect>
+              <rect class="c3" x="116" y="70" width="10" height="10" rx="2"></rect>
+              <rect class="c3" x="132" y="72" width="24" height="6" rx="3"></rect>
+            </svg>
+          </div>
+          <h3>설문 리포트</h3>
+          <p>고객 설문 응답 500건을 정리해 만족도에 가장 큰 영향을 주는 요인 3가지를 찾아 리포트로 묶었습니다.</p>
+          <p class="tools">사용 도구: 구글 시트, 파이썬</p>
+          <a class="more" href="#">자세히 보기 (준비 중)</a>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- 연락처 -->
+    <section class="contact" id="contact">
+      <div class="contact-box">
+        <h2>같이 일해요</h2>
+        <p>데이터로 풀고 싶은 고민이 있다면 편하게 메일 주세요.</p>
+        <a class="email" href="mailto:hello@example.com">hello@example.com</a>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    © <span id="year">2026</span> 김하늘
+  </footer>
+
+  <script>
+    // 푸터의 연도를 올해로 자동 표시
+    document.getElementById("year").textContent = new Date().getFullYear();
+  </script>
+
+</body>
+</html>
