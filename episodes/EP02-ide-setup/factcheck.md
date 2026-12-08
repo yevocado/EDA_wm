@@ -5,15 +5,16 @@
 - 근거: Claude Code 공식 문서(code.claude.com/docs, 한국어·영문), Anthropic 공식 도움말(support.claude.com), 샌드박스 직접 실행(Claude Code **v2.1.339**, Linux)
 - 원본 파일은 고치지 않았다. 아래 "수정안"을 반영할지는 사용자가 정한다.
 - **반영(2026-12-08, script-writer):** "수정 필요" 7개(#7, 8, 11, 12, 34, 36, 44)와 확인·확인 방법 관련 4개(#14 `[확인 필요]` 삭제, #27 Mac 단축키 녹화 확인 표시, #28 맨 위 폴더 경로로 확인, #29 확인 항목에서 뺌)를 `script.md`·`demo/README.md`·`demo/steps/prompts.md`에 반영했다. 반영한 항목은 판정 칸에 **[반영됨]**을 붙였고, 위치는 맨 아래 "반영 기록" 표에 적었다. 확인 불가 항목(#18~33 등 VS Code 메뉴·단축키·신뢰 창·시작 위치)의 `[확인 필요]`는 그대로 뒀다. `plan.md`·`packaging.md`는 이번 반영 범위가 아니라 그대로다.
+- **VS Code 재검수(2026-12-08, fact-checker):** `code.visualstudio.com` 접속이 열려 VS Code 항목 6개(#18, 21, 22, 25, 27, 28)를 공식 문서로 다시 판정하고, 확인된 `[확인 필요]`를 S·R에서 바꿨다. 자세한 내용은 맨 아래 "재검수 기록".
 - EP01에서 확인한 항목(설치 명령, 요금제, 지원 OS, 첫 실행 순서, `No, exit` 기본값, auto 모드, `/rewind`·`/undo`, `/exit`)은 공식 문서를 오늘 다시 읽고 샌드박스에서 다시 돌려 봤다. **문서 내용은 바뀌지 않았다.** 다만 **VS Code 안 터미널에서 처음 켤 때 화면 하나가 더 나온다**는 점은 이번에 새로 찾았다(#11).
 
-## 요약 판정: **수정 후 촬영**
+## 요약 판정: **수정 후 촬영** (VS Code 재검수 후: "수정 필요" 8개 모두 반영됨. 남은 것은 리허설·녹화로 확인할 항목)
 
 | 구분 | 개수 |
 |---|---|
-| 정확 | 23 (#1~6, 9, 10, 13~17, 35, 37, 39~43, 45~47) |
-| 수정 필요 | 7 (#7, 8, 11, 12, 34, 36, 44) |
-| 확인 불가 | 19 (#18~33, 38, 48, 49) |
+| 정확 | 28 (#1~6, 9, 10, 13~18, 21, 25, 27, 28, 35, 37, 39~43, 45~47) |
+| 수정 필요 | 8 (#7, 8, 11, 12, 22, 34, 36, 44) |
+| 확인 불가 | 13 (#19, 20, 23, 24, 26, 29~33, 38, 48, 49) |
 | 합계 | 49 |
 
 **촬영 전에 꼭 고칠 것 (우선순위 순)**
@@ -24,27 +25,27 @@
 4. **VS Code 확장은 공식으로 있다 (#34).** 메모 5의 "존재·이름·설치법 미확인" 전제는 틀렸다. 공식 문서는 VS Code 확장(이름 "Claude Code")을 "VS Code에서 Claude Code를 사용하는 권장 방법"이라고 부른다. 메모 5에 준비해 둔 한 줄을 넣는 것을 권장한다.
 5. **표현 두 곳 (#36, #44):** "터미널에서는 내 파일이 어떻게 생겼는지 안 보여요", "범위를 정해 주면 원하는 곳만 바뀌어요"는 너무 단정적이다.
 
-**VS Code 관련 항목은 전부 "확인 불가"다 (#18~33).** `code.visualstudio.com`이 이 세션에서 차단됐고(DNS `ENOTFOUND`), 같은 문서의 공식 원본 저장소(GitHub `microsoft/vscode-docs`)도 이 세션에 접근 권한이 없었다. 메뉴 이름·단축키·신뢰 창·터미널 시작 폴더는 대본에 이미 `[확인 필요]`가 붙어 있고 녹화 화면으로 바로 확인되는 것들이라 촬영을 막을 정도는 아니다. 다만 **촬영 전에 문서로 확인하려면 세션 네트워크 설정에서 `code.visualstudio.com`을 허용**해 주면 다시 검수할 수 있다.
+**VS Code 항목 (#18~33): 재검수에서 6개를 공식 문서로 판정했다.** 첫 검수 때는 `code.visualstudio.com`이 차단돼 전부 "확인 불가"였다. 재검수(맨 아래 "재검수 기록")에서 #18·21·25·27·28은 **정확**, #22는 **수정 필요**(VS Code는 폴더를 열 때가 아니라 **터미널을 열 때** 신뢰를 묻는다)로 바꾸고 S·R에 반영했다. **Mac 터미널 단축키는 `` Ctrl + ` ``(⌃`)다.** Claude Code 문서의 "Mac에서는 `` Cmd+` ``"는 VS Code 공식 문서·단축키표와 다르다.
 
 **촬영 현장에서 크리에이터가 직접 확인할 것**
 
-- VS Code 메뉴 `File → Open Folder...`, `Terminal → New Terminal` 이름, VS Code 폴더 신뢰 창 문구·버튼 (#21, #22, #27)
-- VS Code 터미널이 `my-portfolio`에서 열리는지. Claude Code를 켜면 맨 위에 작업 폴더 경로가 나오므로 그 줄로 확인하면 확실하다 (#28)
-- Mac에서 VS Code 터미널 단축키가 무엇인지: README는 OS 구분 없이 `` Ctrl + ` ``, Claude Code 공식 문서는 "Mac에서는 `` Cmd+` ``"라고 써서 **두 자료가 다르다** (#27)
+- VS Code 폴더 신뢰 창(터미널을 열 때 뜸)의 문구·버튼 이름. 공식 문서엔 문구가 없고, VS Code 1.149 소스 기준 `Do you trust the authors of the files in this folder?` / `Trust Folder & Continue` · `Manage` · `Cancel` (#22)
 - `Use Claude Code's terminal setup?` 화면이 실제 VS Code에서 나오는지와 문구 (#11)
 - Claude가 고친 내용이 열린 편집 화면에 바로 반영되는지 (#30, 리허설 #8)
+- 파일만 열었을 때 터미널 시작 위치 (#31)
 
 **웹 접속 기록**
 
 - 접속됨: `code.claude.com`(setup, terminal-guide, quickstart, vs-code, permission-modes, checkpointing, security, overview, terminal-config), `support.claude.com`
 - 차단됨: **`code.visualstudio.com`** (DNS `ENOTFOUND`, 세션 허용 도메인 밖), **GitHub `microsoft/vscode-docs`** (`gh`: 이 세션에서 저장소 접근 미허용)
 - 두 경로가 막힌 뒤에는 다른 외부 호스트를 더 시도하지 않았다. VS Code 항목은 "확인 불가"로 남겼다.
+- **재검수(2026-12-08):** `code.visualstudio.com` 접속됨(download, docs/setup/*, docs/supporting/requirements·faq, docs/terminal/basics·getting-started·shell-integration, docs/editing/codebasics, docs/editing/workspaces/workspaces·workspace-trust, shortcuts PDF, updates). `raw.githubusercontent.com`의 `microsoft/vscode` 1.149.0 태그 소스도 읽힘(버튼 문구 참고용). GitHub API(`api.github.com`)는 여전히 이 세션에 저장소 접근 미허용.
 
 ---
 
 ## 샌드박스 실행 기록 (2026-12-08, Claude Code v2.1.339, Linux)
 
-EP01과 같이 빈 HOME·빈 환경변수(`env -i`)로 새 `my-portfolio` 폴더(`demo/start/index.html` 한 장)에서 `claude`를 켰다. 로그인 단계는 가짜 API 키로 건너뛰었고 프롬프트(부탁)는 보내지 않았다. **실제 VS Code는 없다.** VS Code 통합 터미널은 환경변수 `TERM_PROGRAM=vscode`를 넣어 흉내 냈다(VS Code가 이 값을 넣는다는 점은 VS Code 문서가 차단돼 확인하지 못했다).
+EP01과 같이 빈 HOME·빈 환경변수(`env -i`)로 새 `my-portfolio` 폴더(`demo/start/index.html` 한 장)에서 `claude`를 켰다. 로그인 단계는 가짜 API 키로 건너뛰었고 프롬프트(부탁)는 보내지 않았다. **실제 VS Code는 없다.** VS Code 통합 터미널은 환경변수 `TERM_PROGRAM=vscode`를 넣어 흉내 냈다(첫 검수 때는 VS Code 문서가 차단돼 확인하지 못했다. 재검수: VS Code 문서 https://code.visualstudio.com/docs/terminal/shell-integration 이 통합 터미널인지 가리는 조건으로 `"$TERM_PROGRAM" == "vscode"`를 쓴다 → 흉내 방식의 간접 근거. 실제 화면은 여전히 녹화로 확인).
 
 | 실행 | 명령·조작 | 화면에 나온 것 (원문) |
 |---|---|---|
@@ -92,21 +93,21 @@ EP01과 같이 빈 HOME·빈 환경변수(`env -i`)로 새 `my-portfolio` 폴더
 | 16 | R247, R257 | `/undo`(= `/rewind`), 빈 입력칸에서 `Esc` 두 번, 되돌릴 부탁 고르고 "Restore code" | **정확** | EP01 #13. 재확인: https://code.claude.com/docs/ko/checkpointing "`/rewind` 또는 별칭인 `/undo`" / "프롬프트 입력란이 비어 있을 때 `Esc`를 두 번" / "**Restore code**: 대화는 유지하면서 파일 변경 사항을 되돌립니다" (2026-12-08) | 선택: 같은 문서 "외부 변경 사항이 손실될 수 있음"(Claude가 고친 뒤 사용자가 같은 파일을 손으로 고치고 되돌리면 그 손 수정도 사라질 수 있다). R247 끝에 `Claude가 고친 뒤 내가 또 손으로 고쳤다면, /undo가 내 수정까지 되돌릴 수 있어요.` 한 줄을 넣을 수 있다. |
 | 17 | R248 | "둘 다 잠깐 쓰는 되돌리기예요. 확실한 '세이브 포인트'는 9편(Git)에서 배워요." | **정확** (Claude Code 쪽) | checkpointing "버전 관리의 대체가 아님 … Git과 같은 버전 관리를 계속 사용" (2026-12-08). VS Code `Ctrl + Z` 쪽은 #32. | 없음 |
 
-### B. VS Code 관련 (`code.visualstudio.com` 차단)
+### B. VS Code 관련 (첫 검수 때 `code.visualstudio.com` 차단 → 재검수에서 #18, 21, 22, 25, 27, 28 판정)
 
 | # | 위치 | 원문 | 판정 | 근거 URL·확인일 | 수정안 |
 |---|---|---|---|---|---|
-| 18 | S232, R48, R109 | VS Code 공식 다운로드 `https://code.visualstudio.com/`, 무료 여부·지원 OS `[확인 필요]` | **확인 불가** | `code.visualstudio.com` 접속 차단(2026-12-08). Claude Code 공식 문서에는 VS Code 다운로드 주소가 나오지 않는다(확장 요구 사항 "VS Code 1.94.0 이상"만 있음, https://code.claude.com/docs/ko/vs-code). | `[확인 필요]` 유지. 녹화 때 브라우저 주소창의 실제 주소를 그대로 자막·설명란에 쓴다. "무료"라는 말은 대본에 없으니 넣지 않는다. |
+| 18 | S232, R48, R109 | VS Code 공식 다운로드 `https://code.visualstudio.com/`, 무료 여부·지원 OS `[확인 필요]` | **정확** (재검수)<br>**[반영됨]** S·R | https://code.visualstudio.com/download "Download Visual Studio Code — Free, built on open source, and runs everywhere." / Windows "Requires Windows 10 or 11, 64-bit" / macOS "macOS 12.0 or later". 홈(https://code.visualstudio.com/)의 Download 버튼도 `/download`로 간다. https://code.visualstudio.com/docs/supporting/faq "Is VS Code free? Yes, VS Code is free for private or commercial use." (2026-12-08, 페이지 기준 VS Code 1.149) | 주소는 다운로드 페이지 `https://code.visualstudio.com/download`로 쓴다. S [화면]에 "무료 · Windows 10·11 64비트 · macOS 12 이상", R 준비물 4번·2단계 1번에 같은 주소와 조건을 넣고 `[확인 필요]` 삭제. 멘트는 그대로("공식 사이트에서 내 컴퓨터에 맞는 파일"). 참고: Claude Code 쪽 조건(macOS 13 이상)이 더 높으므로 실습 조건은 #2를 따른다. |
 | 19 | S232, R110 | "선택 화면이 나오면 기본값 그대로 '다음'을 눌러도 돼요." | **확인 불가** | VS Code 문서 차단. 리허설 #3 미실시. | `[확인 필요]` 유지. 리허설 #3 결과로 결정. |
 | 20 | S232, R115 | 한국어 언어팩 권유 알림, "닫아도 돼요" | **확인 불가** | VS Code 문서 차단. 리허설 #4 미실시. | `[확인 필요]` 유지. 알림이 안 뜨면 S232 해당 지시와 R115 문장을 지운다. |
-| 21 | S251, S255, S383, R135, R237 | `File → Open Folder...` (파일 → 폴더 열기) | **확인 불가** | VS Code 문서 차단. | `[확인 필요]` 유지. Mac과 Windows 메뉴 구성이 다를 수 있으니 두 OS 녹화 화면에서 각각 확인하고, 다르면 자막을 OS별로 단다. |
-| 22 | S251, S257, R137 | VS Code가 폴더 신뢰를 묻는 창, "내 폴더니까 믿는 쪽을 골라요" | **확인 불가** (존재는 간접 근거 있음) | https://code.claude.com/docs/ko/vs-code "워크스페이스 신뢰 확인: 확장 프로그램은 Restricted Mode에서 작동하지 않습니다" → VS Code에 작업 공간 신뢰·제한 모드(Restricted Mode)가 있다는 간접 근거. 창 문구·버튼·기본 선택은 VS Code 문서 차단으로 확인 못 함 (2026-12-08). | 대본처럼 "창이 뜨면" 조건부로 말하는 지금 방식이 맞다. `[확인 필요]` 유지. 녹화 때 버튼 문구를 그대로 자막으로 번역한다. "믿지 않음"을 골랐을 때 터미널이 어떻게 되는지는 확인하지 못했으니 대본에 넣지 않는다. |
+| 21 | S251, S255, S383, R135, R237 | `File → Open Folder...` (파일 → 폴더 열기) | **정확** (재검수)<br>**[반영됨]** S·R (`[확인 필요]` 삭제) | https://code.visualstudio.com/docs/editing/workspaces/workspaces "You can open a workspace by using the **File > Open Folder...** menu, and then selecting a folder." / https://code.visualstudio.com/docs/setup/setup-overview "Select File > Open Folder to open an existing project folder" (2026-12-08). 문서는 OS를 나누지 않는다. 참고(공식 소스 `microsoft/vscode` 1.149.0 `workspaceActions.ts`): Mac 메뉴에도 `Open Folder...`가 있고, Mac에는 `Open...`이 하나 더 있다(Windows의 `Open File...` 자리). | 메뉴 이름은 그대로. Mac 화면에 `Open...`도 보이니 녹화 때 `Open Folder...`를 정확히 짚는다. |
+| 22 | S251, S257, R137 | VS Code가 폴더 신뢰를 묻는 창(폴더를 열 때), "내 폴더니까 믿는 쪽을 골라요" | **수정 필요** (재검수: 묻는 시점이 다름. 버튼 문구는 문서에 없음)<br>**[반영됨]** S·R | https://code.visualstudio.com/docs/editing/workspaces/workspace-trust (2026-12-02 갱신): "`security.workspace.trust.startupPrompt` … **Default is never, so new folders open in Restricted Mode with a trust banner instead of an upfront dialog.**" / "When you open a new folder, it opens in Restricted Mode with a trust banner." / "**opening a terminal is blocked by default** when a folder is open in Restricted Mode. **If you try to open a terminal while in Restricted Mode, VS Code displays a prompt to confirm that you trust the folder. If you cancel the dialog, VS Code stays in Restricted Mode, and does not open the terminal.**" / "Yes, you can still browse and edit source code in Restricted Mode." / https://code.visualstudio.com/docs/terminal/basics "Opening a terminal is blocked when a workspace is in Restricted Mode" (2026-12-08). 창 문구·버튼 이름은 문서에 없다. 참고(공식 소스 1.149.0 `workspace.contribution.ts`·`terminalInstance.ts`): 제목 `Do you trust the authors of the files in this folder?`, 본문 `Creating a terminal process requires executing code`, 버튼 `Trust Folder & Continue` / `Manage` / `Cancel`. 기본값 `never`는 1.146.0~1.149.0 태그에서 같다. | 폴더를 열 때는 창이 아니라 위쪽 제한 모드 안내 줄이 뜨고, **신뢰는 실습 ④에서 Terminal → New Terminal을 누를 때** 묻는다. 손 편집(실습 ③)은 제한 모드에서도 된다.<br>**S 실습 ③:** [화면]의 신뢰 창 지시를 "제한 모드 안내 줄이 뜰 수 있다, 그대로 둔다"로 바꾸고, 멘트 "폴더를 믿냐고 묻는 창이 뜨면, 내 폴더니까 믿는 쪽을 골라요."를 **실습 ④ "위쪽 메뉴 Terminal, New Terminal." 다음 줄로 옮긴다**(글자 수 그대로).<br>**S 실습 ④ [화면]:** 신뢰 창을 보여주고 믿는 쪽 버튼 형광펜, 취소하면 터미널이 안 열린다는 점 표시. 버튼 문구는 `[확인 필요]`로 좁혀 남김.<br>**S 메모 4:** "VS Code가 터미널을 열 때 묻는 창"으로 고침.<br>**R 4단계 3번:** 제한 모드 안내 줄 설명으로 교체. **R 6단계 1번:** 신뢰 창 안내 + "취소하면 터미널이 안 열려요" 추가, 버튼 문구만 `[확인 필요]`. |
 | 23 | S127~131, S259 | VS Code 화면: 왼쪽 파일 목록(Explorer) = 선반, 가운데 편집 화면 = 책상, 아래 터미널 = 창구 | **확인 불가** (저위험) | VS Code 문서 차단. 녹화 화면 위에 형광펜을 치는 연출이라 녹화 자체가 확인이 된다. | 없음. 녹화 화면의 실제 배치를 따른다. |
 | 24 | S267, S278, R145, P55 | 찾기 Windows `Ctrl + F` / Mac `Cmd + F` | **확인 불가** (저위험) | VS Code 문서 차단. | `[확인 필요]` 유지, 녹화 때 실제 키로 확인 |
-| 25 | S281, S284, S366, S371, R149, R233, P67 | 저장 Windows `Ctrl + S` / Mac `Cmd + S`, 파일 이름 탭의 "저장 안 됨" 표시 | **확인 불가** (저위험) | VS Code 문서 차단. | `[확인 필요]` 유지. 탭 표시 모양은 녹화 화면을 확대해 보여주면 말로 설명할 필요가 없다. |
+| 25 | S281, S284, S366, S371, R149, R233, P67 | 저장 Windows `Ctrl + S` / Mac `Cmd + S`, 파일 이름 탭의 "저장 안 됨" 표시 (자동 저장이 아니라는 전제) | **정확** (재검수)<br>**[반영됨]** S·R (`[확인 필요]` 삭제) | https://code.visualstudio.com/docs/editing/codebasics "Save / Auto Save": "**By default, VS Code requires an explicit action to save your changes to disk, ⌘S (Windows, Linux Ctrl+S).**" / "When an editor has unsaved changes, **a dot indicator is displayed in the editor tab**" / Auto Save는 `File > Auto Save`로 켜는 선택 기능 / 단축키표 https://code.visualstudio.com/shortcuts/keyboard-shortcuts-macos.pdf `⌘S Save`, https://code.visualstudio.com/shortcuts/keyboard-shortcuts-windows.pdf `Ctrl+S Save` (2026-12-08) | 단축키 그대로. 탭 표시는 "점(●)". R 막히는 곳 2번에 "저장 안 됨 표시(동그란 점)", R 5단계 3번에 "VS Code는 기본으로 자동 저장을 안 해요" 추가. #43("저장 안 하면 브라우저는 예전 종이")도 이 문서로 뒷받침된다. 참고: 시청자가 Auto Save를 켜 둔 경우엔 점이 금방 사라진다. |
 | 26 | S281, R150 | 브라우저 새로고침 Windows `F5` / Mac `Cmd + R` | **확인 불가** (저위험) | EP01 #25와 같음. 브라우저 공식 도움말 미대조. | 녹화 때 실제 키로 확인 |
-| 27 | S292, S296, R159 | `Terminal → New Terminal`, R159 "단축키는 `` Ctrl + ` ``" | **확인 불가** (출처끼리 다름)<br>**[반영됨]** S·R (녹화 확인 표시만, `[확인 필요]` 유지) | VS Code 문서 차단. Claude Code 공식 문서 https://code.claude.com/docs/ko/vs-code "VS Code에서 CLI 실행": "Windows/Linux에서는 `` Ctrl+` ``, **Mac에서는 `` Cmd+` ``**를 눌러 통합 터미널을 연 다음 `claude`를 실행합니다." README는 OS 구분 없이 `` Ctrl + ` ``라 **두 자료가 다르다**. VS Code 공식 단축키 문서로 어느 쪽이 맞는지 가리지 못했다 (2026-12-08). | 대본은 메뉴만 쓰므로 그대로 둔다. **R159 교체:** `위쪽 메뉴 **Terminal → New Terminal** (터미널 → 새 터미널). [확인 필요: 메뉴 이름]` (단축키는 빼거나, 녹화 Mac·Windows에서 눌러 본 키만 적는다). 메뉴가 더 확실하고 시청자도 화면을 보고 따라 하기 쉽다. |
-| 28 | S292, S297, R160 | "아래에 창구가 열렸죠. 지금 연 파일철에서 바로 시작해요." / "이 터미널은 지금 열어 둔 `my-portfolio` 폴더에서 시작해요." | **확인 불가**<br>**[반영됨]** S·R·P (확인 방법만, `[확인 필요]` 유지) | VS Code 문서 차단. Claude Code 문서는 "통합 터미널을 연 다음 `claude`를 실행"이라고만 쓴다(vs-code). 대신 확인 방법은 공식 근거가 있다: quickstart "The Claude Code prompt appears with the version, current model, and **working directory** shown above it." / 샌드박스 머리글에 `…/my-portfolio` 경로 표시 (2026-12-08) | 멘트가 단정하고 있어 녹화 전 확인이 필요하다. 확인 전이라도 **확인 방법을 멘트에 넣으면 안전하다.**<br>**S297~298 교체:** "아래에 창구가 열렸죠. claude 치고 엔터. 켜지면 맨 위에 지금 폴더 위치가 나와요. 끝이 my-portfolio면 맞게 켠 거예요." (단, 처음 켜는 분은 신뢰 화면에도 폴더 경로가 나온다: `Accessing workspace:`)<br>**S292 [화면]:** 형광펜 대상을 셸 프롬프트 대신(또는 함께) Claude Code 머리글의 폴더 경로로.<br>**R160 교체:** `화면 아래에 터미널이 열려요. claude를 켜면 맨 위에 지금 폴더 위치가 나와요. 끝이 my-portfolio인지 보세요. [확인 필요: VS Code 터미널 시작 위치]` |
+| 27 | S292, S296, R159 | `Terminal → New Terminal`, R159 "단축키는 `` Ctrl + ` ``" | **정확** (재검수: **Mac도 `` Ctrl + ` ``**. Claude Code 문서의 Mac `` Cmd+` ``는 VS Code 문서와 다름)<br>**[반영됨]** S·R (`[확인 필요]` 삭제) | https://code.visualstudio.com/docs/terminal/basics "From the menu, use the **Terminal > New Terminal** or View > Terminal menu commands." / "To toggle the terminal panel, use the **⌃`** (Windows, Linux **Ctrl+`**) keyboard shortcut." / "To create a new terminal, use the ⌃⇧` (Windows, Linux Ctrl+Shift+`)" / https://code.visualstudio.com/docs/terminal/getting-started 같은 표기 / 단축키표 https://code.visualstudio.com/shortcuts/keyboard-shortcuts-macos.pdf "**⌃` Show integrated terminal**", "⌃⇧` Create new terminal" / windows.pdf "Ctrl+` Show integrated terminal" (2026-12-08). ⌃는 Control 키 기호(⌘가 Command). 참고(공식 소스 1.149.0 `terminal.contribution.ts`): `primary: KeyMod.CtrlCmd | Backquote, mac: { primary: KeyMod.WinCtrl | Backquote }` → Mac은 Control. 반대 자료: https://code.claude.com/docs/ko/vs-code "Mac에서는 `` Cmd+` ``"(오늘 다시 확인, 그대로). 키 설정은 VS Code가 정하므로 VS Code 문서를 따른다. | 대본 멘트는 메뉴만 말하므로 그대로. S [화면] 메모를 "Mac·Windows 모두 Ctrl + 백틱 키(Mac도 Cmd가 아니라 Ctrl)"로 교체. **R 6단계 1번:** `터미널 여는 단축키는 Windows·Mac 모두 Ctrl + `(백틱 키)예요. Mac도 Cmd가 아니라 Ctrl이에요.` (`` Ctrl + ` ``는 터미널 패널 열기/닫기, "New Terminal" 자체의 단축키는 `` Ctrl + Shift + ` ``라서 "터미널 여는 단축키"라고 썼다.) 숏폼·자막에 Mac `Cmd + 백틱`을 쓰지 않는다. |
+| 28 | S292, S297, R160 | "아래에 창구가 열렸죠. 지금 연 파일철에서 바로 시작해요." / "이 터미널은 지금 열어 둔 `my-portfolio` 폴더에서 시작해요." | **정확** (재검수)<br>**[반영됨]** S·R·P (확인 방법은 그대로 두고 `[확인 필요]` 삭제) | 재검수: https://code.visualstudio.com/docs/terminal/basics "Visual Studio Code includes a full-featured integrated terminal that **starts at the root of your workspace**." / "Working directory: **By default, the terminal will open at the folder that is opened in the Explorer.**" (`terminal.integrated.cwd`로 바꿀 수 있음) / https://code.visualstudio.com/docs/terminal/getting-started "The shell's working directory starts at the root of the workspace folder." (2026-12-08). 첫 검수: Claude Code 문서는 "통합 터미널을 연 다음 `claude`를 실행"이라고만 쓴다(vs-code). 대신 확인 방법은 공식 근거가 있다: quickstart "The Claude Code prompt appears with the version, current model, and **working directory** shown above it." / 샌드박스 머리글에 `…/my-portfolio` 경로 표시 (2026-12-08) | **재검수:** 원래 멘트("지금 연 파일철에서 바로 시작해요")도 공식 문서와 맞다. 이미 반영한 "맨 위 폴더 위치로 확인" 멘트는 그대로 두고(시청자가 직접 확인할 수 있어 더 좋다), S [화면]·R 6단계 2번의 `[확인 필요]`만 지우고 "터미널은 열어 둔 폴더에서 시작한다(공식 문서)"를 적었다. 단, 제한 모드에서는 신뢰 전까지 터미널이 안 열린다(#22).<br>(첫 검수 수정안) 멘트가 단정하고 있어 녹화 전 확인이 필요하다. 확인 전이라도 **확인 방법을 멘트에 넣으면 안전하다.**<br>**S297~298 교체:** "아래에 창구가 열렸죠. claude 치고 엔터. 켜지면 맨 위에 지금 폴더 위치가 나와요. 끝이 my-portfolio면 맞게 켠 거예요." (단, 처음 켜는 분은 신뢰 화면에도 폴더 경로가 나온다: `Accessing workspace:`)<br>**S292 [화면]:** 형광펜 대상을 셸 프롬프트 대신(또는 함께) Claude Code 머리글의 폴더 경로로.<br>**R160 교체:** `화면 아래에 터미널이 열려요. claude를 켜면 맨 위에 지금 폴더 위치가 나와요. 끝이 my-portfolio인지 보세요. [확인 필요: VS Code 터미널 시작 위치]` |
 | 29 | S292, R160 | Windows 기본 셸이 PowerShell인지 `[확인 필요]` | **확인 불가** (영향 낮음)<br>**[반영됨]** S·R (확인 항목에서 뺌) | VS Code 문서 차단. 다만 Claude Code는 어느 셸이든 실행된다: setup "셸: Bash, Zsh, PowerShell 또는 CMD", "설치 후 모든 터미널에서 `claude`를 실행하세요" (2026-12-08) | 대본·README에서 기본 셸 이름을 말하지 않으면 확인할 필요가 없다. 지금 대본은 말하지 않으므로 표의 확인 항목에서 빼도 된다. |
 | 30 | S60, S327, S330, R185 | Claude가 고친 내용이 VS Code 편집 화면에 바로 반영되는지 | **확인 불가** | VS Code 문서 차단, 리허설 #8 미실시. 참고: Claude Code VS Code 확장을 설치하고 터미널의 CLI가 연결되면 diff 보기 등을 쓸 수 있다(vs-code "VS Code에서 CLI 실행"). 이번 실습은 확장 없이 진행하므로 해당 없음. | `[확인 필요]` 유지. 대본의 대체 연출(새로고침만 보여주기)이 이미 준비돼 있다. |
 | 31 | S377~383, R236~237 (막히는 곳 3) | "VS Code에서 파일만 열었을 수 있어요." 파일만 열었을 때 터미널 시작 위치 `[확인 필요]` | **확인 불가** | VS Code 문서 차단. 참고(공식): https://code.claude.com/docs/en/security "When you start Claude Code directly in your home directory, trust acceptance is held for the current session only … the prompt reappears on each launch." (2026-12-08) | `[확인 필요]` 유지. 원인(파일만 열기)은 녹화로 확인하되, 확인 방법은 #28처럼 "맨 위 폴더 위치"를 쓰면 공식 근거가 있다.<br>**S380~383 제안:** "셋. Claude가 내 파일을 못 찾아요. 켜졌을 때 맨 위 폴더 위치를 보세요. 끝이 my-portfolio가 아니면 다른 데서 켠 거예요. File, Open Folder로 my-portfolio 폴더를 다시 열고, 터미널도 새로 열어서 claude를 켜세요." |
@@ -157,7 +158,7 @@ EP01과 같이 빈 HOME·빈 환경변수(`env -i`)로 새 `my-portfolio` 폴더
 | S304·R165·P81 (첫 실행 순서) | #11 반영 시 `terminal setup` 화면에 새 `[확인 필요]` 추가 |
 | S17 (메모 5) | #34 반영 후 교체 |
 | S121 (IDE 영문 표기) | **유지** (#38) |
-| S60, S232(3곳), S241, S251(2곳), S267, S281(2곳), S292(메뉴·시작 위치), S327(2곳), S377 / R48, R109, R110, R115, R123, R135, R137, R145, R149, R159, R160, R185, R233, R246, R251 | **유지.** VS Code 문서 차단(#18~33) 또는 리허설 대상. `code.visualstudio.com` 허용 후 재검수하거나, 녹화 화면으로 크리에이터가 채운 뒤 삭제 |
+| S60, S232(2곳), S241, S267, S281(1곳: 새로고침), S292(신뢰 창 버튼 문구 — 실습 ③에서 옮김), S327(2곳), S377 / R110, R115, R123, R145, R159(신뢰 창 버튼 문구 — 4단계에서 옮김), R185, R233(1곳: 파일만 열었을 때), R240, R246, R251(2곳) | **유지.** 재검수에서도 문서로 확인 못 한 항목(#19, 20, 22 버튼 문구, 24, 26, 30~33) 또는 리허설 대상. 녹화 화면으로 크리에이터가 채운 뒤 삭제. (재검수로 삭제: S232 다운로드, S251 메뉴, S281 저장, S292 메뉴·단축키·시작 위치 / R48, R109, R135, R149, R159 단축키, R160, R233 표시 모양·저장 — "재검수 기록" 참고) |
 
 ---
 
@@ -183,3 +184,50 @@ EP01과 같이 빈 HOME·빈 환경변수(`env -i`)로 새 `my-portfolio` 폴더
 - 남은 `[확인 필요]`: S 본문 18곳(확인 대상 17가지), R 20곳, P 1곳.
 - 분량: 반영으로 늘어난 멘트(#7·#11·#12·#28·#34, 약 +215자)만큼 겹치는 말을 자막으로 돌려(실습 ①②③④·막히는 곳 1~3, 약 −175자, 줄인 문장 목록은 S "예상 분량") 대본 예상 길이 **약 9분 53초**(낭독 약 2,809자 = 8분 55초 + 무음 화면 약 58초). 실습이 약 27초 길어져 편집본의 막히는 곳 챕터는 약 8:14에 온다. `packaging.md` 챕터는 편집 후 실제 타임코드로 맞춘다.
 - 미반영: `plan.md`, `packaging.md`. 선택 제안 #16(`/undo` 손 수정 경고 한 줄), #45("같은 문단 안이라면")는 "수정 필요"가 아니라 이번 범위에서 뺐다.
+
+---
+
+## 재검수 기록 (2026-12-08, fact-checker — VS Code 항목)
+
+`code.visualstudio.com` 접속이 열려 첫 검수 때 "확인 불가"였던 VS Code 항목을 공식 문서와 다시 대조했다. 대상은 다운로드 경로, 폴더 열기 메뉴, Workspace Trust 창, 내장 터미널 메뉴·단축키, 저장 단축키, 터미널 시작 폴더, 자동 저장. 문서 페이지는 2026-12-02 갱신본(VS Code 1.149, https://code.visualstudio.com/updates "Release date: December 2, 2026"). 문서에 없는 화면 문구는 공식 소스(`raw.githubusercontent.com/microsoft/vscode/1.149.0/…`)를 **참고로만** 적고 `[확인 필요]`를 남겼다.
+
+**다시 판정한 항목: 6개**
+
+| # | 첫 검수 | 재검수 | 핵심 근거 |
+|---|---|---|---|
+| 18 | 확인 불가 | **정확** | /download "Free", "Requires Windows 10 or 11, 64-bit", "macOS 12.0 or later" / FAQ "VS Code is free" |
+| 21 | 확인 불가 | **정확** | docs/editing/workspaces/workspaces "File > Open Folder... menu" |
+| 22 | 확인 불가 | **수정 필요 [반영됨]** | docs/editing/workspaces/workspace-trust: 새 폴더는 묻지 않고 제한 모드(배너)로 열림, **터미널을 열 때** 신뢰를 묻고 취소하면 터미널이 안 열림. 버튼 문구는 문서에 없음 |
+| 25 | 확인 불가 | **정확** | docs/editing/codebasics "By default, VS Code requires an explicit action to save … ⌘S (Windows, Linux Ctrl+S)", 탭에 점 표시 = 자동 저장 기본 꺼짐 |
+| 27 | 확인 불가 | **정확** | docs/terminal/basics `Terminal > New Terminal`, "⌃` (Windows, Linux Ctrl+`)", macOS 단축키표 "⌃` Show integrated terminal" |
+| 28 | 확인 불가 | **정확** | docs/terminal/basics "starts at the root of your workspace", "the terminal will open at the folder that is opened in the Explorer" |
+
+**Mac 터미널 단축키 결론: `` Ctrl + ` ``(⌃`).** VS Code 문서 세 곳(terminal/basics, terminal/getting-started, tips-and-tricks)과 공식 macOS 단축키표 PDF가 모두 `⌃`(Control)를 쓰고, 1.149.0 소스도 Mac 키를 `WinCtrl`(= Control)로 둔다. Claude Code 문서(https://code.claude.com/docs/ko/vs-code, /en/vs-code)의 "Mac에서는 `` Cmd+` ``"는 VS Code 문서와 다르다. 키 설정은 VS Code가 정하므로 VS Code 문서를 따랐다. 참고로 `` Ctrl + ` ``는 터미널 패널 열기/닫기이고, 메뉴 "New Terminal"과 같은 동작의 단축키는 `` Ctrl + Shift + ` ``(Mac ⌃⇧`)다.
+
+**원본 파일에 바꾼 곳** (말하는 멘트는 한 줄 옮긴 것 말고 바꾸지 않았다 → 낭독 분량 그대로)
+
+| 파일 | 바꾼 곳 | 내용 |
+|---|---|---|
+| S | 메모 2, 메모 4 | VS Code 재검수 사실 반영. 메모 4: VS Code 신뢰 창은 "터미널을 열 때", 멘트 삭제 기준도 실습 ④로 |
+| S | 실습 ② [화면] | `[확인 필요: 다운로드 주소·무료·지원 OS]` → `https://code.visualstudio.com/download`(무료 · Windows 10·11 64비트 · macOS 12 이상) |
+| S | 실습 ③ [화면]·멘트 | 메뉴 `[확인 필요]` 삭제. 신뢰 창 지시 → "제한 모드 안내 줄이 뜰 수 있다, 그대로 둔다". 멘트 "폴더를 믿냐고 묻는 창이 뜨면, 내 폴더니까 믿는 쪽을 골라요."를 **실습 ④로 옮김** |
+| S | 실습 ③ 저장 [화면], 막히는 곳 2 [화면] | 저장 `[확인 필요]` 삭제, "탭 점 표시·자동 저장 기본 꺼짐" 근거 표시 |
+| S | 실습 ④ [화면]·멘트 | 메뉴·단축키·시작 위치 `[확인 필요]` 2개 삭제(Mac도 Ctrl + 백틱 키). 신뢰 창 지시 추가 + 버튼 문구만 좁힌 `[확인 필요]` 1개. 멘트 "위쪽 메뉴 Terminal, New Terminal." 다음에 옮겨 온 한 줄 |
+| S | 남은 확인 항목 표 | 4·8·11·13·14번 취소선, 9번을 "신뢰 창 문구·버튼 이름(실습 ④)"으로 좁힘, 개수 갱신 |
+| R | 준비물 4번, 2단계 1번 | 다운로드 주소 `/download`와 무료·지원 OS, `[확인 필요]` 2개 삭제 |
+| R | 4단계 1·3번 | 메뉴 `[확인 필요]` 삭제. 3번 신뢰 창 문장 → "제한 모드 안내 줄이 떠도 괜찮아요 … 6단계에서 터미널을 열 때 물어봐요" |
+| R | 5단계 3번 | 저장 `[확인 필요]` 삭제, "VS Code는 기본으로 자동 저장을 안 해요." 추가 |
+| R | 6단계 1·2번 | 단축키 "Windows·Mac 모두 Ctrl + `", 신뢰 창 안내 + "취소하면 터미널이 안 열려요"(버튼 문구만 `[확인 필요]`), 시작 위치 `[확인 필요]` 삭제 + "터미널은 열어 둔 폴더에서 시작해요" |
+| R | 막히는 곳 2번 | "저장 안 됨 표시(동그란 점)", `[확인 필요]` 2개 삭제 |
+| R | 리허설 #5, #6 | 확인된 부분 취소선, 남은 확인 대상(신뢰 창 문구·버튼, 파일만 열었을 때)만 남김 |
+| P | — | 대상 `[확인 필요]` 없음. 바꾸지 않음 |
+
+**분량:** 낭독 멘트는 실습 ③의 한 줄(공백 포함 35자)을 실습 ④로 옮겼을 뿐 더하거나 뺀 말이 없다. 실습 합계 약 1,490자, 전체 약 2,809자 그대로. 실습 ③이 약 6초 짧아지고 ④가 약 6초 길어지므로 6:40 챕터는 편집본에서 약 6초 앞당겨질 수 있다(편집 후 실제 타임코드로 맞춤).
+
+**남은 `[확인 필요]` (본문 기준):** S 13곳(확인 대상 12가지), R 12곳, P 1곳 = **26곳**. (반영 직전: S 18, R 20, P 1 = 39곳)
+
+**범위 밖이지만 재검수 중 본 것 (판정은 바꾸지 않음, 참고)**
+- #19 설치 선택 화면: Mac은 `.dmg`를 열어 `Visual Studio Code.app`을 Applications 폴더로 끌어 넣는 방식이라 "다음" 버튼이 없다(https://code.visualstudio.com/docs/setup/mac). Windows User setup은 관리자 권한이 필요 없고, 설치 중 **GitHub Copilot CLI 페이지**(지금 설치 / 처음 실행할 때 설치 / 추가 안 함)가 나올 수 있다(https://code.visualstudio.com/docs/setup/windows). R 2단계 2번 "기본값 그대로 '다음'"은 리허설 #3에서 이 화면까지 보고 정할 것.
+- #24 찾기는 VS Code 단축키표 PDF에 `⌘F Find` / `Ctrl+F Find`로 나온다. 이번 요청 범위 밖이라 판정과 `[확인 필요]`는 그대로 뒀다(다음 검수에서 반영 가능). #32 되돌리기는 단축키표에 없어 보지 못했다.
+- #11 샌드박스의 `TERM_PROGRAM=vscode` 흉내는 VS Code 문서(docs/terminal/shell-integration)가 같은 값으로 통합 터미널을 가린다는 간접 근거가 생겼다. 화면 자체는 여전히 녹화 확인.
+- Claude Code 확장 쪽 참고: VS Code 문서상 제한 모드에서는 AI 에이전트·확장이 꺼진다. 오늘 실습(확장 없이 터미널의 `claude`)에는 영향 없음. 신뢰는 터미널을 열 때 이미 하게 된다.
