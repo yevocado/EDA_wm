@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EP02 롱폼 장면 2 — 터미널 = 글자로 말을 거는 창구 (16:9, 14초)</title>
+<!--
+  비개발자 제로베이스 EP.2 · 롱폼 장면 2 "터미널은 창구" (1920×1080, 14초)
+  - 대본: episodes/EP02-ide-setup/script.md 105행 [화면] + 107~111행 [멘트]
+    0.0 "1편에서 까만 창, 기억나세요?" → 2.8 "터미널이에요. 컴퓨터한테 글자로 말을 거는 창구죠."
+    → 7.6 "창구라서 글자만 오가요." → 10.0 "파일을 펼쳐 놓고 한눈에 보기는 어려워요."
+  - 터미널 카드·컴퓨터·연결선은 EP01 03-terminal과 같은 디자인(같은 좌표·색).
+    카드 안에는 글자만 오간다. 파일 아이콘·종이 모양은 그리지 않는다.
+    10.0~ 파일 내용이 글자로만 줄줄이 쏟아져 "한눈에 보기 어렵다"를 보여 줌(데모 start/index.html 앞부분, 가짜 이름 김하늘).
+  - 오리지널 터미널 카드. 실제 Claude Code 화면·로고·마스코트 아님.
+  - 아래 15%(y 918~1080)는 롱폼 자막 자리로 비워 둠.
+  - 모든 움직임은 GSAP 타임라인 시간 t의 함수 (Date.now / Math.random 없음).
+  - 기본: 열면 바로 재생, 끝나면 반복. Space 일시정지, R 처음부터, H 스크럽 막대.
+  - ?debug=1 스크럽 막대 · ?clean=1 자동 재생 안 함(내보내기용) · ?t=6 그 시점에 멈춤
+  - 내보내기 인터페이스: window.OPENER = { tl, DURATION, seek(t), ready }
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;800&family=JetBrains+Mono:wght@500;700&display=block" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<style>
+:root{
+  --ink:#1C1517; --coral:#E2825A; --peri:#8C98F2; --cream:#F6EEE7; --cream-dim:rgba(246,238,231,.62);
+  --kr:'Noto Sans KR',sans-serif; --mono:'JetBrains Mono','Noto Sans KR',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#0E0A0B}
+body{font-family:var(--kr);color:var(--cream);-webkit-font-smoothing:antialiased}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:50% 50%;overflow:hidden;background:var(--ink)}
+
+/* 배경 (EP01 03-terminal과 같음) */
+#bg{position:absolute;inset:0;overflow:hidden;
+  background:radial-gradient(60% 60% at 42% 50%, #2B2022 0%, rgba(43,32,34,0) 70%),linear-gradient(180deg,#1F1719 0%,#1C1517 55%,#181213 100%)}
+.glow{position:absolute;border-radius:50%;filter:blur(120px);will-change:transform,opacity}
+#gC{left:80px;top:120px;width:1100px;height:880px;background:radial-gradient(circle,rgba(226,130,90,.5),rgba(226,130,90,0) 68%)}
+#gP{left:1150px;top:180px;width:900px;height:800px;background:radial-gradient(circle,rgba(140,152,242,.38),rgba(140,152,242,0) 68%)}
+.ring{position:absolute;left:770px;top:542px;border-radius:50%;pointer-events:none}
+#ring1{width:1500px;height:1500px;border:2px dashed rgba(246,238,231,.06)}
+#ring2{width:1060px;height:1060px;border:1px solid rgba(140,152,242,.09)}
+#vig{position:absolute;inset:0;opacity:0;pointer-events:none;background:radial-gradient(48% 56% at 47% 52%,rgba(10,7,8,0) 55%,rgba(10,7,8,.85) 100%)}
+#grain{position:absolute;inset:-120px;opacity:.06;mix-blend-mode:overlay;pointer-events:none;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+
+#world{position:absolute;inset:0;transform-origin:960px 540px}
+
+/* ---------- 터미널 카드 (EP01과 같은 까만 창) x 300~1240 · y 262~822 ---------- */
+#term{position:absolute;left:300px;top:262px;width:940px;height:560px;border-radius:30px;will-change:transform,opacity}
+#term .skin{position:absolute;inset:0;border-radius:30px;overflow:hidden;
+  background:radial-gradient(120% 80% at 0% 0%,rgba(226,130,90,.07),rgba(226,130,90,0) 55%),linear-gradient(165deg,#1A1415,#0D0A0B);
+  border:1.5px solid rgba(246,238,231,.14);
+  box-shadow:0 50px 100px rgba(0,0,0,.6),0 12px 28px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.08);backdrop-filter:blur(16px)}
+#term .skin::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:6;border-radius:30px;
+  background:linear-gradient(125deg,rgba(255,255,255,.06),rgba(255,255,255,0) 32%)}
+.bar{position:absolute;left:0;right:0;top:0;height:86px;display:flex;align-items:center;gap:22px;padding:0 28px 0 32px;z-index:3;
+  border-bottom:1px solid rgba(246,238,231,.08);background:rgba(22,17,18,.96)}
+.dots{display:flex;gap:11px;flex:none}
+.dots i{width:17px;height:17px;border-radius:50%}
+.dots i:nth-child(1){background:rgba(226,130,90,.85)}
+.dots i:nth-child(2){background:rgba(246,238,231,.35)}
+.dots i:nth-child(3){background:rgba(140,152,242,.8)}
+.path{font:500 30px/1 var(--mono);color:rgba(246,238,231,.5);white-space:nowrap}
+.chip{position:absolute;right:28px;top:50%;height:50px;margin-top:-25px;display:flex;align-items:center;gap:10px;padding:0 20px;border-radius:999px;
+  font:700 28px/1 var(--mono);letter-spacing:.04em;white-space:nowrap;opacity:0;will-change:transform,opacity}
+#chipEp{color:#FFD9C2;background:rgba(226,130,90,.16);border:1.5px solid rgba(226,130,90,.6)}
+#chipTx{color:#DDE1FB;background:rgba(140,152,242,.16);border:1.5px solid rgba(140,152,242,.6)}
+#chipTx svg{width:30px;height:30px}
+.body{position:absolute;left:0;right:0;top:86px;bottom:0;overflow:hidden}
+#lines{position:absolute;left:48px;right:40px;top:44px;will-change:transform}
+.ln{display:flex;align-items:center;height:66px;font:700 44px/1 var(--mono);white-space:pre;color:var(--cream)}
+.ln .dir{color:var(--coral)}
+.ln .sym{color:rgba(246,238,231,.55)}
+.ln.reply{color:#C9CFFA}
+.ln .car{display:inline-block;width:24px;height:50px;margin-left:4px;border-radius:4px;background:var(--cream);box-shadow:0 0 16px rgba(246,238,231,.35)}
+.code{height:44px;font:500 30px/44px var(--mono);white-space:pre;color:rgba(201,207,250,.78)}
+.code .tg{color:#F2B08F}
+#ripple{position:absolute;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:3px solid rgba(140,152,242,.8);opacity:0;pointer-events:none}
+
+/* ---------- 글자 타일 (연결선 위를 오감) ---------- */
+.tile{position:absolute;left:0;top:0;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:20px;display:flex;align-items:center;justify-content:center;
+  font:800 40px/1 var(--kr);color:var(--cream);background:linear-gradient(160deg,#3A2E31,#231A1C);
+  border:2px solid rgba(140,152,242,.7);box-shadow:0 14px 28px rgba(0,0,0,.45),0 0 20px rgba(140,152,242,.25);opacity:0;will-change:transform,opacity}
+.tile.back{border-color:rgba(226,130,90,.75);box-shadow:0 14px 28px rgba(0,0,0,.45),0 0 20px rgba(226,130,90,.25)}
+
+/* ---------- 컴퓨터 + 연결선 ---------- */
+#pc{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:visible;pointer-events:none}
+.pcl{fill:none;stroke:rgba(246,238,231,.75);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.scrl{stroke:#C9CFFA;stroke-width:8;stroke-linecap:round}
+
+/* ---------- 큰 자막 (카드 위, 카메라 밖) ---------- */
+#title{position:absolute;left:0;right:0;top:78px;height:130px;display:flex;align-items:center;justify-content:center;gap:.28em;
+  font:800 88px/1.1 var(--kr);letter-spacing:-.02em;color:#fff;white-space:nowrap;pointer-events:none;
+  text-shadow:0 4px 18px rgba(0,0,0,.55),0 2px 3px rgba(0,0,0,.6)}
+#title .w{display:inline-block;opacity:0;will-change:transform,opacity,filter}
+#title .k{color:#F4A584}
+#title .eq{color:rgba(246,238,231,.7);font-weight:700}
+
+/* 디버그 패널 (?debug=1) */
+#ui{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:none;align-items:center;gap:14px;padding:11px 18px;border-radius:16px;
+  background:rgba(14,10,11,.92);border:1px solid rgba(255,255,255,.12);font:13px/1 system-ui,sans-serif;color:#C9BFB8;z-index:99}
+#ui.on{display:flex}
+#ui button{background:#33292B;color:#fff;border:none;padding:8px 14px;border-radius:9px;font:inherit;cursor:pointer}
+#scrub{width:360px;accent-color:#E2825A}
+#clock{font-variant-numeric:tabular-nums;min-width:6ch;text-align:right}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bg"><div class="glow" id="gC"></div><div class="glow" id="gP"></div>
+    <div class="ring" id="ring1"></div><div class="ring" id="ring2"></div></div>
+
+  <div id="world">
+    <svg id="pc" viewBox="0 0 1920 1080">
+      <defs><radialGradient id="pulseG"><stop offset="0" stop-color="#fff"/><stop offset=".4" stop-color="#C9CFFA" stop-opacity=".9"/><stop offset="1" stop-color="#8C98F2" stop-opacity="0"/></radialGradient>
+        <radialGradient id="pulseW"><stop offset="0" stop-color="#fff"/><stop offset=".4" stop-color="#FFD9C2" stop-opacity=".9"/><stop offset="1" stop-color="#E2825A" stop-opacity="0"/></radialGradient>
+        <radialGradient id="scrG" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#8C98F2" stop-opacity=".45"/><stop offset="1" stop-color="#8C98F2" stop-opacity=".05"/></radialGradient></defs>
+      <g id="pcAll" opacity="0">
+        <path id="wire" pathLength="1" d="M1252 548C1310 548 1350 560 1424 560" fill="none" stroke="rgba(140,152,242,.55)" stroke-width="4" stroke-dasharray="1 1" stroke-dashoffset="1"/>
+        <rect x="1430" y="458" width="270" height="190" rx="20" fill="rgba(36,27,29,.92)" class="pcl"/>
+        <rect id="scr" x="1452" y="480" width="226" height="146" rx="10" fill="url(#scrG)" opacity=".25"/>
+        <line class="scrl" id="sl1" x1="1478" y1="518" x2="1478" y2="518"/>
+        <line class="scrl" id="sl2" x1="1478" y1="552" x2="1478" y2="552"/>
+        <line class="scrl" id="sl3" x1="1478" y1="586" x2="1478" y2="586"/>
+        <path class="pcl" d="M1545 648l-12 46h64l-12-46M1505 698h120"/>
+        <circle id="pulse" cx="1252" cy="548" r="22" fill="url(#pulseG)" opacity="0"/>
+        <circle id="pulseB" cx="1424" cy="560" r="22" fill="url(#pulseW)" opacity="0"/>
+      </g>
+    </svg>
+
+    <div id="term">
+      <div class="skin">
+        <div class="bar">
+          <div class="dots"><i></i><i></i><i></i></div>
+          <span class="path">~/my-portfolio</span>
+          <span class="chip" id="chipEp">EP.1</span>
+          <span class="chip" id="chipTx"><svg viewBox="0 0 30 30" fill="none" stroke="#C9CFFA" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10h19l-5-5M25 20H6l5 5"/></svg>TEXT ONLY</span>
+        </div>
+        <div class="body">
+          <div id="lines">
+            <div class="ln" id="l1"><span class="dir">my-portfolio</span><span class="sym"> $ </span><span id="typed"></span><i class="car" id="car1"></i></div>
+            <div class="ln reply" id="l2"></div>
+            <div class="ln" id="l3"><span class="dir">my-portfolio</span><span class="sym"> $ </span><i class="car" id="car3"></i></div>
+            <div id="code"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="ripple"></div>
+    <div id="tiles"></div>
+  </div>
+
+  <div id="vig"></div>
+  <div id="grain"></div>
+  <div id="title"><span class="w k">터미널</span><span class="w eq">=</span><span class="w">글자로 말을 거는</span><span class="w k">창구</span></div>
+</div>
+
+<div id="ui">
+  <button id="btn-play">Pause</button><button id="btn-restart">처음</button>
+  <input id="scrub" type="range" min="0" max="1000" value="0"><span id="clock">0.00s</span>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const Q = new URLSearchParams(location.search);
+const DURATION = 14;
+
+/* 입력·답 글자 (모두 지어낸 예시) */
+const ASK = '안녕하세요', REPLY = '네, 글자로 듣고 있어요.';
+const TYPE_AT = 4.35, TYPE_STEP = .2;                  // 한 글자 0.2초
+const SEND_AT = 5.55, WIRE = .45, REPLY_AT = 6.75;
+/* 10.0~ 파일 내용이 글자로만 쏟아짐 (데모 start/index.html 앞부분) */
+const CODE = [
+  ['<!DOCTYPE html>', 1], ['<html lang="ko">', 1], ['<head>', 1],
+  ['  <meta charset="UTF-8">', 1], ['  <title>김하늘 | 데이터 분석가 포트폴리오</title>', 1], ['  <style>', 1],
+  ['    :root {', 0], ['      --bg: #F5F6FE;', 0], ['      --text: #2E3157;', 0], ['      --accent: #B4BEF5;', 0],
+  ['    }', 0], ['    body {', 0], ['      background: var(--bg);', 0], ['      line-height: 1.7;', 0],
+  ['    }', 0], ['    .container {', 0], ['      max-width: 1040px;', 0], ['    }', 0], ['  </style>', 1], ['</head>', 1],
+];
+const POUR_AT = 10.25, POUR_STEP = .12;               // 한 줄씩 0.12초 간격 (번쩍임 없이 아래에서 밀려 올라옴)
+/* 7.6~ 연결선 위를 오가는 글자 타일: dir 1 = 창구→컴퓨터, -1 = 컴퓨터→창구 */
+const TILES = [
+  { ch: '가', at: 7.7,  dir: 1 }, { ch: 'A', at: 8.05, dir: 1 }, { ch: '네', at: 8.45, dir: -1 },
+  { ch: '?', at: 8.85, dir: 1 }, { ch: 'OK', at: 9.25, dir: -1 },
+];
+const TRAVEL = .9;
+
+const code = $('#code');
+CODE.forEach(([s, tag]) => { const d = document.createElement('div'); d.className = 'code'; d.innerHTML = tag ? `<span class="tg"></span>` : ''; (tag ? d.firstChild : d).textContent = s; code.appendChild(d); });
+const codeEls = Array.from(code.children);
+TILES.forEach(T => { const d = document.createElement('div'); d.className = 'tile' + (T.dir < 0 ? ' back' : ''); d.textContent = T.ch; $('#tiles').appendChild(d); T.el = d; });
+
+/* ===================== 타임라인 ===================== */
+const tl = gsap.timeline({ paused: true });
+const P = { cam: { s: 1.02, x: 0, y: 10 }, vig: { v: 0 }, scroll: { y: 0 } };
+const ft = (target, from, to, at, dur, ease = 'power2.inOut') =>
+  tl.fromTo(target, from, Object.assign({}, to, { duration: dur, ease, immediateRender: false }), at);
+
+/* 0~1.2 "1편에서 까만 창, 기억나세요?" — EP01과 같은 까만 창이 떠오름 + EP.1 칩 */
+ft('#term', { opacity: 0, y: 70, scale: .95, filter: 'blur(8px)' }, { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }, .05, .9, 'power3.out');
+ft(P.cam, { s: 1.02, y: 10 }, { s: 1, y: 0 }, 0, 2.6, 'power2.out');
+ft('#pcAll', { opacity: 0 }, { opacity: 1 }, .7, .5, 'power1.out');
+ft('#wire', { strokeDashoffset: 1 }, { strokeDashoffset: 0 }, .8, .7, 'power2.out');
+ft('#chipEp', { opacity: 0, x: 20 }, { opacity: 1, x: 0 }, .8, .45, 'back.out(1.8)');
+ft('#chipEp', { opacity: 1 }, { opacity: 0 }, 7.3, .3, 'power1.in');
+
+/* 2.8 "터미널이에요. 컴퓨터한테 글자로 말을 거는 창구죠." — 큰 자막 (끝까지 유지) */
+ft($$('#title .w'), { opacity: 0, y: 40, filter: 'blur(12px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', stagger: .16 }, 2.8, .45, 'power3.out');
+
+/* 4.35~7.3 글자를 치면 → 신호가 컴퓨터로 → 글자로 답이 돌아옴 (render) */
+ft('#scr', { opacity: .25 }, { opacity: 1 }, SEND_AT + WIRE - .05, .4, 'power2.out');
+ft('#l2', { opacity: 0, x: -16 }, { opacity: 1, x: 0 }, REPLY_AT, .35, 'power2.out');
+ft('#l3', { opacity: 0 }, { opacity: 1 }, REPLY_AT + .45, .25, 'power1.out');
+
+/* 7.6~9.9 "창구라서 글자만 오가요." — TEXT ONLY 칩, 글자 타일이 연결선 위를 오감 */
+ft('#chipTx', { opacity: 0, x: 20 }, { opacity: 1, x: 0 }, 7.65, .45, 'back.out(1.8)');
+
+/* 10.0~13 "파일을 펼쳐 놓고 한눈에 보기는 어려워요." — 파일 내용이 글자로만 쏟아지고, 카드로 다가가며 주변이 어두워짐 */
+ft(P.scroll, { y: 0 }, { y: 3 * 66 + CODE.length * 44 - 386 + 24 }, POUR_AT + 2 * POUR_STEP, (CODE.length - 4) * POUR_STEP, 'power1.inOut');
+ft(P.cam, { s: 1, x: 0, y: 0 }, { s: 1.1, x: 100, y: 22 }, 10.0, 1.6, 'power2.inOut');
+ft(P.vig, { v: 0 }, { v: 1 }, 10.1, 1.2, 'power1.inOut');
+ft(P.cam, { s: 1.1, x: 100, y: 22 }, { s: 1.12, x: 108, y: 22 }, 11.6, 2.4, 'sine.inOut');
+
+tl.to({}, { duration: .01 }, DURATION - .01);
+
+/* ===================== 매 프레임 그리기 (t의 순수 함수) ===================== */
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const inOut = gsap.parseEase('power2.inOut'), backOut = gsap.parseEase('back.out(2)');
+const ui = { gC: $('#gC'), gP: $('#gP'), r1: $('#ring1'), r2: $('#ring2'), vig: $('#vig'), grain: $('#grain'), world: $('#world'),
+  typed: $('#typed'), car1: $('#car1'), car3: $('#car3'), l2: $('#l2'), lines: $('#lines'),
+  ripple: $('#ripple'), pulse: $('#pulse'), pulseB: $('#pulseB'), sl: [$('#sl1'), $('#sl2'), $('#sl3')] };
+const W0 = [1252, 548], W1 = [1310, 548], W2 = [1350, 560], W3 = [1424, 560];       // 연결선 베지어
+const wireAt = e => { const u = 1 - e;
+  return [u*u*u*W0[0] + 3*u*u*e*W1[0] + 3*u*e*e*W2[0] + e*e*e*W3[0], u*u*u*W0[1] + 3*u*u*e*W1[1] + 3*u*e*e*W2[1] + e*e*e*W3[1]]; };
+let CARET = { x: 760, y: 414 };
+
+function render(t){
+  ui.gC.style.transform = `translate(${44 * Math.sin(t * .33)}px,${32 * Math.cos(t * .29)}px) scale(${1 + .06 * Math.sin(t * .41)})`;
+  ui.gC.style.opacity = (1 - .4 * P.vig.v).toFixed(3);
+  ui.gP.style.transform = `translate(${-40 * Math.sin(t * .3 + 1)}px,${28 * Math.sin(t * .26)}px)`;
+  ui.gP.style.opacity = (1 - .4 * P.vig.v).toFixed(3);
+  ui.r1.style.transform = `translate(-50%,-50%) rotate(${t * 3}deg)`;
+  ui.r2.style.transform = `translate(-50%,-50%) rotate(${-t * 7}deg)`;
+  ui.vig.style.opacity = (.8 * P.vig.v).toFixed(3);
+  const gs = Math.floor(t * 6);
+  ui.grain.style.backgroundPosition = `${(gs * 67) % 240}px ${(gs * 113) % 240}px`;
+
+  const s = P.cam.s * (1 + .003 * Math.sin(t * 1.1));
+  ui.world.style.transform = `translate(${P.cam.x.toFixed(2)}px,${(P.cam.y + 3 * Math.sin(t * .7)).toFixed(2)}px) scale(${s.toFixed(4)})`;
+
+  /* 타이핑: 한 글자씩 (커서는 1초에 1번 부드럽게, 치는 동안은 켜 둠) */
+  const n = clamp(Math.floor((t - TYPE_AT) / TYPE_STEP) + 1, 0, ASK.length);
+  ui.typed.textContent = ASK.slice(0, n);
+  const blink = (.55 + .45 * Math.cos(2 * Math.PI * t)).toFixed(3);
+  const typing = t >= TYPE_AT - .1 && t < SEND_AT;
+  ui.car1.style.display = t < REPLY_AT + .45 ? 'inline-block' : 'none';
+  ui.car1.style.opacity = typing ? 1 : blink;
+  ui.car3.style.opacity = t < POUR_AT ? blink : (t > POUR_AT + CODE.length * POUR_STEP + .4 ? blink : 0);
+  const rn = clamp(Math.floor((t - REPLY_AT) / .045) + 1, 0, REPLY.length);
+  ui.l2.textContent = REPLY.slice(0, rn);
+
+  /* 엔터 → 커서에서 고리 한 번 */
+  const rr = (t - SEND_AT) / .5;
+  ui.ripple.style.left = CARET.x + 'px'; ui.ripple.style.top = CARET.y + 'px';
+  ui.ripple.style.opacity = rr >= 0 && rr < 1 ? (.9 * (1 - rr)).toFixed(3) : 0;
+  ui.ripple.style.transform = `scale(${rr >= 0 && rr < 1 ? (.3 + .9 * rr).toFixed(3) : .3})`;
+
+  /* 신호: 가는 점(퍼리윙클) · 오는 점(코랄). 질문 1번, 파일 내용 1번 */
+  const go = (t - SEND_AT) / WIRE;
+  if (go >= 0 && go < 1){ const p = wireAt(inOut(go)); ui.pulse.setAttribute('cx', p[0].toFixed(2)); ui.pulse.setAttribute('cy', p[1].toFixed(2)); ui.pulse.setAttribute('opacity', Math.sin(Math.PI * go).toFixed(3)); }
+  else ui.pulse.setAttribute('opacity', 0);
+  let back = -1;
+  [REPLY_AT - WIRE - .05, POUR_AT - WIRE - .05].forEach(st => { const q = (t - st) / WIRE; if (q >= 0 && q < 1) back = q; });
+  if (back >= 0){ const p = wireAt(1 - inOut(back)); ui.pulseB.setAttribute('cx', p[0].toFixed(2)); ui.pulseB.setAttribute('cy', p[1].toFixed(2)); ui.pulseB.setAttribute('opacity', Math.sin(Math.PI * back).toFixed(3)); }
+  else ui.pulseB.setAttribute('opacity', 0);
+  const w = clamp((t - SEND_AT - WIRE) / .35, 0, 1);
+  ui.sl.forEach((l, i) => {
+    const wi = clamp((t - SEND_AT - WIRE - i * .12) / .35, 0, 1);
+    l.setAttribute('x2', (1478 + [150, 110, 170][i] * inOut(wi)).toFixed(2));
+    l.setAttribute('opacity', wi > 0 ? 1 : 0);
+  });
+
+  /* 글자 타일: 연결선을 따라 오감 (가운데쯤에서 가장 크게) */
+  TILES.forEach((T, i) => {
+    const q = (t - T.at) / TRAVEL;
+    if (q < 0 || q >= 1){ T.el.style.opacity = 0; return; }
+    const e = inOut(q), p = wireAt(T.dir > 0 ? e : 1 - e);
+    const lift = -46 - 10 * Math.sin(Math.PI * q);
+    const op = Math.min(1, q / .15, (1 - q) / .15);
+    T.el.style.opacity = op.toFixed(3);
+    T.el.style.transform = `translate(${p[0].toFixed(2)}px,${(p[1] + lift).toFixed(2)}px) scale(${(.75 + .25 * Math.sin(Math.PI * q)).toFixed(3)})`;
+  });
+
+  /* 파일 내용: 줄이 하나씩 생기며 위로 밀려 올라감 */
+  codeEls.forEach((el, i) => {
+    const a = clamp((t - POUR_AT - i * POUR_STEP) / .22, 0, 1);
+    el.style.opacity = a.toFixed(3);
+    el.style.transform = `translateY(${(12 * (1 - a)).toFixed(2)}px)`;
+  });
+  ui.lines.style.transform = `translateY(${(-P.scroll.y).toFixed(2)}px)`;
+  ui.car3.parentNode.style.display = 'flex';
+}
+
+/* ===================== 재생기 ===================== */
+const stage = $('#stage');
+const fit = () => { stage.style.transform = `translate(-50%,-50%) scale(${Math.min(innerWidth / 1920, innerHeight / 1080)})`; };
+addEventListener('resize', fit); fit();
+const clock = $('#clock'), scrub = $('#scrub'), btn = $('#btn-play');
+let scrubbing = false;
+(function frame(){
+  const t = tl.time(); render(t);
+  clock.textContent = t.toFixed(2) + 's';
+  if (!scrubbing) scrub.value = String(t / DURATION * 1000);
+  requestAnimationFrame(frame);
+})();
+const toggle = () => {
+  if (tl.paused() || tl.progress() >= 1){ if (tl.progress() >= 1) tl.progress(0); tl.play(); btn.textContent = 'Pause'; }
+  else { tl.pause(); btn.textContent = 'Play'; }
+};
+btn.onclick = toggle;
+$('#btn-restart').onclick = () => { tl.pause(0); tl.play(); btn.textContent = 'Pause'; };
+scrub.addEventListener('pointerdown', () => { scrubbing = true; tl.pause(); btn.textContent = 'Play'; });
+addEventListener('pointerup', () => scrubbing = false);
+scrub.addEventListener('input', () => { tl.pause(); tl.time(scrub.value / 1000 * DURATION); });
+addEventListener('keydown', e => {
+  if (e.code === 'Space'){ e.preventDefault(); toggle(); }
+  if (/^[rR]$/.test(e.key)){ tl.pause(0); tl.play(); }
+  if (/^[hH]$/.test(e.key)) $('#ui').classList.toggle('on');
+});
+if (Q.has('debug')) $('#ui').classList.add('on');
+tl.eventCallback('onComplete', () => { tl.play(0); });
+
+const seek = t => { tl.pause(); tl.time(t, false); render(t); };
+window.OPENER = { tl, DURATION, seek, ready: false };
+
+/* 엔터 순간의 커서 위치(다 친 상태)를 카메라 변형 없이 한 번 잰다 */
+function measureCaret(){
+  $('#typed').textContent = ASK;
+  let el = $('#car1'), x = el.offsetWidth / 2, y = el.offsetHeight / 2;
+  while (el && el !== $('#world')){ x += el.offsetLeft; y += el.offsetTop; el = el.offsetParent; }
+  CARET = { x, y };
+}
+Promise.all([
+  ...['700', '800'].map(w => document.fonts.load(`${w} 40px "Noto Sans KR"`, '터미널 글자로 말을 거는 창구 안녕하세요 네, 듣고 있어요 가 김하늘 데이터 분석가 포트폴리오')),
+  ...['500', '700'].map(w => document.fonts.load(`${w} 40px "JetBrains Mono"`, '~/my-portfolio $ EP.1 TEXT ONLY <!DOCTYPE html>')),
+]).catch(() => {}).then(() => document.fonts.ready).then(() => {
+  measureCaret();
+  seek(0);
+  window.OPENER.ready = true;
+  if (Q.has('t')){ seek(parseFloat(Q.get('t')) || 0); return; }
+  if (!Q.has('clean')) tl.play(0);
+});
+</script>
+</body>
+</html>

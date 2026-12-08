@@ -3,16 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EP01 롱폼 장면 1 — 식당에서 홀만 켜기 (16:9, 8초)</title>
+<title>EP02 롱폼 장면 1 — 홀 탁자 위에 설계도 (16:9, 10초)</title>
 <!--
-  비개발자 제로베이스 EP.1 · 롱폼 장면 1 "오늘은 홀을 차려요" (1920×1080, 8초)
-  - 대본: episodes/EP01-portfolio-5min/script.md 81행 [화면] + 84행 [멘트]
-    "웹사이트를 식당에 비유하면, 오늘은 손님이 보는 홀을 차려요."
-  - 식당 단면(홀·주방·창고)이 흐리게 그려진 뒤, 홀만 조명이 켜진다. 라벨은 "홀" 하나.
-  - 오리지널 일러스트. 로고·마스코트 없음.
+  비개발자 제로베이스 EP.2 · 롱폼 장면 1 "오늘도 홀, 오늘은 설계도를 펼쳐요" (1920×1080, 10초)
+  - 대본: episodes/EP02-ide-setup/script.md 93행 [화면] + 95~96행 [멘트]
+    0.0 "식당으로 치면 오늘도 홀이에요." → 2.8 "다만 오늘은 직원한테 말만 하지 않고," → 5.4 "제가 직접 홀 설계도를 펼쳐 볼 거예요."
+  - 식당 그림은 EP01 01-restaurant-hall과 같은 SVG(같은 좌표·선·색)를 그대로 옮겨 씀. 라벨은 "홀" 하나.
+    EP01과 다른 점: 문으로 들어오는 손님과 1번 탁자의 접시·꽃을 빼고, 1번 탁자 위에 설계도(파란 종이) 한 장이 펼쳐짐.
+    설계도 안의 코랄 버튼 모양 = 오늘 실습에서 고칠 "프로젝트 보기" 버튼의 복선(글자는 넣지 않음).
+  - 오리지널 일러스트. 로고·마스코트·실제 화면 없음.
   - 아래 15%(y 918~1080)는 롱폼 자막 자리로 비워 둠.
   - 모든 움직임은 GSAP 타임라인 시간 t의 함수 (Date.now / Math.random 없음).
-  - 기본: 열면 바로 재생, 끝나면 반복. Space 일시정지, R 처음부터.
+  - 기본: 열면 바로 재생, 끝나면 반복. Space 일시정지, R 처음부터, H 스크럽 막대.
   - ?debug=1 스크럽 막대 · ?clean=1 자동 재생 안 함(내보내기용) · ?t=3.5 그 시점에 멈춤
   - 내보내기 인터페이스: window.OPENER = { tl, DURATION, seek(t), ready }
 -->
@@ -30,7 +32,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#0E0A0B}
 body{font-family:var(--kr);color:var(--cream);-webkit-font-smoothing:antialiased}
 #stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:50% 50%;overflow:hidden;background:var(--ink)}
 
-/* 배경: 웜톤 다크 + 은은한 빛 + 그레인 */
+/* 배경: 웜톤 다크 + 은은한 빛 + 그레인 (EP01과 같음) */
 #bg{position:absolute;inset:0;overflow:hidden;
   background:
     radial-gradient(60% 55% at 40% 45%, #2A1F21 0%, rgba(42,31,33,0) 70%),
@@ -48,7 +50,11 @@ body{font-family:var(--kr);color:var(--cream);-webkit-font-smoothing:antialiased
 .ln2{fill:none;stroke:var(--cream);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .fl{fill:rgba(246,238,231,.10)}
 
-/* 라벨 "홀" (유리 알약) */
+/* 설계도 */
+.bpGrid{fill:none;stroke:rgba(246,238,231,.28);stroke-width:1.2}
+.bpWire{fill:none;stroke:#F6EEE7;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+
+/* 라벨 "홀" (유리 알약, EP01과 같음) */
 #label{position:absolute;left:615px;top:116px;display:flex;align-items:center;gap:18px;height:104px;padding:0 44px 0 36px;border-radius:999px;
   font:800 64px/1 var(--kr);letter-spacing:-.01em;color:var(--cream);white-space:nowrap;
   background:rgba(28,21,23,.78);border:2px solid rgba(226,130,90,.75);
@@ -86,8 +92,18 @@ body{font-family:var(--kr);color:var(--cream);-webkit-font-smoothing:antialiased
           <stop offset=".4" stop-color="#F2B08F" stop-opacity=".75"/>
           <stop offset="1" stop-color="#E2825A" stop-opacity="0"/>
         </radialGradient>
+        <radialGradient id="bpGlowG" cx="50%" cy="50%" r="50%">
+          <stop offset="0" stop-color="#8C98F2" stop-opacity=".55"/>
+          <stop offset="1" stop-color="#8C98F2" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="bpFill" x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0" stop-color="#5D68C4"/>
+          <stop offset="1" stop-color="#7F8AE6"/>
+        </linearGradient>
+        <clipPath id="bpClip"><polygon id="bpClipPoly" points="0,0 0,0 0,0 0,0"/></clipPath>
       </defs>
 
+      <!-- ===== 여기부터 EP01 01-restaurant-hall 식당 그림 (좌표 그대로) ===== -->
       <!-- 바닥선 -->
       <path class="ln" id="ground" pathLength="1" d="M150 820H1770" style="stroke-opacity:.22"/>
 
@@ -154,18 +170,29 @@ body{font-family:var(--kr);color:var(--cream);-webkit-font-smoothing:antialiased
           <circle id="b1" cx="575" cy="404" r="40" fill="url(#bulb)" opacity="0"/></g>
         <g id="lamp2"><path class="ln2" d="M765 252v108"/><path class="ln fl" d="M741 360h48l18 34h-84z"/>
           <circle id="b2" cx="765" cy="404" r="40" fill="url(#bulb)" opacity="0"/></g>
-        <!-- 테이블 1 + 의자 + 손님 -->
+        <!-- 테이블 1 + 의자 + 손님 (EP02: 접시·꽃 대신 설계도) -->
         <path class="ln2" d="M432 818v-70h34M466 748v70"/>
         <g id="guest1"><circle class="ln fl" cx="458" cy="640" r="22"/><path class="ln fl" d="M434 742v-46a24 24 0 0 1 48 0v46z"/></g>
         <path class="ln" d="M500 700h150M526 700v118M624 700v118"/>
-        <g id="set1" opacity="0"><ellipse class="ln2" cx="560" cy="694" rx="22" ry="5"/><path class="ln2" d="M612 694v-30M604 664h16"/><circle cx="612" cy="656" r="7" fill="#E2825A"/></g>
         <!-- 테이블 2 + 의자 + 손님 -->
         <path class="ln" d="M690 700h150M716 700v118M814 700v118"/>
         <path class="ln2" d="M908 818v-70h-34M874 748v70"/>
         <g id="guest2"><circle class="ln fl" cx="884" cy="640" r="22"/><path class="ln fl" d="M860 742v-46a24 24 0 0 1 48 0v46z"/></g>
         <g id="set2" opacity="0"><ellipse class="ln2" cx="800" cy="694" rx="22" ry="5"/><path class="ln2" d="M728 694v-30M720 664h16"/><circle cx="728" cy="656" r="7" fill="#8C98F2"/></g>
-        <!-- 문으로 들어오는 손님 -->
-        <g id="walker" opacity="0"><circle class="ln fl" cx="0" cy="-176" r="22"/><path class="ln fl" d="M-24 -40v-86a24 24 0 0 1 48 0v86z"/><path class="ln2" d="M-10 -40v40M10 -40v40"/></g>
+
+        <!-- ===== EP02: 1번 탁자 위 설계도 (기울여 놓인 종이, 좌표는 render 앞에서 계산) ===== -->
+        <ellipse id="bpGlow" cx="583" cy="662" rx="150" ry="70" fill="url(#bpGlowG)" opacity="0"/>
+        <g id="bpSheet" clip-path="url(#bpClip)">
+          <polygon id="bpPaper" fill="url(#bpFill)" stroke="#C9CFFA" stroke-width="2.4" stroke-linejoin="round"/>
+          <path id="bpGrid" class="bpGrid"/>
+          <path id="bpWire" class="bpWire" opacity="0"/>
+          <polygon id="bpBtn" opacity="0" fill="#E2825A" stroke="#FFD9C2" stroke-width="1.6" stroke-linejoin="round"/>
+        </g>
+        <polygon id="bpRing" fill="none" stroke="#FFD9C2" stroke-width="2.4" stroke-linejoin="round" opacity="0"/>
+        <g id="bpRoll" opacity="0">
+          <line id="rollO" stroke="#2B2F55" stroke-linecap="round"/>
+          <line id="rollI" stroke="#C9CFFA" stroke-linecap="round"/>
+        </g>
       </g>
 
       <!-- 건물 외곽 (그려지며 등장) -->
@@ -174,6 +201,7 @@ body{font-family:var(--kr);color:var(--cream);-webkit-font-smoothing:antialiased
       <path class="ln" id="walls" pathLength="1" d="M1000 252V820M1380 252V820" style="stroke-opacity:.45"/>
       <g id="chimney" opacity=".3"><path class="ln" d="M1230 222v-54h46v54"/>
         <path id="smoke" class="ln2" d="M1253 152c-14-16 14-26 0-46" style="stroke-opacity:.7"/></g>
+      <!-- ===== EP01 식당 그림 끝 ===== -->
     </svg>
 
     <div id="label"><span class="d"></span>홀</div>
@@ -190,54 +218,82 @@ body{font-family:var(--kr);color:var(--cream);-webkit-font-smoothing:antialiased
 <script>
 const $ = s => document.querySelector(s);
 const Q = new URLSearchParams(location.search);
-const DURATION = 8;
+const DURATION = 10;
+
+/* ===================== 설계도 모양 (탁자 위에 비스듬히 놓인 종이) =====================
+   u: 왼→오(0~1), v: 앞→뒤(0~1). 앞 모서리는 탁자 윗면(y 698), 뒤 모서리는 y 612. */
+const FL = [488, 698], FR = [678, 698], BL = [508, 612], BR = [658, 612];
+const M = (u, v) => {
+  const ax = FL[0] + (FR[0] - FL[0]) * u, bx = BL[0] + (BR[0] - BL[0]) * u;
+  return [ax + (bx - ax) * v, FL[1] + (BL[1] - FL[1]) * v];
+};
+const pt = p => p[0].toFixed(2) + ',' + p[1].toFixed(2);
+const quad = (u0, v0, u1, v1) => [M(u0, v0), M(u1, v0), M(u1, v1), M(u0, v1)].map(pt).join(' ');
+const seg = (u0, v0, u1, v1) => `M${pt(M(u0, v0))}L${pt(M(u1, v1))}`;
+(function buildBlueprint(){
+  $('#bpPaper').setAttribute('points', quad(0, 0, 1, 1));
+  let g = '';
+  for (let i = 1; i < 8; i++) g += seg(i / 8, 0, i / 8, 1);
+  for (let j = 1; j < 5; j++) g += seg(0, j / 5, 1, j / 5);
+  $('#bpGrid').setAttribute('d', g);
+  /* 작은 웹페이지 설계: 머리 띠 · 제목 줄 2개 · 오른쪽 사진 칸(산 모양) */
+  const box = (u0, v0, u1, v1) => `M${pt(M(u0, v0))}L${pt(M(u1, v0))}L${pt(M(u1, v1))}L${pt(M(u0, v1))}Z`;
+  const w = box(.07, .80, .93, .92) + seg(.12, .64, .55, .64) + seg(.12, .52, .44, .52)
+    + box(.62, .22, .90, .66) + `M${pt(M(.64, .26))}L${pt(M(.72, .46))}L${pt(M(.78, .36))}L${pt(M(.88, .26))}`;
+  $('#bpWire').setAttribute('d', w);
+  $('#bpBtn').setAttribute('points', quad(.12, .20, .44, .36));     // "프로젝트 보기" 버튼 자리 (오늘 고칠 곳)
+  $('#bpRing').setAttribute('points', quad(.08, .13, .48, .43));
+})();
 
 /* ===================== 타임라인 ===================== */
 const tl = gsap.timeline({ paused: true });
-const P = { cam: { s: 1.05, x: 0, y: 0 }, walk: { p: 0 } };
+const P = { cam: { s: 1.05, x: 0, y: 0 }, roll: { p: 0, drop: 0 } };
 const ft = (target, from, to, at, dur, ease = 'power2.inOut') =>
   tl.fromTo(target, from, Object.assign({}, to, { duration: dur, ease, immediateRender: false }), at);
 gsap.set('#label', { xPercent: -50 });
 
-/* 0.0~1.1 식당 단면이 그려지며 등장 (전부 흐림) */
+/* 0.0~1.1 식당 단면이 그려지며 등장 (전부 흐림) — EP01과 같은 시작 */
 ft(['#outline', '#roof'], { strokeDashoffset: 1, strokeDasharray: '1 1' }, { strokeDashoffset: 0, strokeDasharray: '1 1' }, 0, 1.0, 'power2.out');
 ft('#walls', { strokeDashoffset: 1, strokeDasharray: '1 1' }, { strokeDashoffset: 0, strokeDasharray: '1 1' }, .3, .7, 'power2.out');
 ft('#ground', { strokeDashoffset: 1, strokeDasharray: '1 1' }, { strokeDashoffset: 0, strokeDasharray: '1 1' }, 0, .8, 'power2.out');
 ft(['#hall', '#kitchen', '#storage', '#chimney'], { opacity: 0 }, { opacity: .3, stagger: .08 }, .25, .7, 'power1.out');
 ft(P.cam, { s: 1.05 }, { s: 1 }, 0, 1.6, 'power2.out');
 
-/* 1.5~2.5 "손님이 보는 홀" — 홀만 조명이 켜짐 (한 번, 부드럽게) */
-ft('#b1', { opacity: 0 }, { opacity: 1 }, 1.5, .45, 'power2.out');
-ft('#b2', { opacity: 0 }, { opacity: 1 }, 1.75, .45, 'power2.out');
-ft('#hall', { opacity: .3 }, { opacity: 1 }, 1.55, .8, 'power2.out');
-ft('#cones', { opacity: 0 }, { opacity: 1 }, 1.6, .9, 'power2.out');
-ft('#hallWarm', { opacity: 0 }, { opacity: 1 }, 1.6, 1.0, 'power2.out');
-ft(['#kitchen', '#storage', '#chimney'], { opacity: .3 }, { opacity: .2 }, 1.6, 1.0, 'power1.inOut');
-ft('#walls', { strokeOpacity: .45 }, { strokeOpacity: .3 }, 1.6, 1.0, 'power1.inOut');
+/* 1.2~2.2 "오늘도 홀이에요" — 홀만 조명이 켜짐 (한 번, 부드럽게) */
+ft('#b1', { opacity: 0 }, { opacity: 1 }, 1.2, .45, 'power2.out');
+ft('#b2', { opacity: 0 }, { opacity: 1 }, 1.45, .45, 'power2.out');
+ft('#hall', { opacity: .3 }, { opacity: 1 }, 1.25, .8, 'power2.out');
+ft('#cones', { opacity: 0 }, { opacity: 1 }, 1.3, .9, 'power2.out');
+ft('#hallWarm', { opacity: 0 }, { opacity: 1 }, 1.3, 1.0, 'power2.out');
+ft('#set2', { opacity: 0 }, { opacity: 1 }, 1.5, .5, 'power1.out');          // 1편에 차린 홀 그대로
+ft(['#kitchen', '#storage', '#chimney'], { opacity: .3 }, { opacity: .2 }, 1.3, 1.0, 'power1.inOut');
+ft('#walls', { strokeOpacity: .45 }, { strokeOpacity: .3 }, 1.3, 1.0, 'power1.inOut');
 
-/* 2.2 라벨 "홀" */
-ft('#label', { opacity: 0, y: 34, scale: .9, filter: 'blur(10px)' }, { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }, 2.2, .5, 'back.out(1.8)');
+/* 1.9 라벨 "홀" (하나만) */
+ft('#label', { opacity: 0, y: 34, scale: .9, filter: 'blur(10px)' }, { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }, 1.9, .5, 'back.out(1.8)');
 
-/* 2.6~4.4 카메라가 홀 쪽으로 다가감 (주방·창고는 화면 오른쪽에 흐리게 남음) */
-ft(P.cam, { s: 1, x: 0, y: 0 }, { s: 1.1, x: 150, y: 10 }, 2.6, 1.8, 'power2.inOut');
+/* 2.8~5.0 "다만 오늘은 직원한테 말만 하지 않고," — 카메라가 홀의 1번 탁자 쪽으로 */
+ft(P.cam, { s: 1, x: 0, y: 0 }, { s: 1.2, x: 280, y: 18 }, 2.8, 2.2, 'power2.inOut');
 
-/* 2.8~3.6 "차려요" — 테이블 위에 접시·꽃 */
-ft('#set1', { opacity: 0, y: 14 }, { opacity: 1, y: 0 }, 2.85, .4, 'back.out(2)');
-ft('#set2', { opacity: 0, y: 14 }, { opacity: 1, y: 0 }, 3.05, .4, 'back.out(2)');
+/* 5.4~ "제가 직접 홀 설계도를 펼쳐 볼 거예요." — 둘둘 만 설계도가 탁자에 놓이고 → 옆으로 펼쳐짐 */
+ft(P.roll, { drop: 0 }, { drop: 1 }, 5.35, .45, 'power2.out');
+ft(P.roll, { p: 0 }, { p: 1 }, 5.9, 1.35, 'power2.inOut');
+ft('#bpGlow', { opacity: 0 }, { opacity: 1 }, 6.4, 1.0, 'power1.out');
+ft('#bpWire', { opacity: 0 }, { opacity: 1 }, 6.9, .6, 'power1.out');
+ft('#bpBtn', { opacity: 0 }, { opacity: 1 }, 7.3, .4, 'power1.out');
+/* 7.7 버튼 자리에 고리 한 번 (오늘 고칠 곳) */
+ft('#bpRing', { opacity: 0 }, { opacity: 1 }, 7.7, .35, 'power1.out');
+ft('#bpRing', { opacity: 1 }, { opacity: .55 }, 8.3, .8, 'sine.inOut');
 
-/* 3.3~4.8 문으로 손님 한 명이 들어옴 */
-ft('#walker', { opacity: 0 }, { opacity: 1 }, 3.3, .3, 'power1.out');
-ft(P.walk, { p: 0 }, { p: 1 }, 3.3, 1.5, 'power1.inOut');
-
-/* 4.4~8 천천히 숨 고르기 */
-ft(P.cam, { s: 1.1 }, { s: 1.12 }, 4.4, 3.6, 'sine.inOut');
+/* 7.2~10 천천히 다가가며 숨 고르기 */
+ft(P.cam, { s: 1.2, x: 280, y: 18 }, { s: 1.23, x: 292, y: 12 }, 7.2, 2.8, 'sine.inOut');
 
 tl.to({}, { duration: .01 }, DURATION - .01);
 
 /* ===================== 매 프레임 그리기 (t의 순수 함수) ===================== */
 const ui = { gC: $('#gC'), gP: $('#gP'), grain: $('#grain'), world: $('#world'),
   lamp1: $('#lamp1'), lamp2: $('#lamp2'), st1: $('#st1'), st2: $('#st2'), smoke: $('#smoke'),
-  g1: $('#guest1'), g2: $('#guest2'), walker: $('#walker') };
+  g1: $('#guest1'), g2: $('#guest2'), clip: $('#bpClipPoly'), roll: $('#bpRoll'), rollO: $('#rollO'), rollI: $('#rollI') };
 function render(t){
   ui.gC.style.transform = `translate(${40 * Math.sin(t * .4)}px,${30 * Math.cos(t * .33)}px) scale(${1 + .06 * Math.sin(t * .5)})`;
   ui.gP.style.transform = `translate(${-36 * Math.sin(t * .35 + 1)}px,${28 * Math.sin(t * .3)}px)`;
@@ -255,8 +311,17 @@ function render(t){
   ui.g1.setAttribute('transform', `translate(0,${(2 * Math.sin(t * 2.2)).toFixed(2)})`);
   ui.g2.setAttribute('transform', `translate(0,${(2 * Math.sin(t * 2.2 + 1.7)).toFixed(2)})`);
 
-  const p = P.walk.p, x = 302 + 82 * p, bob = Math.abs(Math.sin(p * Math.PI * 4)) * -6 * Math.sin(Math.PI * p);
-  ui.walker.setAttribute('transform', `translate(${x.toFixed(2)},${(818 + bob).toFixed(2)})`);
+  /* 설계도: 펼쳐진 만큼만 보이고, 말린 부분(굵은 막대)이 오른쪽으로 굴러가며 가늘어짐 */
+  const p = P.roll.p, d = P.roll.drop;
+  ui.clip.setAttribute('points', [M(0, 0), M(p, 0), M(p, 1), M(0, 1)].map(pt).join(' '));
+  const a = M(p, 0), b = M(p, 1), lift = (1 - d) * -60;
+  [ui.rollO, ui.rollI].forEach(l => {
+    l.setAttribute('x1', a[0].toFixed(2)); l.setAttribute('y1', (a[1] - 6 + lift).toFixed(2));
+    l.setAttribute('x2', b[0].toFixed(2)); l.setAttribute('y2', (b[1] - 6 + lift).toFixed(2));
+  });
+  ui.rollO.setAttribute('stroke-width', (22 - 10 * p).toFixed(2));
+  ui.rollI.setAttribute('stroke-width', (15 - 8 * p).toFixed(2));
+  ui.roll.setAttribute('opacity', (d * (1 - Math.min(1, Math.max(0, (p - .9) / .1)))).toFixed(3));
 }
 
 /* ===================== 재생기 ===================== */
