@@ -63,7 +63,7 @@ body{font-family:var(--kr);color:var(--cream);-webkit-font-smoothing:antialiased
 .card{position:absolute;left:120px;top:220px;width:840px;height:580px;border-radius:30px;
   transform-origin:50% 50%;will-change:transform,opacity}
 .card .skin{position:absolute;inset:0;border-radius:30px;overflow:hidden;
-  background:linear-gradient(160deg,rgba(52,39,42,.94),rgba(30,22,24,.96));
+  background:radial-gradient(120% 80% at 0% 0%,rgba(226,130,90,.10),rgba(226,130,90,0) 60%),linear-gradient(160deg,#35292C,#1F1719);
   border:1.5px solid rgba(246,238,231,.13);
   box-shadow:0 46px 90px rgba(0,0,0,.55),0 10px 24px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.09);
   backdrop-filter:blur(16px)}
@@ -160,7 +160,7 @@ body{font-family:var(--kr);color:var(--cream);-webkit-font-smoothing:antialiased
 .x8 svg{width:30px;height:24px}
 .r-sw{top:262px;height:48px;gap:30px}
 .sw{display:flex;align-items:center;gap:10px;font:700 28px/1 var(--kr);color:var(--cream-dim)}
-.sw b{display:block;width:30px;height:30px;border-radius:50%;border:2px solid rgba(246,238,231,.25)}
+.sw b{display:block;width:30px;height:30px;border-radius:50%;border:2px solid rgba(246,238,231,.5)}
 .sw svg{width:26px;height:18px}
 .sw .after{transform:scale(0)}
 .input{position:absolute;left:24px;right:24px;top:334px;height:86px;border-radius:22px;display:flex;align-items:center;gap:16px;padding:0 26px;
@@ -576,7 +576,7 @@ ft('#term', { x: 0, y: 140, scale: .96, opacity: 0 }, { x: 0, y: 0, scale: 1, op
 ft('#term .shade', { opacity: .62 }, { opacity: 0 }, 25.95, .6, 'power2.out');
 cur.term = Object.assign({}, FRONT);
 z(25.9, { term: 3, brA: 2, brB: 1 });
-ft('#term .log', { opacity: 1, y: 0 }, { opacity: .06, y: -40 }, 26.5, .5, 'power2.inOut');
+ft('#term .log', { opacity: 1, y: 0 }, { opacity: 0, y: -40 }, 26.5, .5, 'power2.inOut');
 ft('#askQ', { opacity: 0, y: 22, filter: 'blur(6px)' }, { opacity: 1, y: 0, filter: 'blur(0px)' }, 26.75, .4, 'power3.out');
 ft('#ab1', { opacity: 0, y: 230, scale: .9 }, { opacity: 1, y: 0, scale: 1 }, 27.25, .6, 'power3.out');
 ft('#ab2', { opacity: 0, y: 150, scale: .9 }, { opacity: 1, y: 0, scale: 1 }, 28.05, .6, 'power3.out');
