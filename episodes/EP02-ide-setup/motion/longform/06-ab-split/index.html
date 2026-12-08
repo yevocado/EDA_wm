@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EP02 롱폼 장면 6 — 갈림길 A/B + 버전 확인 (16:9, 16초)</title>
+<!--
+  비개발자 제로베이스 EP.2 · 롱폼 장면 6 "갈림길" (1920×1080, 16초)
+  - 대본: episodes/EP02-ide-setup/script.md 167행 [화면] + 173~176행 [멘트], 챕터는 같은 파일 "챕터 타임스탬프"(428~440행)
+    0.0 "여기서 길이 둘로 나뉘어요." → 2.6 "1편 따라 하신 분은 터미널에 이 버전 확인 명령을 쳐 보세요."
+    → 8.6 "숫자가 나오면 설치 끝." → 10.2 "4분 30초로 건너뛰세요." → 12.6 "처음 오신 분은 저랑 설치부터 해요."
+  - 위: 둘로 나눈 카드 A "1편 따라 했어요 → 4:30 VS Code 설치로" / B "2편부터 봐요 → 그대로 보기"
+    가운데: 터미널 카드 `claude --version` → `2.1.339 (Claude Code)`(예시 출력, factcheck #6), 자막 "숫자는 사람마다 달라요"
+    아래: 진행 막대(0:00~10:00, 챕터 구간)에 지금 위치 3:00, A는 4:30으로 건너뛰는 호, B는 3:15로 이어짐.
+  - 챕터 시간은 아래 script의 CH 한 곳에서 바꾼다(편집 후 실제 타임코드가 정해지면 여기만 고치면 카드·막대가 같이 바뀜).
+  - 오리지널 터미널 카드. 실제 Claude Code·VS Code 화면·로고·마스코트 아님.
+  - 아래 15%(y 918~1080)는 롱폼 자막 자리로 비워 둠.
+  - 모든 움직임은 GSAP 타임라인 시간 t의 함수 (Date.now / Math.random 없음).
+  - 기본: 열면 바로 재생, 끝나면 반복. Space 일시정지, R 처음부터, H 스크럽 막대.
+  - ?debug=1 스크럽 막대 · ?clean=1 자동 재생 안 함(내보내기용) · ?t=7 그 시점에 멈춤
+  - 내보내기 인터페이스: window.OPENER = { tl, DURATION, seek(t), ready }
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;800&family=JetBrains+Mono:wght@500;700&display=block" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<style>
+:root{
+  --ink:#1C1517; --coral:#E2825A; --peri:#8C98F2; --cream:#F6EEE7; --cream-dim:rgba(246,238,231,.62);
+  --kr:'Noto Sans KR',sans-serif; --mono:'JetBrains Mono','Noto Sans KR',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#0E0A0B}
+body{font-family:var(--kr);color:var(--cream);-webkit-font-smoothing:antialiased}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:50% 50%;overflow:hidden;background:var(--ink)}
+
+#bg{position:absolute;inset:0;overflow:hidden;
+  background:radial-gradient(60% 60% at 45% 45%, #2B2022 0%, rgba(43,32,34,0) 70%),linear-gradient(180deg,#1F1719 0%,#1C1517 55%,#181213 100%)}
+.glow{position:absolute;border-radius:50%;filter:blur(120px);will-change:transform,opacity}
+#gC{left:60px;top:40px;width:1000px;height:860px;background:radial-gradient(circle,rgba(226,130,90,.48),rgba(226,130,90,0) 68%)}
+#gP{left:1000px;top:40px;width:900px;height:820px;background:radial-gradient(circle,rgba(140,152,242,.36),rgba(140,152,242,0) 68%)}
+#grain{position:absolute;inset:-120px;opacity:.06;mix-blend-mode:overlay;pointer-events:none;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+
+#world{position:absolute;inset:0;transform-origin:960px 480px}
+
+/* ---------- 둘로 나눈 카드 x 160~1760 · y 64~394 ---------- */
+#split{position:absolute;left:160px;top:64px;width:1600px;height:330px;border-radius:32px;opacity:0;will-change:transform,opacity;
+  background:linear-gradient(160deg,rgba(48,38,41,.72),rgba(30,23,25,.72));border:1.5px solid rgba(246,238,231,.14);
+  box-shadow:0 40px 90px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08);backdrop-filter:blur(16px);overflow:hidden}
+#split::after{content:"";position:absolute;left:50%;top:36px;bottom:36px;width:2px;margin-left:-1px;background:linear-gradient(180deg,rgba(246,238,231,0),rgba(246,238,231,.22),rgba(246,238,231,0))}
+.half{position:absolute;top:0;bottom:0;width:50%;padding:52px 56px 0 64px;will-change:opacity}
+#hA{left:0}
+#hB{left:50%}
+.half .hl{position:absolute;inset:14px;border-radius:24px;opacity:0;pointer-events:none}
+#hA .hl{background:radial-gradient(90% 120% at 20% 20%,rgba(226,130,90,.20),rgba(226,130,90,0) 70%);border:2px solid rgba(226,130,90,.7)}
+#hB .hl{background:radial-gradient(90% 120% at 20% 20%,rgba(140,152,242,.22),rgba(140,152,242,0) 70%);border:2px solid rgba(140,152,242,.75)}
+.top{position:relative;display:flex;align-items:center;gap:26px}
+.badge{width:84px;height:84px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font:800 48px/1 var(--kr);color:#1C1517}
+#hA .badge{background:var(--coral);box-shadow:0 0 28px rgba(226,130,90,.45)}
+#hB .badge{background:var(--peri);box-shadow:0 0 28px rgba(140,152,242,.45)}
+.who{font:800 56px/1.1 var(--kr);letter-spacing:-.02em;white-space:nowrap}
+.go{position:relative;display:flex;align-items:center;gap:20px;margin:40px 0 0 6px;font:700 46px/1 var(--kr);color:rgba(246,238,231,.9);white-space:nowrap}
+.go svg{width:58px;height:40px;flex:none}
+.go .tc{font:700 46px/1 var(--mono);color:#F4A584}
+.go .pill{display:flex;align-items:center;gap:16px;height:78px;padding:0 30px;border-radius:999px;background:rgba(246,238,231,.06);border:1.5px solid rgba(246,238,231,.18)}
+#goA .pill.on{border-color:rgba(226,130,90,.85);background:rgba(226,130,90,.14)}
+
+/* ---------- 터미널 카드 (EP01과 같은 결) x 160~1100 · y 432~722 ---------- */
+#term{position:absolute;left:160px;top:432px;width:940px;height:290px;border-radius:28px;opacity:0;will-change:transform,opacity}
+#term .skin{position:absolute;inset:0;border-radius:28px;overflow:hidden;
+  background:radial-gradient(120% 80% at 0% 0%,rgba(226,130,90,.07),rgba(226,130,90,0) 55%),linear-gradient(165deg,#1A1415,#0D0A0B);
+  border:1.5px solid rgba(246,238,231,.14);box-shadow:0 44px 90px rgba(0,0,0,.6),0 12px 28px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.08)}
+#term .skin::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:6;border-radius:28px;background:linear-gradient(125deg,rgba(255,255,255,.06),rgba(255,255,255,0) 32%)}
+.bar{position:absolute;left:0;right:0;top:0;height:72px;display:flex;align-items:center;gap:20px;padding:0 24px 0 30px;border-bottom:1px solid rgba(246,238,231,.08);background:rgba(246,238,231,.03)}
+.dots{display:flex;gap:10px;flex:none}
+.dots i{width:16px;height:16px;border-radius:50%}
+.dots i:nth-child(1){background:rgba(226,130,90,.85)}
+.dots i:nth-child(2){background:rgba(246,238,231,.35)}
+.dots i:nth-child(3){background:rgba(140,152,242,.8)}
+.path{font:500 30px/1 var(--mono);color:rgba(246,238,231,.5);white-space:nowrap}
+#ready{margin-left:auto;height:46px;display:flex;align-items:center;gap:10px;padding:0 18px 0 14px;border-radius:999px;font:700 28px/1 var(--mono);letter-spacing:.05em;
+  color:#DDE1FB;background:rgba(140,152,242,.16);border:1.5px solid rgba(140,152,242,.6);opacity:0;will-change:transform,opacity}
+#ready svg{width:28px;height:28px}
+#ready path{stroke-dasharray:1 1;stroke-dashoffset:1}
+.body{position:absolute;left:46px;right:30px;top:104px}
+.tl{display:flex;align-items:center;height:70px;font:700 44px/1 var(--mono);white-space:pre;color:var(--cream)}
+.tl .sym{color:var(--coral)}
+#out{color:#C9CFFA;opacity:0}
+#out .num{color:#fff;background:rgba(140,152,242,.22);border-radius:8px;padding:2px 8px;margin:0 -8px}
+#car{display:inline-block;width:24px;height:50px;margin-left:4px;border-radius:4px;background:var(--cream);box-shadow:0 0 16px rgba(246,238,231,.35)}
+#ripple{position:absolute;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;border:3px solid rgba(140,152,242,.8);opacity:0;pointer-events:none}
+
+/* ---------- 자막: 숫자는 사람마다 달라요 ---------- */
+#note{position:absolute;left:1150px;top:612px;display:flex;align-items:center;gap:18px;opacity:0;will-change:transform,opacity,filter;
+  font:800 56px/1 var(--kr);letter-spacing:-.02em;color:#fff;white-space:nowrap;text-shadow:0 4px 18px rgba(0,0,0,.55)}
+#note .k{color:#B7C0FA}
+#note svg{width:64px;height:40px;flex:none}
+
+/* ---------- 진행 막대 (y 760~900) ---------- */
+#prog{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:visible;pointer-events:none;opacity:0}
+.tc2{font:700 30px var(--mono)}
+
+#ui{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:none;align-items:center;gap:14px;padding:11px 18px;border-radius:16px;
+  background:rgba(14,10,11,.92);border:1px solid rgba(255,255,255,.12);font:13px/1 system-ui,sans-serif;color:#C9BFB8;z-index:99}
+#ui.on{display:flex}
+#ui button{background:#33292B;color:#fff;border:none;padding:8px 14px;border-radius:9px;font:inherit;cursor:pointer}
+#scrub{width:360px;accent-color:#E2825A}
+#clock{font-variant-numeric:tabular-nums;min-width:6ch;text-align:right}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bg"><div class="glow" id="gC"></div><div class="glow" id="gP"></div></div>
+
+  <div id="world">
+    <div id="split">
+      <div class="half" id="hA"><div class="hl"></div>
+        <div class="top"><div class="badge">A</div><div class="who">1편 따라 했어요</div></div>
+        <div class="go" id="goA"><svg viewBox="0 0 58 40" fill="none" stroke="#E2825A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h48M36 5l16 15-16 15"/></svg>
+          <span class="pill"><span class="tc" id="tcSkip">4:30</span><span>VS Code 설치로</span></span></div>
+      </div>
+      <div class="half" id="hB"><div class="hl"></div>
+        <div class="top"><div class="badge">B</div><div class="who">2편부터 봐요</div></div>
+        <div class="go" id="goB"><svg viewBox="0 0 58 40" fill="none" stroke="#8C98F2" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h48M36 5l16 15-16 15"/></svg>
+          <span class="pill" id="pillB"><span>그대로 보기</span></span></div>
+      </div>
+    </div>
+
+    <div id="term"><div class="skin">
+      <div class="bar"><div class="dots"><i></i><i></i><i></i></div><span class="path">~</span>
+        <span id="ready"><svg viewBox="0 0 28 28" fill="none" stroke="#DDE1FB" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M6 14.5l5 5 11-11"/></svg>READY</span></div>
+      <div class="body">
+        <div class="tl" id="l1"><span class="sym">~ $ </span><span id="typed"></span><i id="car"></i></div>
+        <div class="tl" id="out"><span class="num">2.1.339</span> (Claude Code)</div>
+      </div>
+    </div></div>
+    <div id="ripple"></div>
+
+    <div id="note"><svg viewBox="0 0 64 40" fill="none" stroke="#B7C0FA" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M60 20H8M22 5L7 20l15 15"/></svg>
+      <span><span class="k">숫자</span>는 사람마다 달라요</span></div>
+
+    <svg id="prog" viewBox="0 0 1920 1080">
+      <g id="segs"></g>
+      <rect id="played" x="160" y="806" width="0" height="12" rx="6" fill="#F6EEE7" opacity=".85"/>
+      <rect id="bFill" x="0" y="806" width="0" height="12" rx="6" fill="#8C98F2"/>
+      <path id="arcA" fill="none" stroke="#E2825A" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 1" stroke-dashoffset="1" pathLength="1"/>
+      <path id="arcHead" fill="none" stroke="#E2825A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0"/>
+      <g id="tickNow"><line y1="790" y2="834" stroke="#F6EEE7" stroke-width="3"/><text class="tc2" y="874" text-anchor="middle" fill="#F6EEE7"></text></g>
+      <g id="tickSkip" opacity=".6"><line y1="790" y2="834" stroke="#E2825A" stroke-width="3"/><text class="tc2" y="874" text-anchor="middle" fill="#F4A584"></text></g>
+      <circle id="headA" r="13" fill="#E2825A" stroke="#FFD9C2" stroke-width="3" opacity="0"/>
+      <circle id="headB" r="13" fill="#8C98F2" stroke="#DDE1FB" stroke-width="3" opacity="0"/>
+      <circle id="head" r="15" fill="#1C1517" stroke="#F6EEE7" stroke-width="4"/>
+    </svg>
+  </div>
+
+  <div id="grain"></div>
+</div>
+
+<div id="ui">
+  <button id="btn-play">Pause</button><button id="btn-restart">처음</button>
+  <input id="scrub" type="range" min="0" max="1000" value="0"><span id="clock">0.00s</span>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const Q = new URLSearchParams(location.search);
+const DURATION = 16;
+
+/* ===================== 챕터 (script.md "챕터 타임스탬프" 값. 편집 후 실제 타임코드로 여기만 바꾸면 됨) ===================== */
+const CH = {
+  all: ['0:00', '0:30', '1:00', '2:10', '3:00', '3:15', '4:30', '5:25', '6:40', '8:00', '9:30'],
+  end: '10:00',
+  now: '3:00',     // 갈림길 챕터 (이 장면 자리)
+  next: '3:15',    // B: 처음 오신 분 Claude Code 설치
+  skip: '4:30',    // A: VS Code 설치 (1편 보신 분 합류)
+};
+const sec = s => { const [m, x] = s.split(':').map(Number); return m * 60 + x; };
+const BAR = { x0: 160, x1: 1760, y: 812 };
+const X = s => BAR.x0 + (BAR.x1 - BAR.x0) * sec(s) / sec(CH.end);
+(function buildBar(){
+  const marks = CH.all.map(X).concat([BAR.x1]);
+  let h = '';
+  for (let i = 0; i < marks.length - 1; i++) h += `<rect x="${(marks[i] + 3).toFixed(1)}" y="806" width="${(marks[i + 1] - marks[i] - 6).toFixed(1)}" height="12" rx="6" fill="rgba(246,238,231,.18)"/>`;
+  $('#segs').innerHTML = h;
+  [['#tickNow', CH.now], ['#tickSkip', CH.skip]].forEach(([id, c]) => {
+    const g = $(id); g.querySelector('line').setAttribute('x1', X(c)); g.querySelector('line').setAttribute('x2', X(c));
+    g.querySelector('text').setAttribute('x', X(c)); g.querySelector('text').textContent = c;
+  });
+  const a = X(CH.now), b = X(CH.skip), m = (a + b) / 2;
+  $('#arcA').setAttribute('d', `M${a} 798C${a + 30} 742 ${b - 30} 742 ${b} 798`);
+  $('#arcHead').setAttribute('d', `M${b - 16} 782L${b} 798L${b + 6} 778`);
+  $('#bFill').setAttribute('x', a);
+  $('#tcSkip').textContent = CH.skip;
+})();
+
+/* 타이핑 */
+const CMD = 'claude --version';
+const TYPE_AT = 3.85, TYPE_STEP = .095, ENTER_AT = 5.85, OUT_AT = 6.2;
+
+/* ===================== 타임라인 ===================== */
+const tl = gsap.timeline({ paused: true });
+const P = { cam: { s: 1.03, y: 8 }, play: { p: 0 }, arc: { p: 0 }, b: { p: 0 } };
+const ft = (target, from, to, at, dur, ease = 'power2.inOut') =>
+  tl.fromTo(target, from, Object.assign({}, to, { duration: dur, ease, immediateRender: false }), at);
+
+/* 0.0~2.4 "여기서 길이 둘로 나뉘어요." — 둘로 나눈 카드, 진행 막대(지금 3:00) */
+ft('#split', { opacity: 0, y: 50, scale: .97, filter: 'blur(8px)' }, { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }, .05, .8, 'power3.out');
+ft('#hA', { opacity: 0, x: -30 }, { opacity: 1, x: 0 }, .45, .55, 'power3.out');
+ft('#hB', { opacity: 0, x: 30 }, { opacity: 1, x: 0 }, .7, .55, 'power3.out');
+ft('#prog', { opacity: 0 }, { opacity: 1 }, .9, .5, 'power1.out');
+ft(P.play, { p: 0 }, { p: 1 }, 1.0, 1.1, 'power2.inOut');
+ft(P.cam, { s: 1.03, y: 8 }, { s: 1, y: 0 }, 0, 2.4, 'power2.out');
+
+/* 2.6 "1편 따라 하신 분은 터미널에 이 버전 확인 명령을 쳐 보세요." — A 강조, 터미널에 타이핑 → 엔터 → 숫자 */
+ft('#hA .hl', { opacity: 0 }, { opacity: 1 }, 2.6, .4, 'power1.out');
+ft('#hB', { opacity: 1 }, { opacity: .45 }, 2.6, .4, 'power1.out');
+ft('#term', { opacity: 0, y: 50, scale: .96, filter: 'blur(8px)' }, { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }, 3.0, .7, 'power3.out');
+ft('#out', { opacity: 0, x: -14 }, { opacity: 1, x: 0 }, OUT_AT, .35, 'power2.out');
+ft('#note', { opacity: 0, x: 24, filter: 'blur(8px)' }, { opacity: 1, x: 0, filter: 'blur(0px)' }, 6.75, .5, 'power3.out');
+
+/* 8.6 "숫자가 나오면 설치 끝." — READY 체크 */
+ft('#ready', { opacity: 0, scale: .7 }, { opacity: 1, scale: 1 }, 8.65, .4, 'back.out(2.2)');
+ft('#ready path', { strokeDashoffset: 1 }, { strokeDashoffset: 0 }, 8.8, .35, 'power2.out');
+
+/* 10.2 "4분 30초로 건너뛰세요." — 3:00 → 4:30 건너뛰는 호, A 칩 강조 */
+ft('#arcA', { strokeDashoffset: 1 }, { strokeDashoffset: 0 }, 10.25, .8, 'power2.inOut');
+ft('#arcHead', { opacity: 0 }, { opacity: 1 }, 10.95, .2, 'power1.out');
+ft(P.arc, { p: 0 }, { p: 1 }, 10.3, .85, 'power2.inOut');
+ft('#tickSkip', { opacity: .6 }, { opacity: 1 }, 10.9, .3, 'power1.out');
+ft('#goA .pill', { scale: 1 }, { scale: 1.06 }, 10.4, .3, 'power2.out');
+ft('#goA .pill', { scale: 1.06 }, { scale: 1 }, 10.7, .5, 'power2.inOut');
+
+/* 12.6 "처음 오신 분은 저랑 설치부터 해요." — B 강조, A·터미널은 한 발 물러남, 막대는 3:15로 이어짐 */
+ft('#hB', { opacity: .45 }, { opacity: 1 }, 12.6, .4, 'power1.out');
+ft('#hB .hl', { opacity: 0 }, { opacity: 1 }, 12.6, .4, 'power1.out');
+ft('#hA .hl', { opacity: 1 }, { opacity: 0 }, 12.6, .4, 'power1.out');
+ft('#hA', { opacity: 1 }, { opacity: .55 }, 12.6, .4, 'power1.out');
+ft(['#term', '#note'], { opacity: 1 }, { opacity: .5 }, 12.7, .5, 'power1.inOut');
+ft(P.b, { p: 0 }, { p: 1 }, 12.9, 1.2, 'power2.inOut');
+ft('#pillB', { scale: 1 }, { scale: 1.06 }, 13.0, .3, 'power2.out');
+ft('#pillB', { scale: 1.06 }, { scale: 1 }, 13.3, .5, 'power2.inOut');
+ft(P.cam, { s: 1 }, { s: 1.015 }, 2.4, 13.6, 'sine.inOut');
+
+tl.to({}, { duration: .01 }, DURATION - .01);
+
+/* ===================== 매 프레임 그리기 (t의 순수 함수) ===================== */
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const inOut = gsap.parseEase('power2.inOut');
+const ui = { gC: $('#gC'), gP: $('#gP'), grain: $('#grain'), world: $('#world'), typed: $('#typed'), car: $('#car'), ripple: $('#ripple'),
+  played: $('#played'), head: $('#head'), headA: $('#headA'), headB: $('#headB'), bFill: $('#bFill'), arcA: $('#arcA'), pillA: $('#goA .pill') };
+let CARET = { x: 700, y: 560 };
+function render(t){
+  ui.gC.style.transform = `translate(${40 * Math.sin(t * .4)}px,${30 * Math.cos(t * .33)}px) scale(${1 + .06 * Math.sin(t * .5)})`;
+  ui.gP.style.transform = `translate(${-36 * Math.sin(t * .35 + 1)}px,${28 * Math.sin(t * .3)}px)`;
+  const gs = Math.floor(t * 6);
+  ui.grain.style.backgroundPosition = `${(gs * 67) % 240}px ${(gs * 113) % 240}px`;
+  const s = P.cam.s * (1 + .002 * Math.sin(t * 1.1));
+  ui.world.style.transform = `translate(0px,${(P.cam.y + 2.5 * Math.sin(t * .7)).toFixed(2)}px) scale(${s.toFixed(4)})`;
+
+  /* 타이핑 + 커서 (1초에 1번 부드럽게, 치는 동안 켜 둠) */
+  const n = clamp(Math.floor((t - TYPE_AT) / TYPE_STEP) + 1, 0, CMD.length);
+  ui.typed.textContent = CMD.slice(0, n);
+  const typing = t >= TYPE_AT - .1 && t < ENTER_AT;
+  ui.car.style.display = t < OUT_AT ? 'inline-block' : 'none';
+  ui.car.style.opacity = typing ? 1 : (.55 + .45 * Math.cos(2 * Math.PI * t)).toFixed(3);
+  const rr = (t - ENTER_AT) / .5;
+  ui.ripple.style.left = CARET.x + 'px'; ui.ripple.style.top = CARET.y + 'px';
+  ui.ripple.style.opacity = rr >= 0 && rr < 1 ? (.9 * (1 - rr)).toFixed(3) : 0;
+  ui.ripple.style.transform = `scale(${rr >= 0 && rr < 1 ? (.3 + .9 * rr).toFixed(3) : .3})`;
+
+  /* 진행 막대: 0:00 → 지금(3:00) */
+  const xNow = X(CH.now), hx = BAR.x0 + (xNow - BAR.x0) * P.play.p;
+  ui.played.setAttribute('width', Math.max(0, hx - BAR.x0).toFixed(2));
+  ui.head.setAttribute('cx', hx.toFixed(2)); ui.head.setAttribute('cy', BAR.y);
+  /* A: 호를 따라 4:30으로 건너뜀 */
+  const ap = P.arc.p;
+  if (ap > 0){
+    const L = ui.arcA.getTotalLength(), q = ui.arcA.getPointAtLength(L * ap);
+    ui.headA.setAttribute('cx', q.x.toFixed(2)); ui.headA.setAttribute('cy', q.y.toFixed(2));
+    ui.headA.setAttribute('opacity', 1);
+  } else ui.headA.setAttribute('opacity', 0);
+  /* B: 막대를 따라 3:15로 이어짐 */
+  const bp = P.b.p, xb = xNow + (X(CH.next) - xNow) * bp;
+  ui.bFill.setAttribute('width', Math.max(0, xb - xNow).toFixed(2));
+  ui.headB.setAttribute('cx', xb.toFixed(2)); ui.headB.setAttribute('cy', BAR.y);
+  ui.headB.setAttribute('opacity', bp > 0 ? 1 : 0);
+  ui.pillA.classList.toggle('on', t >= 10.3);
+}
+
+/* ===================== 재생기 ===================== */
+const stage = $('#stage');
+const fit = () => { stage.style.transform = `translate(-50%,-50%) scale(${Math.min(innerWidth / 1920, innerHeight / 1080)})`; };
+addEventListener('resize', fit); fit();
+const clock = $('#clock'), scrub = $('#scrub'), btn = $('#btn-play');
+let scrubbing = false;
+(function frame(){
+  const t = tl.time(); render(t);
+  clock.textContent = t.toFixed(2) + 's';
+  if (!scrubbing) scrub.value = String(t / DURATION * 1000);
+  requestAnimationFrame(frame);
+})();
+const toggle = () => {
+  if (tl.paused() || tl.progress() >= 1){ if (tl.progress() >= 1) tl.progress(0); tl.play(); btn.textContent = 'Pause'; }
+  else { tl.pause(); btn.textContent = 'Play'; }
+};
+btn.onclick = toggle;
+$('#btn-restart').onclick = () => { tl.pause(0); tl.play(); btn.textContent = 'Pause'; };
+scrub.addEventListener('pointerdown', () => { scrubbing = true; tl.pause(); btn.textContent = 'Play'; });
+addEventListener('pointerup', () => scrubbing = false);
+scrub.addEventListener('input', () => { tl.pause(); tl.time(scrub.value / 1000 * DURATION); });
+addEventListener('keydown', e => {
+  if (e.code === 'Space'){ e.preventDefault(); toggle(); }
+  if (/^[rR]$/.test(e.key)){ tl.pause(0); tl.play(); }
+  if (/^[hH]$/.test(e.key)) $('#ui').classList.toggle('on');
+});
+if (Q.has('debug')) $('#ui').classList.add('on');
+tl.eventCallback('onComplete', () => { tl.play(0); });
+
+const seek = t => { tl.pause(); tl.time(t, false); render(t); };
+window.OPENER = { tl, DURATION, seek, ready: false };
+
+/* 엔터 순간의 커서 위치(다 친 상태)를 카메라 변형 없이 한 번 잰다 */
+function measureCaret(){
+  $('#typed').textContent = CMD;
+  let el = $('#car'), x = el.offsetWidth / 2, y = el.offsetHeight / 2;
+  while (el && el !== $('#world')){ x += el.offsetLeft; y += el.offsetTop; el = el.offsetParent; }
+  CARET = { x, y };
+}
+Promise.all([
+  ...['700', '800'].map(w => document.fonts.load(`${w} 48px "Noto Sans KR"`, 'A B 1편 따라 했어요 2편부터 봐요 VS Code 설치로 그대로 보기 숫자는 사람마다 달라요')),
+  ...['500', '700'].map(w => document.fonts.load(`${w} 40px "JetBrains Mono"`, '~ $ claude --version 2.1.339 (Claude Code) READY 3:00 4:30')),
+]).catch(() => {}).then(() => document.fonts.ready).then(() => {
+  measureCaret();
+  seek(0);
+  window.OPENER.ready = true;
+  if (Q.has('t')){ seek(parseFloat(Q.get('t')) || 0); return; }
+  if (!Q.has('clean')) tl.play(0);
+});
+</script>
+</body>
+</html>

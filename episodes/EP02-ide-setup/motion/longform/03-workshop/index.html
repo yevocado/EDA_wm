@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EP02 롱폼 장면 3 — 작업실 = IDE (16:9, 28초)</title>
+<!--
+  비개발자 제로베이스 EP.2 · 롱폼 장면 3 "작업실" (1920×1080, 28초)
+  - 대본: episodes/EP02-ide-setup/script.md 113행 [화면] + 115~119행 [멘트], 122행 [화면] + 124~125행 [멘트]
+    0.0 "그래서 오늘은 작업실을 하나 차려요." → 3.3 "설계도를 펼쳐 보는 책상이 있고요." → 6.5 "파일을 꽂아 두는 선반이 있고요."
+    → 9.6 "벽에는 아까 그 창구까지 붙어 있어요." → 13.1 "보고, 고치고, 저장하고, 직원한테 말 걸기까지 한 방에서 해요."
+    → 19.3 "이런 작업실을 IDE라고 불러요." → 21.8 "통합 개발 환경이라는 뜻인데, 이름만 어려워요." → 25.0 "그냥 작업실이에요."
+  - 책상 위 설계도 → 선반 파일철 → 벽의 작은 창구(터미널 카드) 순서로 켜짐.
+    라벨: "책상: 보고 고치기" / "선반: 파일철" / "창구: 직원한테 말 걸기".
+    끝: 자막 "IDE = Integrated Development Environment (통합 개발 환경)" + 큰 글씨 "= 작업실".
+    (영문 표기는 factcheck #38 "확인 불가(저위험)" — 대본의 [확인 필요] 표시 그대로)
+  - 오리지널 일러스트. 로고·마스코트·실제 VS Code/Claude Code 화면 없음.
+  - 아래 15%(y 918~1080)는 롱폼 자막 자리로 비워 둠.
+  - 모든 움직임은 GSAP 타임라인 시간 t의 함수 (Date.now / Math.random 없음).
+  - 기본: 열면 바로 재생, 끝나면 반복. Space 일시정지, R 처음부터, H 스크럽 막대.
+  - ?debug=1 스크럽 막대 · ?clean=1 자동 재생 안 함(내보내기용) · ?t=14 그 시점에 멈춤
+  - 내보내기 인터페이스: window.OPENER = { tl, DURATION, seek(t), ready }
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;800&family=JetBrains+Mono:wght@500;700&display=block" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<style>
+:root{
+  --ink:#1C1517; --coral:#E2825A; --peri:#8C98F2; --cream:#F6EEE7;
+  --kr:'Noto Sans KR',sans-serif; --mono:'JetBrains Mono','Noto Sans KR',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#0E0A0B}
+body{font-family:var(--kr);color:var(--cream);-webkit-font-smoothing:antialiased}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:50% 50%;overflow:hidden;background:var(--ink)}
+
+#bg{position:absolute;inset:0;overflow:hidden;
+  background:radial-gradient(60% 55% at 50% 45%, #2A1F21 0%, rgba(42,31,33,0) 70%),linear-gradient(180deg,#1F1719 0%,#1C1517 50%,#181213 100%)}
+.glow{position:absolute;border-radius:50%;filter:blur(120px);will-change:transform,opacity}
+#gC{left:260px;top:120px;width:1100px;height:900px;background:radial-gradient(circle,rgba(226,130,90,.5),rgba(226,130,90,0) 68%)}
+#gP{left:1100px;top:60px;width:900px;height:820px;background:radial-gradient(circle,rgba(140,152,242,.32),rgba(140,152,242,0) 68%)}
+#grain{position:absolute;inset:-120px;opacity:.06;mix-blend-mode:overlay;pointer-events:none;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+
+#world{position:absolute;inset:0;transform-origin:960px 540px}
+#room{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:visible}
+.ln{fill:none;stroke:var(--cream);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.ln2{fill:none;stroke:var(--cream);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.fl{fill:rgba(246,238,231,.10)}
+.bpGrid{fill:none;stroke:rgba(246,238,231,.28);stroke-width:1.4}
+.bpWire{fill:none;stroke:#F6EEE7;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- 벽의 작은 창구 (터미널 카드 축소판) x 1240~1620 · y 300~530 ---------- */
+#win{position:absolute;left:1240px;top:300px;width:380px;height:230px;border-radius:20px;opacity:0;will-change:transform,opacity}
+#win .skin{position:absolute;inset:0;border-radius:20px;overflow:hidden;
+  background:radial-gradient(120% 80% at 0% 0%,rgba(226,130,90,.08),rgba(226,130,90,0) 55%),linear-gradient(165deg,#1A1415,#0D0A0B);
+  border:1.5px solid rgba(246,238,231,.22);box-shadow:0 26px 50px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.08)}
+#win .bar{position:absolute;left:0;right:0;top:0;height:56px;display:flex;align-items:center;gap:9px;padding:0 18px;
+  border-bottom:1px solid rgba(246,238,231,.08);background:rgba(246,238,231,.03)}
+#win .bar i{width:13px;height:13px;border-radius:50%}
+#win .bar i:nth-child(1){background:rgba(226,130,90,.85)}
+#win .bar i:nth-child(2){background:rgba(246,238,231,.35)}
+#win .bar i:nth-child(3){background:rgba(140,152,242,.8)}
+#sent{margin-left:auto;height:36px;display:flex;align-items:center;padding:0 14px;border-radius:999px;font:700 26px/1 var(--mono);letter-spacing:.05em;
+  color:#DDE1FB;background:rgba(140,152,242,.18);border:1.5px solid rgba(140,152,242,.65);opacity:0}
+#win .body{position:absolute;left:24px;right:16px;top:84px}
+.wl{display:flex;align-items:center;height:48px;font:700 32px/1 var(--mono);white-space:pre;color:var(--cream)}
+.wl .sym{color:var(--coral)}
+#wcar{display:inline-block;width:17px;height:36px;margin-left:3px;border-radius:3px;background:var(--cream);box-shadow:0 0 12px rgba(246,238,231,.35)}
+
+/* ---------- 라벨 (유리 알약, "홀" 라벨과 같은 결) ---------- */
+.lab{position:absolute;display:flex;align-items:center;gap:14px;height:80px;padding:0 32px 0 26px;border-radius:999px;
+  font:700 44px/1 var(--kr);letter-spacing:-.01em;color:rgba(246,238,231,.86);white-space:nowrap;
+  background:rgba(28,21,23,.8);border:2px solid rgba(226,130,90,.7);
+  box-shadow:0 16px 40px rgba(0,0,0,.5),0 0 32px rgba(226,130,90,.2),inset 0 1px 0 rgba(255,255,255,.08);
+  backdrop-filter:blur(10px);opacity:0;will-change:transform,opacity,filter}
+.lab b{font-weight:800;color:var(--cream)}
+.lab .d{width:18px;height:18px;border-radius:50%;background:var(--coral);box-shadow:0 0 14px var(--coral)}
+.lab.p{border-color:rgba(140,152,242,.75);box-shadow:0 16px 40px rgba(0,0,0,.5),0 0 32px rgba(140,152,242,.22),inset 0 1px 0 rgba(255,255,255,.08)}
+.lab.p .d{background:var(--peri);box-shadow:0 0 14px var(--peri)}
+#labDesk{left:960px;top:418px}
+#labShelf{left:490px;top:508px}
+#labWin{left:1430px;top:196px}
+
+/* ---------- 자막 (카메라 밖) ---------- */
+#cap{position:absolute;left:0;right:0;top:58px;display:flex;flex-direction:column;align-items:center;pointer-events:none;
+  text-shadow:0 4px 18px rgba(0,0,0,.55),0 2px 3px rgba(0,0,0,.6)}
+#cap1{font:800 64px/1.15 var(--kr);letter-spacing:-.01em;color:#fff;white-space:nowrap;opacity:0;will-change:transform,opacity,filter}
+#cap1 .k,#cap1 .i{color:#F4A584}
+#cap1 .eq{color:rgba(246,238,231,.7);font-weight:700}
+#cap2{margin-top:10px;font:700 48px/1.2 var(--kr);color:rgba(246,238,231,.82);white-space:nowrap;opacity:0;will-change:transform,opacity,filter}
+#big{margin-top:6px;font:800 150px/1.1 var(--kr);letter-spacing:-.03em;color:#fff;white-space:nowrap;opacity:0;will-change:transform,opacity,filter}
+#big .eq{color:rgba(246,238,231,.6);font-weight:700;margin-right:.18em}
+#big .k{color:#F4A584}
+
+#ui{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:none;align-items:center;gap:14px;padding:11px 18px;border-radius:16px;
+  background:rgba(14,10,11,.92);border:1px solid rgba(255,255,255,.12);font:13px/1 system-ui,sans-serif;color:#C9BFB8;z-index:99}
+#ui.on{display:flex}
+#ui button{background:#33292B;color:#fff;border:none;padding:8px 14px;border-radius:9px;font:inherit;cursor:pointer}
+#scrub{width:360px;accent-color:#E2825A}
+#clock{font-variant-numeric:tabular-nums;min-width:6ch;text-align:right}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bg"><div class="glow" id="gC"></div><div class="glow" id="gP"></div></div>
+
+  <div id="world">
+    <svg id="room" viewBox="0 0 1920 1080">
+      <defs>
+        <radialGradient id="warm" cx="50%" cy="22%" r="80%">
+          <stop offset="0" stop-color="#E2825A" stop-opacity=".40"/>
+          <stop offset=".55" stop-color="#7A4636" stop-opacity=".26"/>
+          <stop offset="1" stop-color="#3A2622" stop-opacity=".2"/>
+        </radialGradient>
+        <linearGradient id="cone" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#FFD9C2" stop-opacity=".45"/>
+          <stop offset="1" stop-color="#E2825A" stop-opacity="0"/>
+        </linearGradient>
+        <radialGradient id="bulb" cx="50%" cy="50%" r="50%">
+          <stop offset="0" stop-color="#FFF4E8" stop-opacity="1"/>
+          <stop offset=".4" stop-color="#F2B08F" stop-opacity=".75"/>
+          <stop offset="1" stop-color="#E2825A" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="pGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0" stop-color="#8C98F2" stop-opacity=".5"/>
+          <stop offset="1" stop-color="#8C98F2" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="bpFill" x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0" stop-color="#5D68C4"/>
+          <stop offset="1" stop-color="#7F8AE6"/>
+        </linearGradient>
+        <linearGradient id="sweepG" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+          <stop offset=".5" stop-color="#fff" stop-opacity=".45"/>
+          <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+        </linearGradient>
+        <clipPath id="bpClip"><polygon id="bpClipPoly" points="0,0 0,0 0,0 0,0"/></clipPath>
+        <clipPath id="bpPaperClip"><polygon id="bpPaperClipPoly" points="0,0 0,0 0,0 0,0"/></clipPath>
+      </defs>
+
+      <!-- 바닥선 -->
+      <path class="ln" id="ground" pathLength="1" d="M170 840H1750" style="stroke-opacity:.22"/>
+      <!-- 방 안쪽 벽 -->
+      <rect x="242" y="152" width="1436" height="686" fill="#231A1C"/>
+      <rect id="roomWarm" x="242" y="152" width="1436" height="686" fill="url(#warm)" opacity="0"/>
+
+      <!-- 천장 조명 -->
+      <g id="pend" opacity="0">
+        <g id="cone0" opacity="0"><path d="M935 300L760 680H1160L985 300z" fill="url(#cone)"/></g>
+        <path class="ln2" d="M960 152v104"/><path class="ln fl" d="M930 256h60l22 40h-104z"/>
+        <circle id="b0" cx="960" cy="304" r="44" fill="url(#bulb)" opacity="0"/>
+      </g>
+
+      <!-- ===== 선반 + 파일철 (왼쪽 벽) ===== -->
+      <g id="shelf" opacity="0">
+        <path class="ln" d="M318 330h352M318 470h352"/>
+        <path class="ln2" d="M340 330v18l18-18M648 330v18l-18-18M340 470v18l18-18M648 470v18l-18-18"/>
+        <!-- 위 칸 파일철 (꽂히는 3권은 render에서 x 이동) -->
+        <g id="bd0"><rect class="ln2" x="352" y="212" width="50" height="116" rx="6" fill="rgba(226,130,90,.35)"/><path class="ln2" d="M364 236h26M364 250h26"/><circle cx="377" cy="300" r="8" class="ln2"/></g>
+        <g id="bd1"><rect class="ln2" x="412" y="222" width="50" height="106" rx="6" fill="rgba(140,152,242,.35)"/><path class="ln2" d="M424 246h26M424 260h26"/><circle cx="437" cy="300" r="8" class="ln2"/></g>
+        <g id="bd2"><rect class="ln2" x="472" y="206" width="50" height="122" rx="6" fill="rgba(246,238,231,.22)"/><path class="ln2" d="M484 230h26M484 244h26"/><circle cx="497" cy="300" r="8" class="ln2"/></g>
+        <rect id="bdGlow" x="406" y="200" width="62" height="134" rx="10" fill="none" stroke="#C9CFFA" stroke-width="3" opacity="0"/>
+        <!-- 비스듬히 기댄 한 권 -->
+        <g transform="rotate(14 600 328)"><rect class="ln2" x="560" y="216" width="48" height="112" rx="6" fill="rgba(140,152,242,.22)"/><path class="ln2" d="M572 240h24"/></g>
+        <!-- 아래 칸: 파일철 2권 + 상자 -->
+        <rect class="ln2" x="352" y="360" width="50" height="108" rx="6" fill="rgba(246,238,231,.16)"/>
+        <rect class="ln2" x="412" y="352" width="50" height="116" rx="6" fill="rgba(226,130,90,.25)"/>
+        <rect class="ln2 fl" x="520" y="398" width="120" height="70" rx="6"/><path class="ln2" d="M520 420h120"/>
+      </g>
+
+      <!-- ===== 책상 + 설계도 (가운데) ===== -->
+      <g id="desk" opacity="0">
+        <path class="ln" d="M690 690h540" style="stroke-width:6"/>
+        <path class="ln" d="M720 690v150M1200 690v150"/>
+        <rect class="ln2 fl" x="1040" y="700" width="150" height="80" rx="6"/><path class="ln2" d="M1095 740h40"/>
+        <!-- 책상 의자 -->
+        <path class="ln2" d="M560 840v-90h86M646 750v90M560 750v-110"/>
+        <!-- 스탠드 -->
+        <ellipse class="ln2 fl" cx="738" cy="686" rx="30" ry="6"/>
+        <path class="ln2" d="M738 684L762 594L816 560"/>
+        <path class="ln fl" d="M806 540l40 22-22 34-36-26z"/>
+        <circle id="b1" cx="832" cy="592" r="34" fill="url(#bulb)" opacity="0"/>
+        <!-- 설계도 (좌표는 script에서) -->
+        <ellipse id="bpGlow" cx="960" cy="640" rx="230" ry="90" fill="url(#pGlow)" opacity="0"/>
+        <g id="bpSheet" clip-path="url(#bpClip)">
+          <polygon id="bpPaper" fill="url(#bpFill)" stroke="#C9CFFA" stroke-width="2.6" stroke-linejoin="round"/>
+          <path id="bpGrid" class="bpGrid"/>
+          <path id="bpWire" class="bpWire" opacity="0"/>
+          <polygon id="bpBtn" opacity="0" fill="rgba(246,238,231,.12)" stroke="#F6EEE7" stroke-width="2.4" stroke-linejoin="round"/>
+          <polygon id="bpBtnFix" fill="#E2825A" stroke="#FFD9C2" stroke-width="2" stroke-linejoin="round" opacity="0"/>
+          <g clip-path="url(#bpPaperClip)"><rect id="sweep" x="0" y="560" width="120" height="140" fill="url(#sweepG)" opacity="0"/></g>
+        </g>
+        <g id="bpRoll" opacity="0"><line id="rollO" stroke="#2B2F55" stroke-linecap="round"/><line id="rollI" stroke="#C9CFFA" stroke-linecap="round"/></g>
+        <!-- 저장 체크 -->
+        <g id="saveOk" opacity="0"><circle cx="0" cy="0" r="24" fill="rgba(140,152,242,.3)" stroke="#8C98F2" stroke-width="2.6"/>
+          <path id="saveOkP" pathLength="1" d="M-11 1l7 7 15-15" fill="none" stroke="#DDE1FB" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 1" stroke-dashoffset="1"/></g>
+        <!-- 연필 (끝이 원점) -->
+        <g id="pencil" opacity="0"><g transform="rotate(-38)">
+          <path d="M0 0l10-26h16l10 26z" transform="translate(-18 0) rotate(180 18 0)" fill="#FFD9C2" stroke="#F6EEE7" stroke-width="2"/>
+          <rect x="-8" y="-118" width="16" height="92" rx="3" fill="#E2825A" stroke="#F6EEE7" stroke-width="2.4"/>
+          <rect x="-8" y="-132" width="16" height="16" rx="3" fill="#8C98F2" stroke="#F6EEE7" stroke-width="2.4"/>
+          <path d="M-4 -12L0 0L4 -12z" fill="#2B2022"/></g></g>
+      </g>
+
+      <!-- 창구 받침 + 테두리 (오른쪽 벽) -->
+      <g id="winFrame" opacity="0">
+        <rect class="ln2" x="1226" y="286" width="408" height="258" rx="28" style="stroke-opacity:.5"/>
+        <path class="ln" d="M1212 560h436"/>
+        <path class="ln2" d="M1240 560v22l20-22M1620 560v22l-20-22"/>
+      </g>
+
+      <!-- 날아가는 종이 한 장 (저장 → 선반) -->
+      <g id="fly" opacity="0"><rect x="-22" y="-28" width="44" height="56" rx="4" fill="#F6EEE7"/><path d="M-12 -12h24M-12 -2h24M-12 8h16" stroke="#8C98F2" stroke-width="3" stroke-linecap="round"/></g>
+
+      <!-- 방 외곽 (그려지며 등장) -->
+      <path class="ln" id="outline" pathLength="1" d="M240 840V150H1680V840" style="stroke-width:6"/>
+      <path class="ln" id="roof" pathLength="1" d="M210 150H1710V122H210z" style="stroke-width:5"/>
+    </svg>
+
+    <div id="win"><div class="skin">
+      <div class="bar"><i></i><i></i><i></i><span id="sent">SENT</span></div>
+      <div class="body">
+        <div class="wl" id="wl1"><span class="sym">$ </span><span id="wtyped"></span><i id="wcar"></i></div>
+      </div>
+    </div></div>
+
+    <div class="lab" id="labDesk"><span class="d"></span><span><b>책상</b>: 보고 고치기</span></div>
+    <div class="lab p" id="labShelf"><span class="d"></span><span><b>선반</b>: 파일철</span></div>
+    <div class="lab" id="labWin"><span class="d"></span><span><b>창구</b>: 직원한테 말 걸기</span></div>
+  </div>
+
+  <div id="grain"></div>
+  <div id="cap">
+    <div id="cap1"><span class="k">IDE</span> <span class="eq">=</span> <span class="i">I</span>ntegrated <span class="i">D</span>evelopment <span class="i">E</span>nvironment</div>
+    <div id="cap2">(통합 개발 환경)</div>
+    <div id="big"><span class="eq">=</span><span class="k">작업실</span></div>
+  </div>
+</div>
+
+<div id="ui">
+  <button id="btn-play">Pause</button><button id="btn-restart">처음</button>
+  <input id="scrub" type="range" min="0" max="1000" value="0"><span id="clock">0.00s</span>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const Q = new URLSearchParams(location.search);
+const DURATION = 28;
+
+/* ===================== 설계도 (책상 위에 비스듬히 놓인 종이, 장면 1과 같은 그림) ===================== */
+const FL = [800, 686], FR = [1150, 686], BL = [832, 578], BR = [1118, 578];
+const M = (u, v) => {
+  const ax = FL[0] + (FR[0] - FL[0]) * u, bx = BL[0] + (BR[0] - BL[0]) * u;
+  return [ax + (bx - ax) * v, FL[1] + (BL[1] - FL[1]) * v];
+};
+const pt = p => p[0].toFixed(2) + ',' + p[1].toFixed(2);
+const quad = (u0, v0, u1, v1) => [M(u0, v0), M(u1, v0), M(u1, v1), M(u0, v1)].map(pt).join(' ');
+const seg = (u0, v0, u1, v1) => `M${pt(M(u0, v0))}L${pt(M(u1, v1))}`;
+(function buildBlueprint(){
+  $('#bpPaper').setAttribute('points', quad(0, 0, 1, 1));
+  $('#bpPaperClipPoly').setAttribute('points', quad(0, 0, 1, 1));
+  let g = '';
+  for (let i = 1; i < 10; i++) g += seg(i / 10, 0, i / 10, 1);
+  for (let j = 1; j < 6; j++) g += seg(0, j / 6, 1, j / 6);
+  $('#bpGrid').setAttribute('d', g);
+  const box = (u0, v0, u1, v1) => `M${pt(M(u0, v0))}L${pt(M(u1, v0))}L${pt(M(u1, v1))}L${pt(M(u0, v1))}Z`;
+  $('#bpWire').setAttribute('d', box(.07, .80, .93, .92) + seg(.12, .64, .55, .64) + seg(.12, .52, .44, .52)
+    + box(.62, .22, .90, .66) + `M${pt(M(.64, .26))}L${pt(M(.72, .46))}L${pt(M(.78, .36))}L${pt(M(.88, .26))}`);
+  $('#bpBtn').setAttribute('points', quad(.12, .20, .44, .36));
+  $('#bpBtnFix').setAttribute('points', quad(.12, .20, .44, .36));
+  const ok = M(.95, .95);
+  $('#saveOk').setAttribute('transform', `translate(${ok[0].toFixed(1)} ${(ok[1] - 8).toFixed(1)})`);
+})();
+const BTN_A = M(.13, .28), BTN_B = M(.43, .28);           // 연필이 지나가는 길 (버튼 한가운데 줄)
+const FLY_A = M(.5, .7), FLY_B = [437, 214];              // 종이: 설계도 → 가운데 파일철(bd1) 위
+
+/* ===================== 타임라인 ===================== */
+const tl = gsap.timeline({ paused: true });
+const P = { cam: { s: 1.04, x: 0, y: 0 }, roll: { p: 0, drop: 0 }, bind: { p: 0 }, sweep: { p: 0 }, pen: { p: 0, o: 0 }, fly: { p: 0 }, type: { n: 0 } };
+const ft = (target, from, to, at, dur, ease = 'power2.inOut') =>
+  tl.fromTo(target, from, Object.assign({}, to, { duration: dur, ease, immediateRender: false }), at);
+const LAB_IN = { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }, LAB_FROM = { opacity: 0, y: 26, scale: .9, filter: 'blur(8px)' };
+gsap.set('.lab', { xPercent: -50 });
+
+/* 0.0~2.4 "그래서 오늘은 작업실을 하나 차려요." — 방이 선으로 그려지고 가구가 흐리게, 천장 조명이 켜짐 */
+ft(['#outline', '#roof'], { strokeDashoffset: 1, strokeDasharray: '1 1' }, { strokeDashoffset: 0, strokeDasharray: '1 1' }, 0, 1.1, 'power2.out');
+ft('#ground', { strokeDashoffset: 1, strokeDasharray: '1 1' }, { strokeDashoffset: 0, strokeDasharray: '1 1' }, 0, .9, 'power2.out');
+ft(['#pend', '#desk', '#shelf', '#winFrame', '#win'], { opacity: 0 }, { opacity: .3, stagger: .1 }, .3, .7, 'power1.out');
+ft(P.cam, { s: 1.04 }, { s: 1 }, 0, 2.0, 'power2.out');
+ft('#pend', { opacity: .3 }, { opacity: 1 }, 1.7, .6, 'power2.out');
+ft('#b0', { opacity: 0 }, { opacity: 1 }, 1.8, .5, 'power2.out');
+ft('#cone0', { opacity: 0 }, { opacity: .7 }, 1.9, .8, 'power2.out');
+ft('#roomWarm', { opacity: 0 }, { opacity: .55 }, 1.9, 1.0, 'power2.out');
+
+/* 3.3~6.3 "설계도를 펼쳐 보는 책상이 있고요." — 책상 켜짐, 설계도가 펼쳐짐, 라벨 */
+ft('#desk', { opacity: .3 }, { opacity: 1 }, 3.3, .6, 'power2.out');
+ft('#b1', { opacity: 0 }, { opacity: 1 }, 3.4, .45, 'power2.out');
+ft(P.roll, { drop: 0 }, { drop: 1 }, 3.45, .4, 'power2.out');
+ft(P.roll, { p: 0 }, { p: 1 }, 3.85, 1.2, 'power2.inOut');
+ft('#bpGlow', { opacity: 0 }, { opacity: 1 }, 4.2, .9, 'power1.out');
+ft(['#bpWire', '#bpBtn'], { opacity: 0 }, { opacity: 1 }, 4.7, .5, 'power1.out');
+ft('#labDesk', LAB_FROM, LAB_IN, 4.3, .5, 'back.out(1.8)');
+
+/* 6.5~9.4 "파일을 꽂아 두는 선반이 있고요." — 선반 켜짐, 파일철 3권이 차례로 꽂힘, 라벨 */
+ft('#shelf', { opacity: .3 }, { opacity: 1 }, 6.5, .6, 'power2.out');
+ft(P.bind, { p: 0 }, { p: 1 }, 6.6, 1.1, 'none');
+ft('#labShelf', LAB_FROM, LAB_IN, 7.3, .5, 'back.out(1.8)');
+
+/* 9.6~12.9 "벽에는 아까 그 창구까지 붙어 있어요." — 벽의 작은 창구가 켜짐, 라벨 */
+ft(['#winFrame', '#win'], { opacity: .3 }, { opacity: 1 }, 9.6, .6, 'power2.out');
+ft('#win', { scale: .94 }, { scale: 1 }, 9.6, .7, 'back.out(1.6)');
+ft('#labWin', LAB_FROM, LAB_IN, 10.2, .5, 'back.out(1.8)');
+
+/* 13.1~19 "보고, 고치고, 저장하고, 직원한테 말 걸기까지 한 방에서 해요." */
+ft(P.sweep, { p: 0 }, { p: 1 }, 13.1, .8, 'power1.inOut');                         // 보고
+ft(P.pen, { o: 0 }, { o: 1 }, 13.75, .25, 'power1.out');                           // 고치고
+ft(P.pen, { p: 0 }, { p: 1 }, 13.95, .6, 'power1.inOut');
+ft('#bpBtnFix', { opacity: 0 }, { opacity: 1 }, 14.15, .4, 'power1.out');
+ft(P.pen, { o: 1 }, { o: 0 }, 14.6, .25, 'power1.in');
+ft('#saveOk', { opacity: 0, scale: .5 }, { opacity: 1, scale: 1 }, 14.8, .4, 'back.out(2.2)');   // 저장하고
+ft('#saveOkP', { strokeDashoffset: 1 }, { strokeDashoffset: 0 }, 14.95, .3, 'power2.out');
+ft(P.fly, { p: 0 }, { p: 1 }, 15.0, .85, 'power2.inOut');
+ft('#bdGlow', { opacity: 0 }, { opacity: 1 }, 15.8, .25, 'power1.out');
+ft('#bdGlow', { opacity: 1 }, { opacity: 0 }, 16.3, .6, 'power1.inOut');
+ft(P.type, { n: 0 }, { n: 7 }, 16.1, .9, 'none');                                  // 직원한테 말 걸기
+ft('#sent', { opacity: 0, scale: .7 }, { opacity: 1, scale: 1 }, 17.15, .4, 'back.out(2)');
+ft('#roomWarm', { opacity: .55 }, { opacity: 1 }, 17.6, 1.0, 'power1.inOut');      // 한 방에서
+ft(P.cam, { s: 1 }, { s: 1.03 }, 13.1, 6.0, 'sine.inOut');
+
+/* 19.2~ "이런 작업실을 IDE라고 불러요." — 라벨이 빠지고 방이 아래로 물러나며 자막 */
+ft(['#labDesk', '#labShelf', '#labWin'], { opacity: 1 }, { opacity: 0 }, 19.1, .4, 'power1.in');
+ft(P.cam, { s: 1.03, x: 0, y: 0 }, { s: .78, x: 0, y: 66 }, 19.2, 1.2, 'power3.inOut');
+ft('#cap1', { opacity: 0, y: 30, filter: 'blur(10px)' }, { opacity: 1, y: 0, filter: 'blur(0px)' }, 19.6, .5, 'power3.out');
+/* 21.8 "통합 개발 환경이라는 뜻인데," */
+ft('#cap2', { opacity: 0, y: 20, filter: 'blur(8px)' }, { opacity: 1, y: 0, filter: 'blur(0px)' }, 21.8, .45, 'power3.out');
+/* 24.9 "그냥 작업실이에요." — 방이 한 번 더 물러나고 큰 글씨 "= 작업실" */
+ft(P.cam, { s: .78, x: 0, y: 66 }, { s: .62, x: 0, y: 114 }, 24.8, .9, 'power3.inOut');
+ft('#big', { opacity: 0, y: 40, scale: .92, filter: 'blur(12px)' }, { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }, 25.05, .55, 'back.out(1.6)');
+ft(P.cam, { s: .62 }, { s: .63 }, 25.7, 2.3, 'sine.inOut');
+
+tl.to({}, { duration: .01 }, DURATION - .01);
+
+/* ===================== 매 프레임 그리기 (t의 순수 함수) ===================== */
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const inOut = gsap.parseEase('power2.inOut'), backOut = gsap.parseEase('back.out(1.6)');
+const ui = { gC: $('#gC'), gP: $('#gP'), grain: $('#grain'), world: $('#world'),
+  clip: $('#bpClipPoly'), roll: $('#bpRoll'), rollO: $('#rollO'), rollI: $('#rollI'),
+  bd: [$('#bd0'), $('#bd1'), $('#bd2')], sweep: $('#sweep'), pen: $('#pencil'), fly: $('#fly'),
+  wtyped: $('#wtyped'), wcar: $('#wcar') };
+const ASK = '이 버튼 고쳐 줘';
+function render(t){
+  ui.gC.style.transform = `translate(${40 * Math.sin(t * .4)}px,${30 * Math.cos(t * .33)}px) scale(${1 + .06 * Math.sin(t * .5)})`;
+  ui.gP.style.transform = `translate(${-36 * Math.sin(t * .35 + 1)}px,${28 * Math.sin(t * .3)}px)`;
+  const gs = Math.floor(t * 6);
+  ui.grain.style.backgroundPosition = `${(gs * 67) % 240}px ${(gs * 113) % 240}px`;
+
+  const s = P.cam.s * (1 + .003 * Math.sin(t * 1.1));
+  ui.world.style.transform = `translate(${P.cam.x.toFixed(2)}px,${(P.cam.y + 3 * Math.sin(t * .7)).toFixed(2)}px) scale(${s.toFixed(4)})`;
+
+  /* 설계도 펼치기 (장면 1과 같은 방식) */
+  const p = P.roll.p, d = P.roll.drop;
+  ui.clip.setAttribute('points', [M(0, 0), M(p, 0), M(p, 1), M(0, 1)].map(pt).join(' '));
+  const a = M(p, 0), b = M(p, 1), lift = (1 - d) * -70;
+  [ui.rollO, ui.rollI].forEach(l => {
+    l.setAttribute('x1', a[0].toFixed(2)); l.setAttribute('y1', (a[1] - 7 + lift).toFixed(2));
+    l.setAttribute('x2', b[0].toFixed(2)); l.setAttribute('y2', (b[1] - 7 + lift).toFixed(2));
+  });
+  ui.rollO.setAttribute('stroke-width', (26 - 12 * p).toFixed(2));
+  ui.rollI.setAttribute('stroke-width', (18 - 9 * p).toFixed(2));
+  ui.roll.setAttribute('opacity', (d * (1 - clamp((p - .9) / .1, 0, 1))).toFixed(3));
+
+  /* 파일철 3권: 오른쪽에서 미끄러져 와 차례로 꽂힘 */
+  ui.bd.forEach((g, i) => {
+    const q = clamp(P.bind.p * 1.6 - i * .3, 0, 1), e = backOut(q);
+    g.setAttribute('transform', `translate(${(90 * (1 - e)).toFixed(2)} ${(-6 * Math.sin(Math.PI * q)).toFixed(2)})`);
+    g.setAttribute('opacity', clamp(q * 3, 0, 1).toFixed(3));
+  });
+
+  /* 보고: 설계도 위로 빛 한 줄이 지나감 */
+  const sp = P.sweep.p;
+  ui.sweep.setAttribute('x', (FL[0] - 120 + (FR[0] - FL[0] + 120) * sp).toFixed(2));
+  ui.sweep.setAttribute('opacity', (Math.sin(Math.PI * sp)).toFixed(3));
+
+  /* 고치고: 연필이 버튼 위를 한 번 지나감 */
+  const pp = inOut(P.pen.p), px = BTN_A[0] + (BTN_B[0] - BTN_A[0]) * pp, py = BTN_A[1] + 3 * Math.sin(pp * Math.PI * 4);
+  ui.pen.setAttribute('transform', `translate(${px.toFixed(2)} ${(py - 18 * (1 - P.pen.o)).toFixed(2)})`);
+  ui.pen.setAttribute('opacity', P.pen.o.toFixed(3));
+
+  /* 저장하고: 종이 한 장이 선반의 파일철로 날아감 */
+  const fp = P.fly.p, fe = inOut(fp);
+  if (fp > 0 && fp < 1){
+    const cx = (FLY_A[0] + FLY_B[0]) / 2, cy = Math.min(FLY_A[1], FLY_B[1]) - 160;
+    const x = (1 - fe) * (1 - fe) * FLY_A[0] + 2 * (1 - fe) * fe * cx + fe * fe * FLY_B[0];
+    const y = (1 - fe) * (1 - fe) * FLY_A[1] + 2 * (1 - fe) * fe * cy + fe * fe * FLY_B[1];
+    ui.fly.setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${(-20 * fe).toFixed(2)}) scale(${(1 - .35 * fe).toFixed(3)})`);
+    ui.fly.setAttribute('opacity', Math.min(1, fp / .1, (1 - fp) / .12).toFixed(3));
+  } else ui.fly.setAttribute('opacity', 0);
+
+  /* 말 걸기: 창구에 한 글자씩 (커서는 1초에 1번 부드럽게) */
+  ui.wtyped.textContent = ASK.slice(0, Math.round(P.type.n / 7 * ASK.length));
+  const typing = t > 16.0 && t < 17.1;
+  ui.wcar.style.opacity = typing ? 1 : (.55 + .45 * Math.cos(2 * Math.PI * t)).toFixed(3);
+}
+
+/* ===================== 재생기 ===================== */
+const stage = $('#stage');
+const fit = () => { stage.style.transform = `translate(-50%,-50%) scale(${Math.min(innerWidth / 1920, innerHeight / 1080)})`; };
+addEventListener('resize', fit); fit();
+const clock = $('#clock'), scrub = $('#scrub'), btn = $('#btn-play');
+let scrubbing = false;
+(function frame(){
+  const t = tl.time(); render(t);
+  clock.textContent = t.toFixed(2) + 's';
+  if (!scrubbing) scrub.value = String(t / DURATION * 1000);
+  requestAnimationFrame(frame);
+})();
+const toggle = () => {
+  if (tl.paused() || tl.progress() >= 1){ if (tl.progress() >= 1) tl.progress(0); tl.play(); btn.textContent = 'Pause'; }
+  else { tl.pause(); btn.textContent = 'Play'; }
+};
+btn.onclick = toggle;
+$('#btn-restart').onclick = () => { tl.pause(0); tl.play(); btn.textContent = 'Pause'; };
+scrub.addEventListener('pointerdown', () => { scrubbing = true; tl.pause(); btn.textContent = 'Play'; });
+addEventListener('pointerup', () => scrubbing = false);
+scrub.addEventListener('input', () => { tl.pause(); tl.time(scrub.value / 1000 * DURATION); });
+addEventListener('keydown', e => {
+  if (e.code === 'Space'){ e.preventDefault(); toggle(); }
+  if (/^[rR]$/.test(e.key)){ tl.pause(0); tl.play(); }
+  if (/^[hH]$/.test(e.key)) $('#ui').classList.toggle('on');
+});
+if (Q.has('debug')) $('#ui').classList.add('on');
+tl.eventCallback('onComplete', () => { tl.play(0); });
+
+const seek = t => { tl.pause(); tl.time(t, false); render(t); };
+window.OPENER = { tl, DURATION, seek, ready: false };
+
+Promise.all([
+  ...['700', '800'].map(w => document.fonts.load(`${w} 44px "Noto Sans KR"`, '책상: 보고 고치기 선반 파일철 창구 직원한테 말 걸기 통합 개발 환경 = 작업실 이 버튼 고쳐 줘 IDE Integrated Development Environment')),
+  ...['700'].map(w => document.fonts.load(`${w} 32px "JetBrains Mono"`, '$ SENT')),
+]).catch(() => {}).then(() => document.fonts.ready).then(() => {
+  seek(0);
+  window.OPENER.ready = true;
+  if (Q.has('t')){ seek(parseFloat(Q.get('t')) || 0); return; }
+  if (!Q.has('clean')) tl.play(0);
+});
+</script>
+</body>
+</html>

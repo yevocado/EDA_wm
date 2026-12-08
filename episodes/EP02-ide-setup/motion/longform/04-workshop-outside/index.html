@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EP02 롱폼 장면 4 — 작업실은 식당 바깥 (16:9, 9초)</title>
+<!--
+  비개발자 제로베이스 EP.2 · 롱폼 장면 4 "작업실은 식당 안이 아니에요" (1920×1080, 9초)
+  - 대본: episodes/EP02-ide-setup/script.md 134행 [화면] + 137행 [멘트]
+    0.0 "참고로 작업실은" → 1.4 "식당 안의 한 구역이 아니에요." → 4.3 "가게를 고칠 때 들어가는 공간이에요."
+  - 식당 그림은 EP01 01-restaurant-hall과 같은 SVG(같은 좌표·선·색)를 0.7배로 줄여 왼쪽에 둠. 식당 안 라벨은 "홀" 하나.
+    작업실 아이콘(장면 3 작업실의 축소판: 책상+설계도, 선반, 창구)은 건물 **바깥** 오른쪽에 땅을 따로 두고 붙음. 라벨 "작업실"은 건물 밖 아이콘에만.
+    4.3~ 작업실에서 설계도 한 장이 식당 홀로 건너가 홀이 한 번 따뜻하게 밝아짐 = "가게를 고칠 때 들어가는 공간".
+  - 오리지널 일러스트. 로고·마스코트·실제 화면 없음.
+  - 아래 15%(y 918~1080)는 롱폼 자막 자리로 비워 둠.
+  - 모든 움직임은 GSAP 타임라인 시간 t의 함수 (Date.now / Math.random 없음).
+  - 기본: 열면 바로 재생, 끝나면 반복. Space 일시정지, R 처음부터, H 스크럽 막대.
+  - ?debug=1 스크럽 막대 · ?clean=1 자동 재생 안 함(내보내기용) · ?t=5 그 시점에 멈춤
+  - 내보내기 인터페이스: window.OPENER = { tl, DURATION, seek(t), ready }
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;800&display=block" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<style>
+:root{
+  --ink:#1C1517; --coral:#E2825A; --peri:#8C98F2; --cream:#F6EEE7;
+  --kr:'Noto Sans KR',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#0E0A0B}
+body{font-family:var(--kr);color:var(--cream);-webkit-font-smoothing:antialiased}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:50% 50%;overflow:hidden;background:var(--ink)}
+
+#bg{position:absolute;inset:0;overflow:hidden;
+  background:
+    radial-gradient(60% 55% at 40% 45%, #2A1F21 0%, rgba(42,31,33,0) 70%),
+    linear-gradient(180deg,#1F1719 0%,#1C1517 50%,#181213 100%)}
+.glow{position:absolute;border-radius:50%;filter:blur(120px);will-change:transform,opacity}
+#gC{left:40px;top:160px;width:1100px;height:900px;background:radial-gradient(circle,rgba(226,130,90,.5),rgba(226,130,90,0) 68%)}
+#gP{left:1160px;top:200px;width:860px;height:800px;background:radial-gradient(circle,rgba(140,152,242,.36),rgba(140,152,242,0) 68%)}
+#grain{position:absolute;inset:-120px;opacity:.06;mix-blend-mode:overlay;pointer-events:none;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+
+#world{position:absolute;inset:0;transform-origin:960px 540px}
+#shop{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:visible}
+.ln{fill:none;stroke:var(--cream);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.ln2{fill:none;stroke:var(--cream);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.fl{fill:rgba(246,238,231,.10)}
+/* 작업실 아이콘은 1배 크기라 식당(0.7배)과 선 굵기를 맞춤 */
+#annex .ln{stroke-width:3}
+#annex .ln2{stroke-width:2.2}
+
+/* 라벨 (유리 알약) */
+.lab{position:absolute;display:flex;align-items:center;gap:18px;height:104px;padding:0 44px 0 36px;border-radius:999px;
+  font:800 64px/1 var(--kr);letter-spacing:-.01em;color:var(--cream);white-space:nowrap;
+  background:rgba(28,21,23,.78);border:2px solid rgba(226,130,90,.75);
+  box-shadow:0 18px 44px rgba(0,0,0,.5),0 0 40px rgba(226,130,90,.25),inset 0 1px 0 rgba(255,255,255,.08);
+  backdrop-filter:blur(10px);opacity:0;will-change:transform,opacity,filter}
+.lab .d{width:22px;height:22px;border-radius:50%;background:var(--coral);box-shadow:0 0 16px var(--coral)}
+.lab.p{border-color:rgba(140,152,242,.8);box-shadow:0 18px 44px rgba(0,0,0,.5),0 0 40px rgba(140,152,242,.25),inset 0 1px 0 rgba(255,255,255,.08)}
+.lab.p .d{background:var(--peri);box-shadow:0 0 16px var(--peri)}
+#label{left:380px;top:236px}
+#labAnnex{left:1530px;top:330px}
+
+#ui{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:none;align-items:center;gap:14px;padding:11px 18px;border-radius:16px;
+  background:rgba(14,10,11,.92);border:1px solid rgba(255,255,255,.12);font:13px/1 system-ui,sans-serif;color:#C9BFB8;z-index:99}
+#ui.on{display:flex}
+#ui button{background:#33292B;color:#fff;border:none;padding:8px 14px;border-radius:9px;font:inherit;cursor:pointer}
+#scrub{width:360px;accent-color:#E2825A}
+#clock{font-variant-numeric:tabular-nums;min-width:6ch;text-align:right}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bg"><div class="glow" id="gC"></div><div class="glow" id="gP"></div></div>
+
+  <div id="world">
+    <svg id="shop" viewBox="0 0 1920 1080">
+      <defs>
+        <radialGradient id="warm" cx="50%" cy="28%" r="75%">
+          <stop offset="0" stop-color="#E2825A" stop-opacity=".42"/>
+          <stop offset=".55" stop-color="#7A4636" stop-opacity=".30"/>
+          <stop offset="1" stop-color="#3A2622" stop-opacity=".25"/>
+        </radialGradient>
+        <linearGradient id="cone" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#FFD9C2" stop-opacity=".55"/>
+          <stop offset="1" stop-color="#E2825A" stop-opacity="0"/>
+        </linearGradient>
+        <radialGradient id="bulb" cx="50%" cy="50%" r="50%">
+          <stop offset="0" stop-color="#FFF4E8" stop-opacity="1"/>
+          <stop offset=".4" stop-color="#F2B08F" stop-opacity=".75"/>
+          <stop offset="1" stop-color="#E2825A" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="hallPulseG" cx="50%" cy="55%" r="50%">
+          <stop offset="0" stop-color="#FFD9C2" stop-opacity=".55"/>
+          <stop offset="1" stop-color="#E2825A" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="annexWarm" cx="50%" cy="20%" r="80%">
+          <stop offset="0" stop-color="#8C98F2" stop-opacity=".32"/>
+          <stop offset="1" stop-color="#3A2F4A" stop-opacity=".18"/>
+        </radialGradient>
+        <linearGradient id="bpFill" x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0" stop-color="#5D68C4"/>
+          <stop offset="1" stop-color="#7F8AE6"/>
+        </linearGradient>
+      </defs>
+
+      <!-- ===== 식당: EP01 01-restaurant-hall 그림을 0.7배로 ===== -->
+      <g id="shopG" transform="translate(-50 226) scale(.7)">
+        <!-- EP01 01-restaurant-hall 식당 그림 (좌표 그대로) -->
+        <!-- 바닥선 -->
+        <path class="ln" id="ground" pathLength="1" d="M150 820H1770" style="stroke-opacity:.22"/>
+
+        <!-- 방 안쪽 벽 (어두운 면) -->
+        <rect x="232" y="252" width="766" height="566" fill="#231A1C"/>
+        <rect x="1002" y="252" width="376" height="566" fill="#211819"/>
+        <rect x="1382" y="252" width="306" height="566" fill="#1F1718"/>
+        <!-- 홀 조명이 켜질 때만 보이는 따뜻한 벽 -->
+        <rect id="hallWarm" x="232" y="252" width="766" height="566" fill="url(#warm)" opacity="0"/>
+
+        <!-- ====== 주방 (흐리게 남음) ====== -->
+        <g id="kitchen" opacity="0">
+          <path class="ln" d="M1120 300h140l24 60h-188z"/>
+          <path class="ln2" d="M1172 252v48M1208 252v48"/>
+          <rect class="ln fl" x="1080" y="704" width="220" height="114" rx="8"/>
+          <path class="ln2" d="M1080 736h220"/>
+          <circle class="ln2" cx="1130" cy="772" r="14"/><circle class="ln2" cx="1190" cy="772" r="14"/><circle class="ln2" cx="1250" cy="772" r="14"/>
+          <path class="ln fl" d="M1146 650h78v44a10 10 0 0 1-10 10h-58a10 10 0 0 1-10-10z"/>
+          <path class="ln2" d="M1134 660h12M1224 660h12"/>
+          <g id="steam" class="ln2" style="stroke-opacity:.8">
+            <path id="st1" d="M1168 636c-10-14 10-24 0-40"/>
+            <path id="st2" d="M1200 636c-10-14 10-24 0-40"/>
+          </g>
+          <path class="ln2" d="M1028 470h70"/>
+          <rect class="ln2" x="1034" y="436" width="18" height="34" rx="4"/><rect class="ln2" x="1062" y="428" width="22" height="42" rx="4"/>
+          <path class="ln2" d="M1316 400v80M1346 400v66"/><circle class="ln2" cx="1316" cy="492" r="12"/><path class="ln2" d="M1336 466h20v24h-20z"/>
+          <path class="ln2" d="M1300 400h66"/>
+        </g>
+
+        <!-- ====== 창고 (흐리게 남음) ====== -->
+        <g id="storage" opacity="0">
+          <path class="ln" d="M1420 420h230M1420 560h230M1420 700h230M1430 330v490M1640 330v490"/>
+          <rect class="ln2 fl" x="1452" y="370" width="64" height="50" rx="4"/>
+          <rect class="ln2 fl" x="1528" y="384" width="48" height="36" rx="4"/>
+          <rect class="ln2 fl" x="1450" y="500" width="86" height="60" rx="4"/>
+          <path class="ln2" d="M1450 520h86"/>
+          <rect class="ln2 fl" x="1556" y="512" width="60" height="48" rx="4"/>
+          <rect class="ln2 fl" x="1470" y="652" width="54" height="48" rx="4"/>
+          <rect class="ln2 fl" x="1540" y="640" width="70" height="60" rx="4"/>
+          <path class="ln fl" d="M1446 820c-8-44 4-74 30-80h24c26 6 38 36 30 80z"/>
+          <path class="ln2" d="M1462 744c10 8 40 8 50 0"/>
+          <rect class="ln fl" x="1560" y="756" width="74" height="64" rx="6"/>
+          <path class="ln2" d="M1560 788h74"/>
+        </g>
+
+        <!-- ====== 홀 (조명이 켜지는 곳) ====== -->
+        <g id="hall" opacity="0">
+          <!-- 빛 원뿔 -->
+          <g id="cones" opacity="0">
+            <path d="M555 400L445 700H705L595 400z" fill="url(#cone)"/>
+            <path d="M745 400L635 700H895L785 400z" fill="url(#cone)"/>
+          </g>
+          <!-- 문 -->
+          <rect class="ln fl" x="250" y="590" width="104" height="228" rx="6"/>
+          <circle cx="336" cy="708" r="6" fill="#F6EEE7"/>
+          <!-- 창문 -->
+          <rect class="ln" x="628" y="400" width="84" height="124" rx="42" ry="42"/>
+          <path class="ln2" d="M670 402v120M630 466h80"/>
+          <!-- 화분 (주방 벽 쪽 구석) -->
+          <path class="ln fl" d="M934 818l-8-50h52l-8 50z"/>
+          <path class="ln2" d="M952 768c-4-34 -24-42 -32-58M952 768c4-30 22-40 32-56M952 768v-52"/>
+          <!-- 조명 2개 (흔들림은 render에서) -->
+          <g id="lamp1"><path class="ln2" d="M575 252v108"/><path class="ln fl" d="M551 360h48l18 34h-84z"/>
+            <circle id="b1" cx="575" cy="404" r="40" fill="url(#bulb)" opacity="0"/></g>
+          <g id="lamp2"><path class="ln2" d="M765 252v108"/><path class="ln fl" d="M741 360h48l18 34h-84z"/>
+            <circle id="b2" cx="765" cy="404" r="40" fill="url(#bulb)" opacity="0"/></g>
+          <!-- 테이블 1 + 의자 + 손님 -->
+          <path class="ln2" d="M432 818v-70h34M466 748v70"/>
+          <g id="guest1"><circle class="ln fl" cx="458" cy="640" r="22"/><path class="ln fl" d="M434 742v-46a24 24 0 0 1 48 0v46z"/></g>
+          <path class="ln" d="M500 700h150M526 700v118M624 700v118"/>
+          <g id="set1" opacity="0"><ellipse class="ln2" cx="560" cy="694" rx="22" ry="5"/><path class="ln2" d="M612 694v-30M604 664h16"/><circle cx="612" cy="656" r="7" fill="#E2825A"/></g>
+          <!-- 테이블 2 + 의자 + 손님 -->
+          <path class="ln" d="M690 700h150M716 700v118M814 700v118"/>
+          <path class="ln2" d="M908 818v-70h-34M874 748v70"/>
+          <g id="guest2"><circle class="ln fl" cx="884" cy="640" r="22"/><path class="ln fl" d="M860 742v-46a24 24 0 0 1 48 0v46z"/></g>
+          <g id="set2" opacity="0"><ellipse class="ln2" cx="800" cy="694" rx="22" ry="5"/><path class="ln2" d="M728 694v-30M720 664h16"/><circle cx="728" cy="656" r="7" fill="#8C98F2"/></g>
+
+        </g>
+
+        <!-- 건물 외곽 (그려지며 등장) -->
+        <path class="ln" id="outline" pathLength="1" d="M230 820V250H1690V820" style="stroke-width:6"/>
+        <path class="ln" id="roof" pathLength="1" d="M200 250H1720V222H200z" style="stroke-width:5"/>
+        <path class="ln" id="walls" pathLength="1" d="M1000 252V820M1380 252V820" style="stroke-opacity:.45"/>
+        <g id="chimney" opacity="0"><path class="ln" d="M1230 222v-54h46v54"/>
+          <path id="smoke" class="ln2" d="M1253 152c-14-16 14-26 0-46" style="stroke-opacity:.7"/></g>
+        <!-- "식당 안" 경계 (점선) + 홀이 한 번 밝아지는 빛 -->
+        <rect id="inside" x="214" y="206" width="1492" height="630" rx="22" fill="none" stroke="#F6EEE7" stroke-width="3.5" stroke-dasharray="14 16" pathLength="1000" opacity="0"/>
+        <ellipse id="hallPulse" cx="615" cy="560" rx="420" ry="300" fill="url(#hallPulseG)" opacity="0"/>
+      </g>
+
+      <!-- ===== 작업실 아이콘 (건물 바깥, 땅도 따로) ===== -->
+      <g id="annex" opacity="0">
+        <path class="ln" d="M1256 800H1800" style="stroke-opacity:.22;stroke-width:4"/>
+        <rect x="1302" y="512" width="456" height="286" fill="#231A1C"/>
+        <rect id="annexLit" x="1302" y="512" width="456" height="286" fill="url(#annexWarm)" opacity="0"/>
+        <!-- 문 (식당 쪽) -->
+        <rect class="ln fl" x="1314" y="666" width="66" height="132" rx="5"/>
+        <circle cx="1366" cy="734" r="4.5" fill="#F6EEE7"/>
+        <!-- 선반 + 파일철 -->
+        <path class="ln2" d="M1404 600h120"/>
+        <rect class="ln2" x="1412" y="548" width="22" height="50" rx="3" fill="rgba(226,130,90,.35)"/>
+        <rect class="ln2" x="1440" y="554" width="22" height="44" rx="3" fill="rgba(140,152,242,.35)"/>
+        <rect class="ln2" x="1468" y="544" width="22" height="54" rx="3" fill="rgba(246,238,231,.22)"/>
+        <!-- 창구 (작은 까만 카드) -->
+        <rect x="1590" y="540" width="140" height="92" rx="12" fill="#0F0B0C" stroke="rgba(246,238,231,.5)" stroke-width="2"/>
+        <circle cx="1606" cy="556" r="4.5" fill="#E2825A"/><circle cx="1620" cy="556" r="4.5" fill="rgba(246,238,231,.4)"/><circle cx="1634" cy="556" r="4.5" fill="#8C98F2"/>
+        <path d="M1606 594l10 8-10 8" fill="none" stroke="#E2825A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect id="aCar" x="1624" y="597" width="10" height="18" rx="2" fill="#F6EEE7"/>
+        <!-- 책상 + 설계도 -->
+        <path class="ln" d="M1440 712h220M1456 712v86M1644 712v86"/>
+        <polygon points="1464,710 1636,710 1622,670 1478,670" fill="url(#bpFill)" stroke="#C9CFFA" stroke-width="2"/>
+        <path d="M1500 704l8-28M1536 704l4-28M1572 704l0-28M1608 704l-4-28M1474 690h152" stroke="rgba(246,238,231,.3)" stroke-width="1.2"/>
+        <rect x="1494" y="692" width="44" height="10" fill="#E2825A"/>
+        <!-- 지붕 + 벽 -->
+        <path class="ln" d="M1300 800V510H1760V800" style="stroke-width:5"/>
+        <path class="ln" d="M1280 510H1780V488H1280z" style="stroke-width:4"/>
+      </g>
+
+      <!-- 작업실 → 홀로 가는 길 (점선) + 건너가는 설계도 한 장 -->
+      <path id="route" d="M1346 664C1240 420 760 360 380 600" fill="none" stroke="rgba(201,207,250,.55)" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 14" opacity="0"/>
+      <g id="sheet" opacity="0">
+        <rect x="-34" y="-24" width="68" height="48" rx="5" fill="url(#bpFill)" stroke="#C9CFFA" stroke-width="2.2"/>
+        <path d="M-34 -8h68M-34 8h68M-14 -24v48M8 -24v48" stroke="rgba(246,238,231,.35)" stroke-width="1.2"/>
+        <rect x="-24" y="10" width="22" height="8" fill="#E2825A"/>
+      </g>
+    </svg>
+
+    <div class="lab" id="label"><span class="d"></span>홀</div>
+    <div class="lab p" id="labAnnex"><span class="d"></span>작업실</div>
+  </div>
+
+  <div id="grain"></div>
+</div>
+
+<div id="ui">
+  <button id="btn-play">Pause</button><button id="btn-restart">처음</button>
+  <input id="scrub" type="range" min="0" max="1000" value="0"><span id="clock">0.00s</span>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const Q = new URLSearchParams(location.search);
+const DURATION = 9;
+
+/* ===================== 타임라인 ===================== */
+const tl = gsap.timeline({ paused: true });
+const P = { cam: { s: 1.04, x: 0, y: 0 }, drop: { p: 0 }, sheet: { p: 0 } };
+const ft = (target, from, to, at, dur, ease = 'power2.inOut') =>
+  tl.fromTo(target, from, Object.assign({}, to, { duration: dur, ease, immediateRender: false }), at);
+gsap.set('.lab', { xPercent: -50 });
+
+/* 0.0~1.0 식당 (EP01 그림) — 빠르게 그려지고 홀만 켜진 상태로 */
+ft(['#outline', '#roof'], { strokeDashoffset: 1, strokeDasharray: '1 1' }, { strokeDashoffset: 0, strokeDasharray: '1 1' }, 0, .8, 'power2.out');
+ft('#walls', { strokeDashoffset: 1, strokeDasharray: '1 1' }, { strokeDashoffset: 0, strokeDasharray: '1 1' }, .2, .6, 'power2.out');
+ft('#ground', { strokeDashoffset: 1, strokeDasharray: '1 1' }, { strokeDashoffset: 0, strokeDasharray: '1 1' }, 0, .7, 'power2.out');
+ft(['#kitchen', '#storage', '#chimney'], { opacity: 0 }, { opacity: .2 }, .2, .6, 'power1.out');
+ft('#walls', { strokeOpacity: .45 }, { strokeOpacity: .3 }, .4, .6, 'power1.inOut');
+ft('#hall', { opacity: 0 }, { opacity: 1 }, .2, .7, 'power2.out');
+ft(['#b1', '#b2', '#cones', '#hallWarm', '#set1', '#set2'], { opacity: 0 }, { opacity: 1 }, .45, .6, 'power2.out');
+ft('#label', { opacity: 0, y: 30, scale: .9, filter: 'blur(10px)' }, { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }, .7, .45, 'back.out(1.8)');
+ft(P.cam, { s: 1.04 }, { s: 1 }, 0, 1.6, 'power2.out');
+
+/* 0.9~1.8 "참고로 작업실은" — 작업실 아이콘이 건물 바깥 오른쪽에 내려앉음 */
+ft(P.drop, { p: 0 }, { p: 1 }, .9, .8, 'back.out(1.4)');
+ft('#annex', { opacity: 0 }, { opacity: 1 }, .9, .35, 'power1.out');
+ft('#annexLit', { opacity: 0 }, { opacity: 1 }, 1.4, .6, 'power1.out');
+ft('#labAnnex', { opacity: 0, y: 30, scale: .9, filter: 'blur(10px)' }, { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }, 1.45, .45, 'back.out(1.8)');
+
+/* 1.8~4.2 "식당 안의 한 구역이 아니에요." — 식당 둘레에 점선 경계가 그려짐 (작업실은 그 밖) */
+ft('#inside', { opacity: 0, strokeDashoffset: 1000 }, { opacity: .55, strokeDashoffset: 0 }, 1.9, 1.3, 'power2.out');
+ft(P.cam, { s: 1, x: 0 }, { s: 1.02, x: 12 }, 1.8, 2.4, 'sine.inOut');
+
+/* 4.3~ "가게를 고칠 때 들어가는 공간이에요." — 작업실에서 설계도 한 장이 홀로 건너가고 홀이 한 번 따뜻해짐 */
+ft('#inside', { opacity: .55 }, { opacity: .22 }, 4.2, .6, 'power1.inOut');
+ft('#route', { opacity: 0 }, { opacity: 1 }, 4.3, .4, 'power1.out');
+ft(P.sheet, { p: 0 }, { p: 1 }, 4.5, 1.5, 'power2.inOut');
+ft('#hallPulse', { opacity: 0 }, { opacity: 1 }, 5.9, .5, 'power2.out');
+ft('#hallPulse', { opacity: 1 }, { opacity: .35 }, 6.4, 1.2, 'sine.inOut');
+ft('#route', { opacity: 1 }, { opacity: .35 }, 6.2, .8, 'power1.inOut');
+ft(P.cam, { s: 1.02, x: 12 }, { s: 1.04, x: 18 }, 4.2, 4.8, 'sine.inOut');
+
+tl.to({}, { duration: .01 }, DURATION - .01);
+
+/* ===================== 매 프레임 그리기 (t의 순수 함수) ===================== */
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const ui = { gC: $('#gC'), gP: $('#gP'), grain: $('#grain'), world: $('#world'),
+  lamp1: $('#lamp1'), lamp2: $('#lamp2'), st1: $('#st1'), st2: $('#st2'), smoke: $('#smoke'),
+  g1: $('#guest1'), g2: $('#guest2'), annex: $('#annex'), sheet: $('#sheet'), route: $('#route'), aCar: $('#aCar') };
+const ROUTE_LEN = ui.route.getTotalLength();
+function render(t){
+  ui.gC.style.transform = `translate(${40 * Math.sin(t * .4)}px,${30 * Math.cos(t * .33)}px) scale(${1 + .06 * Math.sin(t * .5)})`;
+  ui.gP.style.transform = `translate(${-36 * Math.sin(t * .35 + 1)}px,${28 * Math.sin(t * .3)}px)`;
+  const gs = Math.floor(t * 6);
+  ui.grain.style.backgroundPosition = `${(gs * 67) % 240}px ${(gs * 113) % 240}px`;
+
+  const s = P.cam.s * (1 + .003 * Math.sin(t * 1.1));
+  ui.world.style.transform = `translate(${P.cam.x.toFixed(2)}px,${(P.cam.y + 3 * Math.sin(t * .7)).toFixed(2)}px) scale(${s.toFixed(4)})`;
+
+  /* 식당 안 작은 움직임 (EP01과 같음, 식당 좌표 기준) */
+  ui.lamp1.setAttribute('transform', `rotate(${(1.4 * Math.sin(t * 1.3)).toFixed(3)} 575 252)`);
+  ui.lamp2.setAttribute('transform', `rotate(${(1.4 * Math.sin(t * 1.3 + 1.2)).toFixed(3)} 765 252)`);
+  ui.st1.setAttribute('transform', `translate(${(3 * Math.sin(t * 2)).toFixed(2)},${(-((t * 18) % 16)).toFixed(2)})`);
+  ui.st2.setAttribute('transform', `translate(${(3 * Math.sin(t * 2 + 2)).toFixed(2)},${(-((t * 18 + 8) % 16)).toFixed(2)})`);
+  ui.smoke.setAttribute('transform', `translate(${(4 * Math.sin(t * 1.4)).toFixed(2)},${(-((t * 10) % 12)).toFixed(2)})`);
+  ui.g1.setAttribute('transform', `translate(0,${(2 * Math.sin(t * 2.2)).toFixed(2)})`);
+  ui.g2.setAttribute('transform', `translate(0,${(2 * Math.sin(t * 2.2 + 1.7)).toFixed(2)})`);
+
+  /* 작업실 아이콘: 위에서 내려와 제자리에 */
+  ui.annex.setAttribute('transform', `translate(0 ${(-90 * (1 - P.drop.p)).toFixed(2)})`);
+  ui.aCar.setAttribute('opacity', (.55 + .45 * Math.cos(2 * Math.PI * t)).toFixed(3));
+
+  /* 설계도 한 장: 점선 길을 따라 작업실 문 → 홀 */
+  const sp = P.sheet.p;
+  if (sp > 0 && sp < 1){
+    const q = ui.route.getPointAtLength(ROUTE_LEN * sp), q2 = ui.route.getPointAtLength(Math.min(ROUTE_LEN, ROUTE_LEN * sp + 4));
+    const ang = Math.atan2(q2.y - q.y, q2.x - q.x) * 180 / Math.PI;
+    ui.sheet.setAttribute('transform', `translate(${q.x.toFixed(2)} ${q.y.toFixed(2)}) rotate(${(.12 * (ang - 180)).toFixed(2)}) scale(${(1 + .15 * Math.sin(Math.PI * sp)).toFixed(3)})`);
+    ui.sheet.setAttribute('opacity', Math.min(1, sp / .08, (1 - sp) / .1).toFixed(3));
+  } else ui.sheet.setAttribute('opacity', 0);
+}
+
+/* ===================== 재생기 ===================== */
+const stage = $('#stage');
+const fit = () => { stage.style.transform = `translate(-50%,-50%) scale(${Math.min(innerWidth / 1920, innerHeight / 1080)})`; };
+addEventListener('resize', fit); fit();
+const clock = $('#clock'), scrub = $('#scrub'), btn = $('#btn-play');
+let scrubbing = false;
+(function frame(){
+  const t = tl.time(); render(t);
+  clock.textContent = t.toFixed(2) + 's';
+  if (!scrubbing) scrub.value = String(t / DURATION * 1000);
+  requestAnimationFrame(frame);
+})();
+const toggle = () => {
+  if (tl.paused() || tl.progress() >= 1){ if (tl.progress() >= 1) tl.progress(0); tl.play(); btn.textContent = 'Pause'; }
+  else { tl.pause(); btn.textContent = 'Play'; }
+};
+btn.onclick = toggle;
+$('#btn-restart').onclick = () => { tl.pause(0); tl.play(); btn.textContent = 'Pause'; };
+scrub.addEventListener('pointerdown', () => { scrubbing = true; tl.pause(); btn.textContent = 'Play'; });
+addEventListener('pointerup', () => scrubbing = false);
+scrub.addEventListener('input', () => { tl.pause(); tl.time(scrub.value / 1000 * DURATION); });
+addEventListener('keydown', e => {
+  if (e.code === 'Space'){ e.preventDefault(); toggle(); }
+  if (/^[rR]$/.test(e.key)){ tl.pause(0); tl.play(); }
+  if (/^[hH]$/.test(e.key)) $('#ui').classList.toggle('on');
+});
+if (Q.has('debug')) $('#ui').classList.add('on');
+tl.eventCallback('onComplete', () => { tl.play(0); });
+
+const seek = t => { tl.pause(); tl.time(t, false); render(t); };
+window.OPENER = { tl, DURATION, seek, ready: false };
+
+document.fonts.load('800 64px "Noto Sans KR"', '홀 작업실').catch(() => {}).then(() => document.fonts.ready).then(() => {
+  seek(0);
+  window.OPENER.ready = true;
+  if (Q.has('t')){ seek(parseFloat(Q.get('t')) || 0); return; }
+  if (!Q.has('clean')) tl.play(0);
+});
+</script>
+</body>
+</html>

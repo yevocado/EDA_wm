@@ -142,9 +142,10 @@ body{font-family:var(--kr);color:var(--cream);-webkit-font-smoothing:antialiased
         <div class="body">
           <div id="lines">
             <div class="ln" id="l1"><span class="dir">my-portfolio</span><span class="sym"> $ </span><span id="typed"></span><i class="car" id="car1"></i></div>
-            <div class="ln reply" id="l2"></div>
-            <div class="ln" id="l3"><span class="dir">my-portfolio</span><span class="sym"> $ </span><i class="car" id="car3"></i></div>
+            <div class="ln reply" id="l2" style="opacity:0"></div>
+            <div class="ln" id="l3" style="opacity:0"><span class="dir">my-portfolio</span><span class="sym"> $ </span><i class="car" id="car3"></i></div>
             <div id="code"></div>
+            <div class="ln" id="l4" style="opacity:0"><span class="dir">my-portfolio</span><span class="sym"> $ </span><i class="car" id="car4"></i></div>
           </div>
         </div>
       </div>
@@ -182,6 +183,7 @@ const CODE = [
   ['    }', 0], ['    .container {', 0], ['      max-width: 1040px;', 0], ['    }', 0], ['  </style>', 1], ['</head>', 1],
 ];
 const POUR_AT = 10.25, POUR_STEP = .12;               // 한 줄씩 0.12초 간격 (번쩍임 없이 아래에서 밀려 올라옴)
+const END_PROMPT = POUR_AT + CODE.length * POUR_STEP + .25, VIEW_H = 404;   // 다 쏟아진 뒤 새 프롬프트 · 카드 안에서 글자가 보이는 높이
 /* 7.6~ 연결선 위를 오가는 글자 타일: dir 1 = 창구→컴퓨터, -1 = 컴퓨터→창구 */
 const TILES = [
   { ch: '가', at: 7.7,  dir: 1 }, { ch: 'A', at: 8.05, dir: 1 }, { ch: '네', at: 8.45, dir: -1 },
@@ -196,7 +198,7 @@ TILES.forEach(T => { const d = document.createElement('div'); d.className = 'til
 
 /* ===================== 타임라인 ===================== */
 const tl = gsap.timeline({ paused: true });
-const P = { cam: { s: 1.02, x: 0, y: 10 }, vig: { v: 0 }, scroll: { y: 0 } };
+const P = { cam: { s: 1.02, x: 0, y: 10 }, vig: { v: 0 } };
 const ft = (target, from, to, at, dur, ease = 'power2.inOut') =>
   tl.fromTo(target, from, Object.assign({}, to, { duration: dur, ease, immediateRender: false }), at);
 
@@ -220,10 +222,9 @@ ft('#l3', { opacity: 0 }, { opacity: 1 }, REPLY_AT + .45, .25, 'power1.out');
 ft('#chipTx', { opacity: 0, x: 20 }, { opacity: 1, x: 0 }, 7.65, .45, 'back.out(1.8)');
 
 /* 10.0~13 "파일을 펼쳐 놓고 한눈에 보기는 어려워요." — 파일 내용이 글자로만 쏟아지고, 카드로 다가가며 주변이 어두워짐 */
-ft(P.scroll, { y: 0 }, { y: 3 * 66 + CODE.length * 44 - 386 + 24 }, POUR_AT + 2 * POUR_STEP, (CODE.length - 4) * POUR_STEP, 'power1.inOut');
-ft(P.cam, { s: 1, x: 0, y: 0 }, { s: 1.1, x: 100, y: 22 }, 10.0, 1.6, 'power2.inOut');
+ft(P.cam, { s: 1, x: 0, y: 0 }, { s: 1.1, x: 56, y: 22 }, 10.0, 1.6, 'power2.inOut');
 ft(P.vig, { v: 0 }, { v: 1 }, 10.1, 1.2, 'power1.inOut');
-ft(P.cam, { s: 1.1, x: 100, y: 22 }, { s: 1.12, x: 108, y: 22 }, 11.6, 2.4, 'sine.inOut');
+ft(P.cam, { s: 1.1, x: 56, y: 22 }, { s: 1.12, x: 60, y: 22 }, 11.6, 2.4, 'sine.inOut');
 
 tl.to({}, { duration: .01 }, DURATION - .01);
 
@@ -231,7 +232,7 @@ tl.to({}, { duration: .01 }, DURATION - .01);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const inOut = gsap.parseEase('power2.inOut'), backOut = gsap.parseEase('back.out(2)');
 const ui = { gC: $('#gC'), gP: $('#gP'), r1: $('#ring1'), r2: $('#ring2'), vig: $('#vig'), grain: $('#grain'), world: $('#world'),
-  typed: $('#typed'), car1: $('#car1'), car3: $('#car3'), l2: $('#l2'), lines: $('#lines'),
+  typed: $('#typed'), car1: $('#car1'), car3: $('#car3'), car4: $('#car4'), l4: $('#l4'), l2: $('#l2'), lines: $('#lines'),
   ripple: $('#ripple'), pulse: $('#pulse'), pulseB: $('#pulseB'), sl: [$('#sl1'), $('#sl2'), $('#sl3')] };
 const W0 = [1252, 548], W1 = [1310, 548], W2 = [1350, 560], W3 = [1424, 560];       // 연결선 베지어
 const wireAt = e => { const u = 1 - e;
@@ -259,7 +260,8 @@ function render(t){
   const typing = t >= TYPE_AT - .1 && t < SEND_AT;
   ui.car1.style.display = t < REPLY_AT + .45 ? 'inline-block' : 'none';
   ui.car1.style.opacity = typing ? 1 : blink;
-  ui.car3.style.opacity = t < POUR_AT ? blink : (t > POUR_AT + CODE.length * POUR_STEP + .4 ? blink : 0);
+  ui.car3.style.opacity = t < POUR_AT - .5 ? blink : 0;
+  ui.car4.style.opacity = blink;
   const rn = clamp(Math.floor((t - REPLY_AT) / .045) + 1, 0, REPLY.length);
   ui.l2.textContent = REPLY.slice(0, rn);
 
@@ -301,8 +303,12 @@ function render(t){
     el.style.opacity = a.toFixed(3);
     el.style.transform = `translateY(${(12 * (1 - a)).toFixed(2)}px)`;
   });
-  ui.lines.style.transform = `translateY(${(-P.scroll.y).toFixed(2)}px)`;
-  ui.car3.parentNode.style.display = 'flex';
+  const l4a = clamp((t - END_PROMPT) / .25, 0, 1);
+  ui.l4.style.opacity = l4a.toFixed(3);
+  /* 스크롤: 가장 새 줄이 늘 보이게 (줄 수를 연속값으로 써서 부드럽게) */
+  const k = clamp((t - POUR_AT) / POUR_STEP + 1, 0, CODE.length);
+  const bottom = 3 * 66 + 44 * inOut(clamp(k - Math.floor(k), 0, 1)) + 44 * Math.floor(k) + 66 * inOut(l4a);
+  ui.lines.style.transform = `translateY(${(-Math.max(0, bottom - VIEW_H)).toFixed(2)}px)`;
 }
 
 /* ===================== 재생기 ===================== */
