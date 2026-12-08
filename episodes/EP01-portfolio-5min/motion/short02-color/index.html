@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EP01 숏폼 2 — 한마디로 사이트 색 바꾸기 (9:16, 35초)</title>
+<!--
+  비개발자 제로베이스 EP.1 · 숏폼 2 "한마디로 사이트 색 바꾸기" 모션그래픽 (1080×1920, 35초)
+  - 대본: episodes/EP01-portfolio-5min/shorts.md 숏폼 2
+  - 포트폴리오 모형: demo/steps/02-my-info(크림·코랄) → demo/steps/03-pastel(파스텔). iframe 없이 축소해 다시 그림.
+  - 모든 움직임은 GSAP 타임라인 시간 t의 함수 (Date.now / Math.random 없음).
+  - 기본: 열면 바로 재생, 끝나면 처음부터 반복. Space 일시정지, R 처음부터.
+  - ?debug=1 스크럽 막대 · ?clean=1 자동 재생 안 함(내보내기용) · ?t=12.5 그 시점에 멈춤 · ?noundo=1 "원래대로 돌려줘" 칩 숨김
+  - 내보내기 인터페이스: window.OPENER = { tl, DURATION, seek(t), ready }
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;800;900&family=JetBrains+Mono:wght@500;700&display=block" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<style>
+:root{
+  --ink:#1C1517;          /* 채널 배경 */
+  --ink-2:#241B1D;
+  --coral:#E2825A;
+  --peri:#8C98F2;
+  --cream:#F6EEE7;
+  --cream-dim:rgba(246,238,231,.62);
+  --kr:'Noto Sans KR',sans-serif;
+  --mono:'JetBrains Mono','Noto Sans KR',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#0E0A0B}
+body{font-family:var(--kr);color:var(--cream);-webkit-font-smoothing:antialiased}
+
+#stage{position:absolute;left:50%;top:50%;width:1080px;height:1920px;
+  transform-origin:50% 50%;overflow:hidden;background:var(--ink)}
+
+/* ---------- 배경: 웜톤 다크 + 은은한 빛 + 천천히 도는 링 + 그레인 ---------- */
+#bg{position:absolute;inset:0;overflow:hidden;
+  background:
+    radial-gradient(70% 38% at 50% 28%, #2C2023 0%, rgba(44,32,35,0) 70%),
+    radial-gradient(90% 40% at 50% 100%, #231A1C 0%, rgba(35,26,28,0) 70%),
+    linear-gradient(180deg,#1E1618 0%,#1C1517 45%,#191314 100%)}
+.glow{position:absolute;border-radius:50%;filter:blur(110px);will-change:transform,opacity}
+#gC{left:-160px;top:120px;width:860px;height:760px;
+  background:radial-gradient(circle,rgba(226,130,90,.62),rgba(226,130,90,0) 68%)}
+#gP{left:400px;top:260px;width:900px;height:800px;
+  background:radial-gradient(circle,rgba(140,152,242,.6),rgba(140,152,242,0) 68%)}
+#gL{left:140px;top:1180px;width:800px;height:600px;
+  background:radial-gradient(circle,rgba(226,130,90,.16),rgba(226,130,90,0) 70%)}
+.ring{position:absolute;left:540px;top:510px;border-radius:50%;pointer-events:none}
+#ring1{width:1180px;height:1180px;border:2px dashed rgba(246,238,231,.07)}
+#ring2{width:820px;height:820px;border:1px solid rgba(140,152,242,.10)}
+#ring2::after{content:"";position:absolute;left:50%;top:-6px;width:12px;height:12px;margin-left:-6px;
+  border-radius:50%;background:rgba(140,152,242,.45);box-shadow:0 0 18px rgba(140,152,242,.6)}
+#grain{position:absolute;inset:-120px;opacity:.06;mix-blend-mode:overlay;pointer-events:none;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+
+/* ---------- 카메라 리그 ---------- */
+#world{position:absolute;inset:0;transform-origin:540px 510px}
+
+/* ---------- 유리 카드 공통 (x 120~960, y 220~800) ---------- */
+.card{position:absolute;left:120px;top:220px;width:840px;height:580px;border-radius:30px;
+  transform-origin:50% 50%;will-change:transform,opacity}
+.card .skin{position:absolute;inset:0;border-radius:30px;overflow:hidden;
+  background:linear-gradient(160deg,rgba(52,39,42,.94),rgba(30,22,24,.96));
+  border:1.5px solid rgba(246,238,231,.13);
+  box-shadow:0 46px 90px rgba(0,0,0,.55),0 10px 24px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.09);
+  backdrop-filter:blur(16px)}
+.card .skin::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:6;border-radius:30px;
+  background:linear-gradient(125deg,rgba(255,255,255,.07),rgba(255,255,255,0) 34%)}
+.card .shade{position:absolute;inset:0;border-radius:30px;background:#120D0E;opacity:0;pointer-events:none;z-index:8}
+.card .halo{position:absolute;inset:-4px;border-radius:34px;opacity:0;pointer-events:none}
+.bar{position:absolute;left:0;right:0;top:0;height:90px;display:flex;align-items:center;padding:0 24px 0 30px;gap:16px;
+  border-bottom:1px solid rgba(246,238,231,.08)}
+.dots{display:flex;gap:10px;flex:none;margin-right:6px}
+.dots i{width:16px;height:16px;border-radius:50%;background:rgba(246,238,231,.22)}
+.dots i:first-child{background:rgba(226,130,90,.85)}
+.dots i:nth-child(2){background:rgba(246,238,231,.35)}
+.dots i:last-child{background:rgba(140,152,242,.8)}
+
+/* 칩 */
+.chip{display:inline-flex;align-items:center;gap:10px;height:48px;padding:0 20px;border-radius:999px;
+  font:700 28px/1 var(--kr);white-space:nowrap;color:var(--cream);
+  background:rgba(28,21,23,.82);border:1.5px solid rgba(246,238,231,.18);
+  box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.chip .d{width:12px;height:12px;border-radius:50%;flex:none}
+.mono{font-family:var(--mono)}
+
+/* ---------- 브라우저 카드 ---------- */
+.addr{display:flex;align-items:center;gap:12px;height:52px;padding:0 20px;border-radius:14px;
+  background:rgba(246,238,231,.07);font:500 28px/1 var(--mono);color:var(--cream-dim);white-space:nowrap}
+.addr svg{width:22px;height:22px;flex:none}
+.reload{width:40px;height:40px;flex:none;margin-left:2px}
+.state{position:relative;margin-left:auto;width:150px;height:48px;flex:none}
+.state .chip{position:absolute;right:0;top:0}
+.st-before{border-color:rgba(226,130,90,.7)}
+.st-after{border-color:rgba(140,152,242,.8);opacity:0}
+.viewport{position:absolute;left:0;right:0;top:90px;bottom:0;overflow:hidden;border-radius:0 0 30px 30px}
+.person{position:absolute;left:24px;bottom:-24px;z-index:9}
+.person .d{background:var(--peri)}
+
+/* 포트폴리오 모형 (840×490) — demo HTML 색 변수 그대로 */
+.page{position:absolute;inset:0;background:var(--bg);color:var(--text);font-family:var(--kr)}
+.page.coral{--bg:#FFF8F0;--surface:#FFFFFF;--text:#2F2A26;--text-sub:#6B625B;--accent:#E2825A;--accent-text:#FFFFFF;
+  --soft:#FCEADC;--line:#F1E2D3;--chart-1:#E2825A;--chart-2:#F2B79C;--chart-3:#F7DCCB}
+.page.pastel{--bg:#F5F6FE;--surface:#FFFFFF;--text:#2E3157;--text-sub:#5F6488;--accent:#B4BEF5;--accent-text:#2E3157;
+  --soft:#E7EAFC;--line:#DDE1F9;--chart-1:#9AA8EE;--chart-2:#F4B9C8;--chart-3:#BFE3D6}
+.pg-name{position:absolute;left:0;right:0;top:24px;text-align:center;font-size:72px;font-weight:800;letter-spacing:-.02em;line-height:1.2}
+.pg-tag{position:absolute;left:0;right:0;top:122px;text-align:center;font-size:28px;font-weight:500;color:var(--text-sub);line-height:1.3}
+.pg-btn{position:absolute;left:50%;top:180px;width:250px;height:58px;margin-left:-125px;border-radius:999px;
+  background:var(--accent);color:var(--accent-text);font-size:28px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.pg-grid{position:absolute;left:28px;right:28px;top:268px;display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.pg-card{height:186px;padding:12px;background:var(--surface);border:1.5px solid var(--line);border-radius:16px;
+  box-shadow:0 4px 16px rgba(0,0,0,.05)}
+.pg-thumb{height:112px;background:var(--soft);border-radius:10px;display:flex;align-items:center;justify-content:center}
+.pg-thumb svg{width:78%;height:96px}
+.pg-card h3{margin-top:10px;padding-left:4px;font-size:28px;font-weight:700;line-height:1.3;white-space:nowrap}
+.c1{fill:var(--chart-1)}.c2{fill:var(--chart-2)}.c3{fill:var(--chart-3)}
+.line-c1{fill:none;stroke:var(--chart-1);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.grid-line{stroke:var(--surface);stroke-width:2}
+.ring-s{fill:none;stroke-width:16}
+.seam{position:absolute;top:0;bottom:0;width:6px;margin-left:-3px;opacity:0;pointer-events:none;
+  background:#fff;box-shadow:0 0 22px 6px rgba(140,152,242,.9),0 0 60px 18px rgba(140,152,242,.45)}
+.sweep{position:absolute;top:0;bottom:0;width:260px;margin-left:-260px;opacity:0;pointer-events:none;
+  background:linear-gradient(90deg,rgba(140,152,242,0),rgba(140,152,242,.32))}
+.loadline{position:absolute;left:0;top:0;height:6px;width:0;background:linear-gradient(90deg,var(--coral),var(--peri));opacity:0}
+.hl{position:absolute;inset:0;width:840px;height:490px;pointer-events:none;overflow:visible}
+.hl rect{fill:none;stroke:var(--peri);stroke-width:8;stroke-linecap:round;stroke-dasharray:1 1;stroke-dashoffset:1}
+
+/* ---------- 터미널 카드 ---------- */
+.tt{font:800 32px/1 var(--kr);color:var(--cream);letter-spacing:-.01em;white-space:nowrap}
+.path{font:500 28px/1 var(--mono);color:rgba(246,238,231,.5);white-space:nowrap}
+.status{position:relative;margin-left:auto;width:170px;height:48px;flex:none}
+.status .chip{position:absolute;right:0;top:0}
+.s-ready .d{background:var(--peri);box-shadow:0 0 12px var(--peri)}
+.s-sent{background:var(--coral);border-color:var(--coral);color:#2A1A14;opacity:0}
+.s-done{border-color:rgba(140,152,242,.85);opacity:0}
+.s-done svg{width:24px;height:24px}
+.tbody{position:absolute;left:0;right:0;top:90px;bottom:0;padding:0 24px}
+.log{position:absolute;left:24px;right:24px;top:0;height:320px}
+.row{position:absolute;left:0;right:0;display:flex;align-items:center}
+.r-folder{top:28px;height:64px;gap:16px}
+.r-folder .fname{font:700 30px/1 var(--mono);color:var(--cream)}
+.folder-ic{width:58px;height:46px;flex:none}
+.fchip{position:relative;display:inline-flex;align-items:center;gap:12px;height:52px;padding:0 18px 0 20px;border-radius:14px;
+  font:500 28px/1 var(--mono);color:var(--cream);background:rgba(246,238,231,.06);border:1.5px solid rgba(246,238,231,.16)}
+.fchip .ic{position:relative;width:28px;height:28px}
+.fchip .ic svg{position:absolute;inset:0;width:28px;height:28px}
+.fchip .fglow{position:absolute;inset:-2px;border-radius:15px;border:2px solid var(--coral);
+  box-shadow:0 0 24px rgba(226,130,90,.55);opacity:0}
+.r-bubble{top:112px;height:64px;justify-content:flex-end}
+.ubub{height:64px;display:inline-flex;align-items:center;padding:0 26px;border-radius:22px 22px 6px 22px;
+  font:700 30px/1 var(--kr);color:var(--cream);background:rgba(226,130,90,.18);border:1.5px solid rgba(226,130,90,.6)}
+.r-prog{top:198px;height:48px;gap:20px}
+.pbar{position:relative;flex:1;height:16px;border-radius:999px;background:rgba(246,238,231,.09);overflow:visible}
+.pbar i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:999px;background:var(--coral);
+  box-shadow:0 0 16px 2px rgba(140,152,242,.55),0 0 40px 6px rgba(140,152,242,.25)}
+.x8{border-color:rgba(140,152,242,.75)}
+.x8 svg{width:30px;height:24px}
+.r-sw{top:262px;height:48px;gap:30px}
+.sw{display:flex;align-items:center;gap:10px;font:700 28px/1 var(--kr);color:var(--cream-dim)}
+.sw b{display:block;width:30px;height:30px;border-radius:50%;border:2px solid rgba(246,238,231,.25)}
+.sw svg{width:26px;height:18px}
+.sw .after{transform:scale(0)}
+.input{position:absolute;left:24px;right:24px;top:334px;height:86px;border-radius:22px;display:flex;align-items:center;gap:16px;padding:0 26px;
+  background:rgba(12,9,10,.55);border:1.5px solid rgba(246,238,231,.16);box-shadow:inset 0 2px 10px rgba(0,0,0,.35)}
+.input .gt{font:700 34px/1 var(--mono);color:var(--coral)}
+.typed{font:700 34px/1 var(--kr);color:var(--cream);white-space:pre}
+.caret{display:inline-block;width:4px;height:40px;margin-left:-10px;border-radius:2px;background:var(--coral);box-shadow:0 0 12px rgba(226,130,90,.7)}
+.iglow{position:absolute;inset:-2px;border-radius:23px;border:2px solid rgba(140,152,242,.8);box-shadow:0 0 30px rgba(140,152,242,.4);opacity:0;pointer-events:none}
+.explain{position:absolute;left:24px;right:24px;top:436px;height:40px;display:flex;align-items:center;gap:14px;
+  font:700 32px/1 var(--kr);color:var(--cream);white-space:nowrap}
+.e1{color:var(--coral)}
+.explain svg{width:56px;height:24px;flex:none}
+.explain svg path{stroke-dasharray:1 1;stroke-dashoffset:1}
+.ask{position:absolute;left:24px;right:24px;top:0;height:320px;pointer-events:none}
+.ask .q{position:absolute;left:4px;top:34px;font:800 34px/1.2 var(--kr);color:var(--cream)}
+.ask .abub{position:absolute;height:64px;display:inline-flex;align-items:center;padding:0 26px;border-radius:22px 22px 22px 6px;
+  font:700 30px/1 var(--kr);color:var(--cream);background:rgba(140,152,242,.16);border:1.5px solid rgba(140,152,242,.7);
+  box-shadow:0 12px 30px rgba(0,0,0,.35)}
+#ab1{left:4px;top:116px}
+#ab2{left:120px;top:202px}
+
+/* ---------- 비교 화면 라벨·체크 칩 ---------- */
+.cmp-label{position:absolute;top:566px;opacity:0}
+#lbA{left:320px;transform:translateX(-50%)}
+#lbB{left:760px;transform:translateX(-50%)}
+#lbA .d{background:var(--coral)}#lbB .d{background:var(--peri)}
+#checks{position:absolute;left:120px;width:840px;top:652px;display:flex;justify-content:center;gap:18px}
+#checks .chip{height:58px;padding:0 24px;font-size:30px;opacity:0}
+#checks svg{width:28px;height:28px}
+#checks svg path{stroke-dasharray:1 1;stroke-dashoffset:1}
+#ck3{border:2px solid var(--coral)}
+
+/* 키 칩 (F5 / Cmd + R) */
+#keys{position:absolute;left:540px;top:520px;display:flex;align-items:flex-start;gap:22px;padding:28px 40px 22px;border-radius:30px;
+  background:rgba(28,21,23,.9);border:1.5px solid rgba(246,238,231,.16);box-shadow:0 30px 70px rgba(0,0,0,.55);
+  backdrop-filter:blur(10px);opacity:0;z-index:20}
+.kgrp{display:flex;flex-direction:column;align-items:center;gap:14px}
+.krow{display:flex;align-items:center;gap:12px}
+.key{min-width:88px;height:80px;padding:0 20px;border-radius:16px;display:flex;align-items:center;justify-content:center;
+  font:700 34px/1 var(--mono);color:var(--cream);background:linear-gradient(180deg,#3B2F31,#2A2123);
+  box-shadow:0 8px 0 #0E0A0B,0 0 0 0 rgba(226,130,90,0)}
+.kplus,.kslash{font:700 34px/80px var(--mono);color:rgba(246,238,231,.5)}
+.kos{font:700 28px/1 var(--kr);color:var(--cream-dim)}
+
+/* EP 칩 */
+#ep{position:absolute;right:144px;top:778px;z-index:12;opacity:0;border-color:rgba(226,130,90,.8)}
+#ep .d{background:var(--coral)}
+
+/* ---------- 자막 (가운데, y≈875) ---------- */
+#subs{position:absolute;left:120px;width:840px;top:815px;height:120px;pointer-events:none;z-index:30}
+.sub{position:absolute;left:0;right:0;top:0;height:120px;display:flex;align-items:center;justify-content:center;
+  font:800 80px/1.1 var(--kr);letter-spacing:-.02em;color:#fff;white-space:nowrap;
+  text-shadow:0 4px 18px rgba(0,0,0,.55),0 2px 3px rgba(0,0,0,.6)}
+.sub .w{display:inline-block;opacity:0;margin:0 .14em;will-change:transform,opacity,filter}
+.sub .w.k-c{color:#F4A584}
+.sub .w.k-p{color:#B3BCFA}
+
+/* 디버그 패널 (?debug=1) */
+#ui{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:none;align-items:center;gap:14px;
+  padding:11px 18px;border-radius:16px;background:rgba(14,10,11,.92);border:1px solid rgba(255,255,255,.12);
+  font:13px/1 system-ui,sans-serif;color:#C9BFB8;z-index:99}
+#ui.on{display:flex}
+#ui button{background:#33292B;color:#fff;border:none;padding:8px 14px;border-radius:9px;font:inherit;cursor:pointer}
+#scrub{width:360px;accent-color:#E2825A}
+#clock{font-variant-numeric:tabular-nums;min-width:6ch;text-align:right}
+</style>
+</head>
+<body>
+
+<div id="stage">
+  <div id="bg">
+    <div class="glow" id="gC"></div>
+    <div class="glow" id="gP"></div>
+    <div class="glow" id="gL"></div>
+    <div class="ring" id="ring1"></div>
+    <div class="ring" id="ring2"></div>
+  </div>
+
+  <div id="world">
+    <!-- 비교용 크림·코랄 사본 -->
+    <div class="card browser" id="brB"></div>
+    <!-- 주인공 브라우저 카드 -->
+    <div class="card browser" id="brA"></div>
+
+    <!-- 터미널 카드 (오리지널 디자인 — 실제 Claude Code 화면 아님) -->
+    <div class="card term" id="term">
+      <div class="halo"></div>
+      <div class="skin">
+        <div class="bar">
+          <div class="dots"><i></i><i></i><i></i></div>
+          <span class="tt">Claude Code</span>
+          <span class="path">~/my-portfolio</span>
+          <div class="status">
+            <span class="chip s-ready"><span class="d"></span>READY</span>
+            <span class="chip s-sent">SENT</span>
+            <span class="chip s-done"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="#8C98F2" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>DONE</span>
+          </div>
+        </div>
+        <div class="tbody">
+          <div class="log">
+            <div class="row r-folder">
+              <svg class="folder-ic" viewBox="0 0 58 46"><path d="M3 9a5 5 0 0 1 5-5h13l6 6h23a5 5 0 0 1 5 5v24a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5z" fill="rgba(226,130,90,.22)" stroke="#E2825A" stroke-width="2.6" stroke-linejoin="round"/><path d="M3 17h52" stroke="#E2825A" stroke-width="2.6" opacity=".6"/></svg>
+              <span class="fname">my-portfolio</span>
+              <span class="fchip" id="fchip">
+                <span class="fglow"></span>
+                index.html
+                <span class="ic">
+                  <svg id="pencil" viewBox="0 0 28 28" style="opacity:0"><path d="M6 22l2-6 11-11 4 4-11 11z" fill="rgba(226,130,90,.25)" stroke="#E2825A" stroke-width="2.4" stroke-linejoin="round"/><path d="M16.5 7.5l4 4" stroke="#E2825A" stroke-width="2.4"/></svg>
+                  <svg id="fcheck" viewBox="0 0 28 28" style="transform:scale(0)"><circle cx="14" cy="14" r="12" fill="rgba(140,152,242,.22)" stroke="#8C98F2" stroke-width="2.2"/><path d="M8.5 14.5l4 4 7-8" fill="none" stroke="#8C98F2" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+              </span>
+            </div>
+            <div class="row r-bubble" id="rBubble" style="opacity:0"><span class="ubub">색을 파스텔톤으로 바꿔줘</span></div>
+            <div class="row r-prog" id="rProg" style="opacity:0">
+              <div class="pbar"><i id="pfill"></i></div>
+              <span class="chip x8" id="x8"><svg viewBox="0 0 30 24"><path d="M3 4l11 8-11 8zM16 4l11 8-11 8z" fill="#8C98F2"/></svg>×8 배속</span>
+            </div>
+            <div class="row r-sw" id="rSw" style="opacity:0">
+              <span class="sw">바탕 <b style="background:#FFF8F0"></b><svg viewBox="0 0 26 18"><path d="M2 9h20M16 3l6 6-6 6" fill="none" stroke="rgba(246,238,231,.5)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><b class="after" style="background:#F5F6FE"></b></span>
+              <span class="sw">버튼 <b style="background:#E2825A"></b><svg viewBox="0 0 26 18"><path d="M2 9h20M16 3l6 6-6 6" fill="none" stroke="rgba(246,238,231,.5)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><b class="after" style="background:#B4BEF5"></b></span>
+              <span class="sw">글자 <b style="background:#2F2A26"></b><svg viewBox="0 0 26 18"><path d="M2 9h20M16 3l6 6-6 6" fill="none" stroke="rgba(246,238,231,.5)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><b class="after" style="background:#2E3157"></b></span>
+            </div>
+          </div>
+          <div class="ask" id="ask">
+            <div class="q" id="askQ" style="opacity:0">마음에 안 들면?</div>
+            <span class="abub" id="ab1" style="opacity:0">버튼 색만 더 진하게</span>
+            <span class="abub" id="ab2" style="opacity:0">원래대로 돌려줘</span>
+          </div>
+          <div class="input" id="input">
+            <span class="gt">&gt;</span><span class="typed" id="typed"></span><i class="caret" id="caret"></i>
+            <span class="iglow" id="iglow"></span>
+          </div>
+          <div class="explain" id="explain">
+            <span class="e1" id="e1" style="opacity:0">말로 부탁</span>
+            <svg viewBox="0 0 56 24"><path id="e-arrow" pathLength="1" d="M3 12h46M40 4l9 8-9 8" fill="none" stroke="#8C98F2" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span id="e2" style="opacity:0">내 폴더 파일을 고쳐 줌</span>
+          </div>
+        </div>
+      </div>
+      <div class="shade"></div>
+    </div>
+
+    <!-- 비교 화면 라벨과 체크 칩 -->
+    <span class="chip cmp-label" id="lbA"><span class="d"></span>수정 전</span>
+    <span class="chip cmp-label" id="lbB"><span class="d"></span>수정 후</span>
+    <div id="checks">
+      <span class="chip" id="ck1"><svg viewBox="0 0 28 28"><path pathLength="1" d="M5 14.5l6 6L23 8" fill="none" stroke="#8C98F2" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>글 그대로</span>
+      <span class="chip" id="ck2"><svg viewBox="0 0 28 28"><path pathLength="1" d="M5 14.5l6 6L23 8" fill="none" stroke="#8C98F2" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>배치 그대로</span>
+      <span class="chip" id="ck3"><svg viewBox="0 0 28 28"><path pathLength="1" d="M5 14.5l6 6L23 8" fill="none" stroke="#E2825A" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>색만 바뀜</span>
+    </div>
+
+    <!-- 새로고침 키 -->
+    <div id="keys">
+      <div class="kgrp"><div class="krow"><span class="key" id="kF5">F5</span></div><span class="kos">윈도우</span></div>
+      <span class="kslash">/</span>
+      <div class="kgrp"><div class="krow"><span class="key" id="kCmd">Cmd</span><span class="kplus">+</span><span class="key" id="kR">R</span></div><span class="kos">맥</span></div>
+    </div>
+
+    <span class="chip" id="ep"><span class="d"></span>비개발자 제로베이스 EP.1</span>
+  </div>
+
+  <div id="grain"></div>
+  <div id="subs"></div>
+</div>
+
+<div id="ui">
+  <button id="btn-play">Pause</button>
+  <button id="btn-restart">처음</button>
+  <input id="scrub" type="range" min="0" max="1000" value="0">
+  <span id="clock">0.00s</span>
+</div>
+
+<script>
+/* ===================== 준비 ===================== */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const Q = new URLSearchParams(location.search);
+const SHOW_UNDO = !Q.has('noundo');      // [확인 필요] 되돌리기 기능 확인 전이면 ?noundo=1 또는 false로
+const DURATION = 35;
+const TYPED = Array.from('색을 파스텔톤으로 바꿔줘');
+const TYPE_AT = 9.35, TYPE_CPS = 4.2, SEND_AT = 12.62;
+
+/* 자막: [시작, 끝, 텍스트, 강조 단어 {단어:'c'|'p'}] */
+const SUBS = [
+  [0.0,  2.9,  '한마디로 색 바꾸기', {'색':'c'}],
+  [3.0,  5.9,  '클로드 코드라는 AI'],
+  [6.0,  8.9,  '말로 고쳐 줘요'],
+  [9.0,  12.9, '파스텔톤으로 바꿔줘', {'파스텔톤으로':'p'}],
+  [13.0, 15.9, '알아서 고치는 중'],
+  [16.0, 19.9, '새로고침하면 끝'],
+  [20.0, 22.9, '내용은 그대로'],
+  [23.0, 25.9, '색만 바뀌었어요', {'색만':'p'}],
+  [26.0, 30.9, '또 말하면 돼요'],
+  [31.0, 34.8, '풀영상은 채널에서'],
+];
+
+/* ---------- 포트폴리오 모형 (demo/steps 02·03과 같은 구성) ---------- */
+function pageHTML(kind){
+  return `<div class="page ${kind}">
+    <div class="pg-name">김하늘</div>
+    <div class="pg-tag">숫자 속에서 이야기를 찾는 데이터 분석가</div>
+    <div class="pg-btn">프로젝트 보기</div>
+    <div class="pg-grid">
+      <div class="pg-card"><div class="pg-thumb"><svg viewBox="0 0 200 110">
+        <rect class="c2" x="14" y="60" width="18" height="40" rx="3"/><rect class="c2" x="40" y="45" width="18" height="55" rx="3"/>
+        <rect class="c2" x="66" y="52" width="18" height="48" rx="3"/><rect class="c2" x="92" y="38" width="18" height="62" rx="3"/>
+        <rect class="c1" x="118" y="15" width="18" height="85" rx="3"/><rect class="c2" x="144" y="30" width="18" height="70" rx="3"/>
+        <rect class="c2" x="170" y="55" width="18" height="45" rx="3"/><rect class="c3" x="8" y="100" width="186" height="3" rx="1.5"/>
+      </svg></div><h3>매출 대시보드</h3></div>
+      <div class="pg-card"><div class="pg-thumb"><svg viewBox="0 0 200 110">
+        <line class="grid-line" x1="10" y1="30" x2="190" y2="30"/><line class="grid-line" x1="10" y1="60" x2="190" y2="60"/><line class="grid-line" x1="10" y1="90" x2="190" y2="90"/>
+        <polyline class="line-c1" points="20,22 52,30 84,28 116,50 148,62 180,80"/>
+        <circle class="c1" cx="20" cy="22" r="5"/><circle class="c1" cx="52" cy="30" r="5"/><circle class="c1" cx="84" cy="28" r="5"/>
+        <circle class="c1" cx="116" cy="50" r="5"/><circle class="c1" cx="148" cy="62" r="5"/><circle class="c1" cx="180" cy="80" r="5"/>
+      </svg></div><h3>고객 이탈 분석</h3></div>
+      <div class="pg-card"><div class="pg-thumb"><svg viewBox="0 0 200 110">
+        <g transform="rotate(-90 60 55)">
+          <circle class="ring-s" cx="60" cy="55" r="32" style="stroke:var(--chart-1)" stroke-dasharray="110.6 201.1"/>
+          <circle class="ring-s" cx="60" cy="55" r="32" style="stroke:var(--chart-2)" stroke-dasharray="60.3 201.1" stroke-dashoffset="-110.6"/>
+          <circle class="ring-s" cx="60" cy="55" r="32" style="stroke:var(--chart-3)" stroke-dasharray="30.2 201.1" stroke-dashoffset="-170.9"/>
+        </g>
+        <rect class="c1" x="116" y="30" width="10" height="10" rx="2"/><rect class="c1" x="132" y="32" width="52" height="6" rx="3"/>
+        <rect class="c2" x="116" y="50" width="10" height="10" rx="2"/><rect class="c2" x="132" y="52" width="38" height="6" rx="3"/>
+        <rect class="c3" x="116" y="70" width="10" height="10" rx="2"/><rect class="c3" x="132" y="72" width="24" height="6" rx="3"/>
+      </svg></div><h3>설문 리포트</h3></div>
+    </div>
+  </div>`;
+}
+function browserHTML(){
+  return `<div class="halo"></div>
+  <div class="skin">
+    <div class="bar">
+      <div class="dots"><i></i><i></i><i></i></div>
+      <div class="addr"><svg viewBox="0 0 22 22"><path d="M4 3h9l5 5v11H4z" fill="none" stroke="rgba(246,238,231,.55)" stroke-width="2" stroke-linejoin="round"/><path d="M13 3v5h5" fill="none" stroke="rgba(246,238,231,.55)" stroke-width="2"/></svg>my-portfolio/index.html</div>
+      <svg class="reload" viewBox="0 0 40 40"><g class="rl"><path d="M30 20a10 10 0 1 1-3-7.1" fill="none" stroke="rgba(246,238,231,.6)" stroke-width="3" stroke-linecap="round"/><path d="M28.5 6.5v7h-7" fill="none" stroke="rgba(246,238,231,.6)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+      <div class="state">
+        <span class="chip st-before">수정 전</span>
+        <span class="chip st-after">수정 후</span>
+      </div>
+    </div>
+    <div class="viewport">
+      ${pageHTML('coral')}
+      ${pageHTML('pastel')}
+      <div class="sweep"></div>
+      <div class="seam"></div>
+      <div class="loadline"></div>
+      <svg class="hl" viewBox="0 0 840 490">
+        <rect class="hl-text" pathLength="1" x="110" y="18" width="620" height="154" rx="22"/>
+        <rect class="hl-lay" pathLength="1" x="16" y="172" width="808" height="294" rx="22"/>
+      </svg>
+    </div>
+  </div>
+  <span class="chip person"><span class="d"></span>예시 인물</span>
+  <div class="shade"></div>`;
+}
+$('#brA').innerHTML = browserHTML();
+$('#brB').innerHTML = browserHTML();
+// 비교용 사본은 상태 칩·예시 인물 칩을 쓰지 않음(라벨 칩이 대신함)
+$('#brB .state').style.display = 'none';
+$('#brB .person').style.display = 'none';
+$('#brA .halo').style.boxShadow = '0 0 0 3px rgba(140,152,242,.9),0 0 60px 10px rgba(140,152,242,.45)';
+$('#brB .halo').style.boxShadow = '0 0 0 3px rgba(226,130,90,.9),0 0 60px 10px rgba(226,130,90,.4)';
+$('#term .halo').style.boxShadow = '0 0 0 2px rgba(140,152,242,.6),0 0 50px 6px rgba(140,152,242,.3)';
+if (!SHOW_UNDO) $('#ab2').style.display = 'none';
+
+/* ---------- 자막 DOM ---------- */
+const subEls = SUBS.map(([a, b, text, keys]) => {
+  const el = document.createElement('div');
+  el.className = 'sub';
+  text.split(' ').forEach(word => {
+    const w = document.createElement('span');
+    w.className = 'w' + (keys && keys[word] ? ' k-' + keys[word] : '');
+    w.textContent = word;
+    el.appendChild(w);
+  });
+  $('#subs').appendChild(el);
+  return el;
+});
+function fitSubs(){                      // 840px 안에 들어가게 (11자 이상은 72~76px)
+  subEls.forEach(el => {
+    el.style.fontSize = '80px';
+    const w = Array.from(el.children).reduce((s, c) => s + c.offsetWidth, 0) + el.children.length * 80 * .28;
+    if (w > 800) el.style.fontSize = Math.max(68, Math.floor(80 * 800 / w)) + 'px';
+  });
+}
+
+/* ===================== 타임라인 ===================== */
+const tl = gsap.timeline({ paused: true });
+const P = {
+  A: { p: 0 }, B: { p: 0 },                 // 0 = 크림·코랄, 1 = 파스텔
+  cam: { s: 1, y: 0 },
+  bg: { cool: 0 },                          // 배경 빛: 0 = 코랄 우세, 1 = 퍼리윙클 우세
+  rl: { r: 0 },
+};
+const ft = (target, from, to, at, dur, ease = 'power2.inOut') =>
+  tl.fromTo(target, from, Object.assign({}, to, { duration: dur, ease, immediateRender: false }), at);
+
+/* 카드 위치 상태 기록 → fromTo로만 움직여서 어느 시점으로 점프해도 같은 그림 */
+const FRONT = { x: 0, y: 0, scale: 1, opacity: 1, shade: 0 };
+const BACK  = { x: 0, y: -48, scale: .9, opacity: 1, shade: .62 };
+const cur = {
+  brA:  Object.assign({}, FRONT),
+  brB:  Object.assign({}, FRONT, { opacity: 0 }),
+  term: { x: 0, y: 140, scale: .96, opacity: 0, shade: 0 },
+};
+function go(id, to, at, dur, ease = 'power3.inOut'){
+  const el = document.getElementById(id), f = cur[id], t = Object.assign({}, f, to);
+  ft(el, { x: f.x, y: f.y, scale: f.scale, opacity: f.opacity }, { x: t.x, y: t.y, scale: t.scale, opacity: t.opacity }, at, dur, ease);
+  if (f.shade !== t.shade) ft(el.querySelector('.shade'), { opacity: f.shade }, { opacity: t.shade }, at, dur, ease);
+  cur[id] = t;
+}
+function z(at, map){ for (const id in map) tl.set('#' + id, { zIndex: map[id] }, at); }
+for (const id in cur){ const c = cur[id]; gsap.set('#' + id, { x: c.x, y: c.y, scale: c.scale, opacity: c.opacity }); }
+gsap.set('#brB', { zIndex: 1 }); gsap.set('#brA', { zIndex: 2 }); gsap.set('#term', { zIndex: 3 });
+gsap.set('#keys', { xPercent: -50, yPercent: -50, scale: .92 });
+gsap.set(['#e-arrow', '.hl rect'], { opacity: 0 });
+
+/* --- 0:00~0:03 훅: 크림·코랄 → 파스텔 쓸기 --- */
+ft(P.cam, { s: 1 }, { s: 1.03 }, 0, 2.8, 'sine.inOut');
+ft(P.A, { p: 0 }, { p: 1 }, 0.95, 1.0, 'power2.inOut');
+ft(P.bg, { cool: 0 }, { cool: .85 }, 0.95, 1.4, 'sine.inOut');
+
+/* --- 0:03~0:09 터미널 카드 등장, READY, 한 줄 설명 --- */
+go('term', FRONT, 2.85, .85, 'power3.out');
+go('brA', BACK, 2.85, .75, 'power2.inOut');
+ft(P.cam, { s: 1.03 }, { s: 1 }, 2.85, .8, 'power2.inOut');
+ft(P.bg, { cool: .85 }, { cool: .35 }, 3.0, 2.0, 'sine.inOut');
+ft('#term .halo', { opacity: 0 }, { opacity: 1 }, 3.2, .5, 'power1.out');
+ft('#term .halo', { opacity: 1 }, { opacity: 0 }, 4.0, .8, 'power1.in');
+ft('#e1', { opacity: 0, x: -24, filter: 'blur(6px)' }, { opacity: 1, x: 0, filter: 'blur(0px)' }, 4.3, .45, 'power3.out');
+ft('#e-arrow', { strokeDashoffset: 1, opacity: 0 }, { strokeDashoffset: 0, opacity: 1 }, 4.75, .45, 'power2.out');
+ft('#e2', { opacity: 0, x: -24, filter: 'blur(6px)' }, { opacity: 1, x: 0, filter: 'blur(0px)' }, 5.15, .45, 'power3.out');
+ft('#fchip .fglow', { opacity: 0 }, { opacity: 1 }, 5.3, .4, 'power1.out');
+ft('#fchip', { scale: 1 }, { scale: 1.06 }, 5.3, .35, 'back.out(2)');
+ft('#fchip', { scale: 1.06 }, { scale: 1 }, 6.2, .4, 'power2.inOut');
+ft('#fchip .fglow', { opacity: 1 }, { opacity: 0 }, 6.4, .6, 'power1.in');
+ft(P.A, { p: 1 }, { p: 0 }, 7.0, .01, 'none');          // 뒤에 숨어 있는 동안 '수정 전'으로 되돌려 둠
+
+/* --- 0:09~0:13 입력: 색을 파스텔톤으로 바꿔줘 → SENT --- */
+ft('#explain', { opacity: 1, y: 0 }, { opacity: 0, y: 16 }, 8.9, .35, 'power2.in');
+ft(P.cam, { s: 1, y: 0 }, { s: 1.05, y: -8.6 }, 9.1, .9, 'power2.inOut');
+ft('#iglow', { opacity: 0 }, { opacity: 1 }, 9.2, .4, 'power1.out');
+ft('#iglow', { opacity: 1 }, { opacity: 0 }, SEND_AT, .3, 'power1.in');
+ft('#input', { scale: 1 }, { scale: .985 }, SEND_AT - .08, .08, 'power1.in');
+ft('#input', { scale: .985 }, { scale: 1 }, SEND_AT, .25, 'back.out(3)');
+ft('#rBubble', { opacity: 0, y: 222, scale: .94 }, { opacity: 1, y: 0, scale: 1 }, SEND_AT, .5, 'power3.out');
+ft('#term .s-ready', { opacity: 1, y: 0 }, { opacity: 0, y: -18 }, SEND_AT, .25, 'power2.in');
+ft('#term .s-sent', { opacity: 0, y: 18 }, { opacity: 1, y: 0 }, SEND_AT + .1, .3, 'back.out(2)');
+ft(P.cam, { s: 1.05, y: -8.6 }, { s: 1, y: 0 }, 12.7, .8, 'power2.inOut');
+
+/* --- 0:13~0:16 ×8 배속 작업 → DONE --- */
+ft('#rProg', { opacity: 0, y: 16 }, { opacity: 1, y: 0 }, 13.02, .35, 'power3.out');
+ft('#x8', { scale: .6 }, { scale: 1 }, 13.12, .4, 'back.out(2.2)');
+ft('#rSw', { opacity: 0, y: 16 }, { opacity: 1, y: 0 }, 13.3, .35, 'power3.out');
+$$('#rSw .after').forEach((b, i) => ft(b, { scale: 0 }, { scale: 1 }, 13.75 + i * .55, .35, 'back.out(2.4)'));
+ft('#term .s-sent', { opacity: 1, y: 0 }, { opacity: 0, y: -18 }, 15.4, .25, 'power2.in');
+ft('#term .s-done', { opacity: 0, y: 18 }, { opacity: 1, y: 0 }, 15.5, .3, 'back.out(2)');
+ft('#fcheck', { scale: 0 }, { scale: 1 }, 15.38, .4, 'back.out(2.4)');
+
+/* --- 0:16~0:20 브라우저(수정 전) → F5 / Cmd + R → 파스텔 --- */
+go('brA', FRONT, 15.9, .85, 'power3.inOut');
+go('term', BACK, 15.9, .75, 'power2.inOut');
+z(15.9, { brA: 3, term: 2 });
+ft(P.cam, { s: 1, y: 0 }, { s: 1.035, y: 0 }, 16.1, 1.0, 'power2.inOut');
+ft('#keys', { opacity: 0, scale: .92, y: 30 }, { opacity: 1, scale: 1, y: 0 }, 16.35, .4, 'power3.out');
+const press = (el, at) => {
+  ft(el, { y: 0, boxShadow: '0 8px 0 #0E0A0B, 0 0 0 0 rgba(226,130,90,0)' }, { y: 6, boxShadow: '0 2px 0 #0E0A0B, 0 0 0 4px rgba(226,130,90,.85)' }, at, .1, 'power2.in');
+  ft(el, { y: 6, boxShadow: '0 2px 0 #0E0A0B, 0 0 0 4px rgba(226,130,90,.85)' }, { y: 0, boxShadow: '0 8px 0 #0E0A0B, 0 0 0 0 rgba(226,130,90,0)' }, at + .22, .25, 'power2.out');
+};
+press('#kF5', 16.9);
+press('#kCmd', 17.12); press('#kR', 17.12);
+ft('#keys', { opacity: 1, scale: 1, y: 0 }, { opacity: 0, scale: .96, y: -24 }, 17.55, .3, 'power2.in');
+ft(P.rl, { r: 0 }, { r: 360 }, 17.2, .65, 'power2.inOut');
+ft('#brA .loadline', { width: '0%', opacity: 1 }, { width: '100%', opacity: 1 }, 17.22, .5, 'power1.inOut');
+ft('#brA .loadline', { opacity: 1 }, { opacity: 0 }, 17.72, .2, 'none');
+ft(P.A, { p: 0 }, { p: 1 }, 17.7, .9, 'power2.inOut');      // 핵심 장면
+ft(P.bg, { cool: .35 }, { cool: 1 }, 17.7, 1.3, 'sine.inOut');
+ft('#brA .halo', { opacity: 0 }, { opacity: 1 }, 18.3, .4, 'power1.out');
+ft('#brA .halo', { opacity: 1 }, { opacity: 0 }, 18.8, .9, 'power1.in');
+ft(P.cam, { s: 1.035 }, { s: 1 }, 18.9, .9, 'power2.inOut');
+
+/* --- 0:20~0:26 전후 비교: 글·배치 그대로, 색만 바뀜 --- */
+const MINI = .4762;
+ft('#term', { opacity: 1 }, { opacity: 0 }, 19.85, .35, 'power1.in');
+cur.term.opacity = 0;
+z(19.85, { brA: 3, brB: 2, term: 1 });
+ft('#brB', { opacity: 0 }, { opacity: 1 }, 19.85, .01, 'none');
+cur.brB.opacity = 1;
+go('brA', { x: 220, y: -102, scale: MINI }, 19.9, .85, 'power3.inOut');
+go('brB', { x: -220, y: -102, scale: MINI }, 19.98, .9, 'power3.inOut');
+ft(['#brA .state', '#brA .person'], { opacity: 1 }, { opacity: 0 }, 19.9, .25, 'power1.in');
+ft('#lbA', { opacity: 0, y: 16 }, { opacity: 1, y: 0 }, 20.55, .35, 'power3.out');
+ft('#lbB', { opacity: 0, y: 16 }, { opacity: 1, y: 0 }, 20.65, .35, 'power3.out');
+ft('.hl-text', { strokeDashoffset: 1, opacity: 0 }, { strokeDashoffset: 0, opacity: 1 }, 20.9, .55, 'power2.out');
+ft('#ck1', { opacity: 0, y: 20, scale: .9 }, { opacity: 1, y: 0, scale: 1 }, 20.95, .35, 'back.out(2)');
+ft('#ck1 path', { strokeDashoffset: 1 }, { strokeDashoffset: 0 }, 21.1, .3, 'power2.out');
+ft('.hl-lay', { strokeDashoffset: 1, opacity: 0 }, { strokeDashoffset: 0, opacity: 1 }, 21.65, .6, 'power2.out');
+ft('#ck2', { opacity: 0, y: 20, scale: .9 }, { opacity: 1, y: 0, scale: 1 }, 21.7, .35, 'back.out(2)');
+ft('#ck2 path', { strokeDashoffset: 1 }, { strokeDashoffset: 0 }, 21.85, .3, 'power2.out');
+ft('.hl rect', { opacity: 1 }, { opacity: 0 }, 22.85, .35, 'power1.in');
+ft(['#brA .halo', '#brB .halo'], { opacity: 0 }, { opacity: 1 }, 23.15, .45, 'power2.out');
+ft('#ck3', { opacity: 0, y: 20, scale: .9 }, { opacity: 1, y: 0, scale: 1.04 }, 23.2, .4, 'back.out(2)');
+ft('#ck3 path', { strokeDashoffset: 1 }, { strokeDashoffset: 0 }, 23.4, .3, 'power2.out');
+ft('#ck3', { scale: 1.04 }, { scale: 1 }, 23.8, .4, 'power2.out');
+ft(['#brA .halo', '#brB .halo'], { opacity: 1 }, { opacity: .35 }, 24.2, .8, 'sine.inOut');
+
+/* --- 0:26~0:31 마음에 안 들면? 또 말하면 돼요 --- */
+ft(['#lbA', '#lbB', '#checks'], { opacity: 1, y: 0 }, { opacity: 0, y: 20 }, 25.75, .3, 'power2.in');
+ft(['#brA .halo', '#brB .halo'], { opacity: .35 }, { opacity: 0 }, 25.75, .3, 'power1.in');
+go('brA', BACK, 25.9, .8, 'power3.inOut');
+go('brB', Object.assign({}, BACK, { opacity: 0 }), 25.9, .7, 'power3.inOut');
+ft('#term', { x: 0, y: 140, scale: .96, opacity: 0 }, { x: 0, y: 0, scale: 1, opacity: 1 }, 25.95, .85, 'power3.out');
+ft('#term .shade', { opacity: .62 }, { opacity: 0 }, 25.95, .6, 'power2.out');
+cur.term = Object.assign({}, FRONT);
+z(25.9, { term: 3, brA: 2, brB: 1 });
+ft('#term .log', { opacity: 1, y: 0 }, { opacity: .16, y: -26 }, 26.5, .5, 'power2.inOut');
+ft('#askQ', { opacity: 0, y: 22, filter: 'blur(6px)' }, { opacity: 1, y: 0, filter: 'blur(0px)' }, 26.75, .4, 'power3.out');
+ft('#ab1', { opacity: 0, y: 230, scale: .9 }, { opacity: 1, y: 0, scale: 1 }, 27.25, .6, 'power3.out');
+ft('#ab2', { opacity: 0, y: 150, scale: .9 }, { opacity: 1, y: 0, scale: 1 }, 28.05, .6, 'power3.out');
+ft('#iglow', { opacity: 0 }, { opacity: 1 }, 27.2, .4, 'power1.out');
+ft(['#askQ', '#ab1', '#ab2'], { opacity: 1, y: 0 }, { opacity: 0, y: -34 }, 30.3, .4, 'power2.in');
+ft('#iglow', { opacity: 1 }, { opacity: 0 }, 30.3, .4, 'power1.in');
+
+/* --- 0:31~0:35 파스텔 포트폴리오 + EP 칩 --- */
+go('brA', FRONT, 30.9, .85, 'power3.inOut');
+go('term', BACK, 30.9, .75, 'power2.inOut');
+z(30.9, { brA: 3, term: 2 });
+ft(['#brA .state', '#brA .person'], { opacity: 0 }, { opacity: 1 }, 31.2, .35, 'power2.out');
+ft('#ep', { opacity: 0, y: 22, scale: .9 }, { opacity: 1, y: 0, scale: 1 }, 31.45, .45, 'back.out(1.8)');
+ft(P.cam, { s: 1 }, { s: 1.03 }, 31.0, 3.8, 'sine.inOut');
+
+/* --- 자막: 단어별로 아래에서 위로 + 방향 블러, 나갈 때는 위로 짧게 --- */
+subEls.forEach((el, i) => {
+  const [a, b] = SUBS[i];
+  const words = Array.from(el.children);
+  if (a <= 0) gsap.set(words, { opacity: 1 });
+  else ft(words, { opacity: 0, y: 36, filter: 'blur(10px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', stagger: .07 }, a, .38, 'power3.out');
+  ft(el, { opacity: 1, y: 0, filter: 'blur(0px)' }, { opacity: 0, y: -26, filter: 'blur(6px)' }, b - .2, .2, 'power2.in');
+});
+
+tl.to({}, { duration: .01 }, DURATION - .01);
+
+/* ===================== 매 프레임 그리기 (t의 순수 함수) ===================== */
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const smooth = (a, b, v) => { const x = clamp((v - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
+const ui = {
+  gC: $('#gC'), gP: $('#gP'), gL: $('#gL'), r1: $('#ring1'), r2: $('#ring2'), grain: $('#grain'), world: $('#world'),
+  typed: $('#typed'), caret: $('#caret'), pfill: $('#pfill'), pencil: $('#pencil'),
+  cards: ['A', 'B'].map(k => {
+    const root = $('#br' + k);
+    return { k, pastel: root.querySelector('.page.pastel'), seam: root.querySelector('.seam'), sweep: root.querySelector('.sweep'),
+      before: root.querySelector('.st-before'), after: root.querySelector('.st-after'), rl: root.querySelector('.rl') };
+  }),
+};
+let lastTyped = -1;
+function render(t){
+  /* 배경: 코랄 ↔ 퍼리윙클 빛이 사이트 색을 따라 바뀐다 */
+  const cool = P.bg.cool;
+  ui.gC.style.transform = `translate(${50 * Math.sin(t * .23)}px,${36 * Math.cos(t * .19)}px) scale(${1 + .07 * Math.sin(t * .31)})`;
+  ui.gC.style.opacity = (.95 - .6 * cool).toFixed(3);
+  ui.gP.style.transform = `translate(${-46 * Math.sin(t * .21 + 1)}px,${40 * Math.sin(t * .17)}px) scale(${1 + .07 * Math.cos(t * .27)})`;
+  ui.gP.style.opacity = (.28 + .62 * cool).toFixed(3);
+  ui.gL.style.transform = `translate(${30 * Math.sin(t * .15)}px,0)`;
+  ui.r1.style.transform = `translate(-50%,-50%) rotate(${t * 4}deg)`;
+  ui.r2.style.transform = `translate(-50%,-50%) rotate(${-t * 9}deg)`;
+  const gs = Math.floor(t * 6);
+  ui.grain.style.backgroundPosition = `${(gs * 67) % 240}px ${(gs * 113) % 240}px`;
+
+  /* 카메라: 트윈된 푸시 + 숨쉬기 */
+  const s = P.cam.s * (1 + .004 * Math.sin(t * 1.1));
+  ui.world.style.transform = `translate(0px,${(P.cam.y + 4 * Math.sin(t * .7)).toFixed(2)}px) scale(${s.toFixed(4)})`;
+
+  /* 색 쓸기 (왼쪽 → 오른쪽) */
+  ui.cards.forEach(c => {
+    const p = P[c.k].p;
+    c.pastel.style.clipPath = `inset(0 ${((1 - p) * 100).toFixed(3)}% 0 0)`;
+    const live = Math.sin(Math.PI * clamp(p, 0, 1));
+    c.seam.style.left = (p * 100) + '%';
+    c.seam.style.opacity = live.toFixed(3);
+    c.sweep.style.left = (p * 100) + '%';
+    c.sweep.style.opacity = (live * .9).toFixed(3);
+    const a = smooth(.35, .65, p);
+    c.before.style.opacity = (1 - a).toFixed(3);
+    c.after.style.opacity = a.toFixed(3);
+    c.rl.style.transform = c.k === 'A' ? `rotate(${P.rl.r}deg)` : '';
+    c.rl.style.transformOrigin = '20px 20px';
+  });
+
+  /* 타이핑 (초당 약 4자) */
+  let n = 0;
+  if (t >= TYPE_AT && t < SEND_AT) n = clamp(Math.floor((t - TYPE_AT) * TYPE_CPS) + 1, 0, TYPED.length);
+  if (n !== lastTyped){ ui.typed.textContent = TYPED.slice(0, n).join(''); lastTyped = n; }
+  const typing = t >= TYPE_AT && t < SEND_AT;
+  ui.caret.style.opacity = typing ? 1 : (.5 + .5 * Math.cos(2 * Math.PI * t)).toFixed(3);   // 1초에 1번, 부드럽게
+
+  /* 진행 막대: 속도가 오락가락하는 단조 증가 곡선 */
+  const u = clamp((t - 13.15) / 2.15, 0, 1);
+  const v = clamp(u - Math.sin(2 * Math.PI * u * 3) / (2 * Math.PI * 3) * .6, 0, 1);
+  ui.pfill.style.width = (v * 100).toFixed(2) + '%';
+
+  /* 연필 표시: 1초에 1번 이하로 천천히 깜빡 */
+  const working = t >= 13.15 && t < 15.38;
+  ui.pencil.style.opacity = working ? (.3 + .7 * (.5 + .5 * Math.cos(2 * Math.PI * (t - 13.15)))).toFixed(3) : 0;
+}
+
+/* ===================== 재생기 ===================== */
+const stage = $('#stage');
+let stageScale = 1;
+const fit = () => {
+  stageScale = Math.min(innerWidth / 1080, innerHeight / 1920);
+  stage.style.transform = `translate(-50%,-50%) scale(${stageScale})`;
+};
+addEventListener('resize', fit); fit();
+
+const clock = $('#clock'), scrub = $('#scrub'), btn = $('#btn-play');
+let scrubbing = false;
+(function frame(){
+  const t = tl.time(); render(t);
+  clock.textContent = t.toFixed(2) + 's';
+  if (!scrubbing) scrub.value = String(t / DURATION * 1000);
+  requestAnimationFrame(frame);
+})();
+const toggle = () => {
+  if (tl.paused() || tl.progress() >= 1){ if (tl.progress() >= 1) tl.progress(0); tl.play(); btn.textContent = 'Pause'; }
+  else { tl.pause(); btn.textContent = 'Play'; }
+};
+btn.onclick = toggle;
+$('#btn-restart').onclick = () => { tl.pause(0); tl.play(); btn.textContent = 'Pause'; };
+scrub.addEventListener('pointerdown', () => { scrubbing = true; tl.pause(); btn.textContent = 'Play'; });
+addEventListener('pointerup', () => scrubbing = false);
+scrub.addEventListener('input', () => { tl.pause(); tl.time(scrub.value / 1000 * DURATION); });
+addEventListener('keydown', e => {
+  if (e.code === 'Space'){ e.preventDefault(); toggle(); }
+  if (/^[rR]$/.test(e.key)){ tl.pause(0); tl.play(); }
+  if (/^[hH]$/.test(e.key)) $('#ui').classList.toggle('on');
+});
+if (Q.has('debug')) $('#ui').classList.add('on');
+tl.eventCallback('onComplete', () => { tl.play(0); });        // 기본: 반복
+
+/* 내보내기용: 시간을 정확히 맞추고 즉시 그린다 */
+const seek = t => { tl.pause(); tl.time(t, false); render(t); };
+window.OPENER = { tl, DURATION, seek, ready: false };
+
+/* 한글 글꼴(Noto Sans KR)은 유니코드 구간별로 나뉘어 받아지므로, 화면에 나올 글자를 미리 전부 불러 둔다 */
+const ALLTEXT = SUBS.map(s => s[2]).join('') + document.getElementById('stage').textContent + 'ABCDEFGHIJKLMNOPQRSTUVWXYZ×.~/>+0123456789';
+Promise.all([
+  ...['500', '700', '800'].map(w => document.fonts.load(`${w} 40px "Noto Sans KR"`, ALLTEXT)),
+  ...['500', '700'].map(w => document.fonts.load(`${w} 30px "JetBrains Mono"`, 'my-portfolio/index.html ~>F5CmdR')),
+]).catch(() => {}).then(() => document.fonts.ready).then(() => {
+  fitSubs();
+  seek(0);
+  window.OPENER.ready = true;
+  if (Q.has('t')){ seek(parseFloat(Q.get('t')) || 0); return; }
+  if (!Q.has('clean')) tl.play(0);
+});
+</script>
+</body>
+</html>
