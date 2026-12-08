@@ -200,7 +200,7 @@ AI가 일하는 동안 기다리는 장면만 빨리 감을게요.
 
 [화면] 터미널에 아래를 입력하고 엔터. 처음 실행할 때 나오는 화면은 녹화한 그대로, 아래 순서로 보여준다(`factcheck.md` 샌드박스 기록 v2.1.339 기준. 녹화 버전에서 순서·문구가 다르면 녹화 화면을 따른다).
 1. 화면 색 고르기(`Choose the text style…`) → 엔터. 자막 "화면 색 고르기 = 그냥 엔터"
-2. 로그인 방법 고르기 → 자막 `Select login method → 1. Claude account with subscription`. 브라우저 로그인 장면은 잘라 낸다(타이머는 실제 시간대로 흐름).
+2. 로그인 방법 고르기 → 자막 `Select login method → 1. Claude account with subscription`. 브라우저 로그인 장면은 빨리감기로 넘긴다(타이머 규칙대로 같이 흐름).
 3. 안전 안내(`Security notes` / `Press Enter to continue`) → 엔터. 자막 "안내문은 읽고 엔터"
 4. 폴더 신뢰 화면(`Accessing workspace:` … `❯ No, exit` / `Yes, I trust this folder`). 커서가 놓인 **`❯ No, exit`에 빨간 형광펜** → 화살표 ↓ 한 번 → `Yes, I trust this folder` → 엔터. 자막 `↓ 한 번 → Yes, I trust this folder → 엔터` / `Yes, I trust this folder = 네, 이 폴더를 믿어요`. 기본 선택은 버전마다 바뀔 수 있으니 녹화 화면으로 한 번 더 확인한다.
 
