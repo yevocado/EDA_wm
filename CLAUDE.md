@@ -40,10 +40,11 @@
 | `packaging-writer` | 제목, 썸네일 문구, 설명란, 챕터, 해시태그 |
 | `demo-builder` | 시청자가 따라 할 실습 예제와 샘플 데이터 제작·검증 |
 | `fact-checker` | 대본의 명령어·기능·요금 정보를 공식 문서와 대조 |
+| `tone-checker` | 대본·숏폼·설명란이 사람 말처럼 들리는지(휴먼톤) 검수하고 AI 티·글말·번역투를 구어체로 고침 |
 | `motion-designer` | 숏폼·롱폼용 터미널 카드 모션그래픽(HTML) 제작 |
 
 ## 스킬 (`.claude/skills/`, 자세한 내용은 그 폴더의 README)
 - `yt-*` 11종: 대본 훅, 제목·썸네일 점검, 챕터, 숏폼 후보, 시청 지속 분석 등. 크리에이터 말투는 `channel/voice.md`에서 읽는다.
 - `bang-motion`: HTML + GSAP 모션그래픽과 프레임 단위 MP4 내보내기.
 
-회차 하나의 기본 순서: `curriculum-planner` → `demo-builder` → `script-writer` → `fact-checker` → `shorts-writer` → `packaging-writer` → `motion-designer`.
+회차 하나의 기본 순서: `curriculum-planner` → `demo-builder` → `script-writer` → `fact-checker` → `shorts-writer` → `packaging-writer` → `tone-checker` → `motion-designer`. 휴먼톤 검수에서 바뀐 자막 문구는 모션그래픽에도 맞춘다.
