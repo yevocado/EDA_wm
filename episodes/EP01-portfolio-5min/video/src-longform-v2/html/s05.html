@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EP01 롱폼 장면 2 — 18편 로드맵 (16:9, 10초)</title>
+<!--
+  비개발자 제로베이스 EP.1 · 롱폼 장면 2 "18편 로드맵" (1920×1080, 10초)
+  - 대본: episodes/EP01-portfolio-5min/script.md 86행 [화면] + 89~90행 [멘트]
+    "이 포트폴리오는 18편 동안 계속 자라요. / 마지막엔 AI 챗봇까지 달려요."
+  - curriculum.md "포트폴리오가 자라는 모습" 5단계: 탄생(EP01) → 꾸미기(EP04~08) → 공개(EP09~10) → 기능(EP11~15) → 완성(EP16~18)
+  - 글자와 아이콘만. 아직 만들지 않은 완성본 화면은 그리지 않는다. 현재 위치 = EP01(탄생).
+  - 아이콘은 오리지널 선 그림. 로고·마스코트 없음.
+  - 아래 15%(y 918~1080)는 롱폼 자막 자리로 비워 둠.
+  - 모든 움직임은 GSAP 타임라인 시간 t의 함수 (Date.now / Math.random 없음).
+  - 기본: 열면 바로 재생, 끝나면 반복. Space 일시정지, R 처음부터.
+  - ?debug=1 스크럽 막대 · ?clean=1 자동 재생 안 함(내보내기용) · ?t=5 그 시점에 멈춤
+  - 내보내기 인터페이스: window.OPENER = { tl, DURATION, seek(t), ready }
+-->
+<link rel="stylesheet" href="fonts-ref.css">
+<script src="gsap.min.js"></script>
+<style>
+:root{
+  --ink:#1C1517; --coral:#E2825A; --peri:#8C98F2; --cream:#F6EEE7; --cream-dim:rgba(246,238,231,.62);
+  --kr:'Noto Sans KR',sans-serif; --mono:'JetBrains Mono','Noto Sans KR',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#0E0A0B}
+body{font-family:var(--kr);color:var(--cream);-webkit-font-smoothing:antialiased}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:50% 50%;overflow:hidden;background:var(--ink)}
+
+/* 배경: 웜톤 다크 + 빛 두 개 + 숨 쉬는 점 격자 + 그레인 */
+#bg{position:absolute;inset:0;overflow:hidden;
+  background:radial-gradient(70% 60% at 50% 42%, #2A1F21 0%, rgba(42,31,33,0) 70%),linear-gradient(180deg,#1F1719 0%,#1C1517 55%,#181213 100%)}
+.glow{position:absolute;border-radius:50%;filter:blur(120px);will-change:transform,opacity}
+#gC{left:-200px;top:40px;width:1000px;height:900px;background:radial-gradient(circle,rgba(226,130,90,.5),rgba(226,130,90,0) 68%)}
+#gP{left:1000px;top:60px;width:1100px;height:900px;background:radial-gradient(circle,rgba(140,152,242,.4),rgba(140,152,242,0) 68%)}
+#dots{position:absolute;inset:-60px;opacity:.5;
+  background-image:radial-gradient(circle,rgba(246,238,231,.09) 1.6px,transparent 2px);background-size:48px 48px;
+  -webkit-mask-image:radial-gradient(70% 70% at 50% 45%,#000 30%,transparent 80%);mask-image:radial-gradient(70% 70% at 50% 45%,#000 30%,transparent 80%)}
+#grain{position:absolute;inset:-120px;opacity:.06;mix-blend-mode:overlay;pointer-events:none;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+
+#world{position:absolute;inset:0;transform-origin:960px 540px}
+
+/* 18편 트랙 */
+#track{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:visible}
+.tick{stroke:rgba(246,238,231,.28);stroke-width:4;stroke-linecap:round}
+.band{opacity:0}
+.epEnd{font:500 30px/1 var(--mono);fill:var(--cream-dim)}
+
+/* 단계 노드 */
+.node{position:absolute;top:0;width:300px;margin-left:-150px;display:flex;flex-direction:column;align-items:center;opacity:0;will-change:transform,opacity,filter}
+.disc{position:relative;width:168px;height:168px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-top:276px;
+  background:radial-gradient(100% 100% at 30% 20%,rgba(140,152,242,.16),rgba(140,152,242,0) 60%),linear-gradient(160deg,#33282B,#1F1719);
+  border:2px solid rgba(140,152,242,.55);
+  box-shadow:0 30px 60px rgba(0,0,0,.5),0 8px 18px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.09)}
+.disc svg{width:96px;height:96px;overflow:visible}
+.disc .ring{position:absolute;inset:-14px;border-radius:50%;border:2px solid rgba(140,152,242,.0);pointer-events:none}
+.ic{fill:none;stroke:#C9CFFA;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.icf{fill:rgba(140,152,242,.22)}
+.name{margin-top:26px;font:800 48px/1 var(--kr);letter-spacing:-.01em;color:var(--cream);white-space:nowrap}
+.eps{margin-top:16px;font:500 30px/1 var(--mono);color:var(--cream-dim);white-space:nowrap}
+.stem{width:2px;height:96px;margin-top:18px;background:repeating-linear-gradient(180deg,rgba(140,152,242,.55) 0 8px,transparent 8px 14px)}
+/* 지금 위치 (EP01 탄생) */
+.node.now .disc{border-color:var(--coral);
+  background:radial-gradient(100% 100% at 30% 20%,rgba(226,130,90,.34),rgba(226,130,90,0) 65%),linear-gradient(160deg,#4A3029,#24191A);
+  box-shadow:0 30px 60px rgba(0,0,0,.5),0 0 60px rgba(226,130,90,.45),inset 0 1px 0 rgba(255,255,255,.12)}
+.node.now .ic{stroke:#FFE7DA}
+.node.now .icf{fill:rgba(226,130,90,.45)}
+.node.now .eps{color:#F4A584}
+.node.now .stem{background:repeating-linear-gradient(180deg,rgba(226,130,90,.8) 0 8px,transparent 8px 14px)}
+.node.now .disc .ring{border-color:rgba(226,130,90,.6)}
+
+/* 칩 */
+.chip{position:absolute;display:inline-flex;align-items:center;gap:12px;height:60px;padding:0 26px;border-radius:999px;
+  font:700 32px/1 var(--kr);white-space:nowrap;color:var(--cream);background:rgba(28,21,23,.85);
+  border:2px solid rgba(246,238,231,.18);box-shadow:0 12px 28px rgba(0,0,0,.4);opacity:0;will-change:transform,opacity,filter}
+.chip .d{width:14px;height:14px;border-radius:50%;flex:none}
+.chip::after{content:"";position:absolute;left:50%;bottom:-11px;width:18px;height:18px;margin-left:-9px;transform:rotate(45deg);
+  background:inherit;border-right:2px solid;border-bottom:2px solid;border-color:inherit;border-top-color:transparent;border-left-color:transparent}
+#here{left:200px;top:178px;border-color:rgba(226,130,90,.85)}
+#here .d{background:var(--coral);box-shadow:0 0 12px var(--coral)}
+#bot{left:1631px;top:178px;border-color:rgba(140,152,242,.85)}
+#bot .d{background:var(--peri);box-shadow:0 0 12px var(--peri)}
+
+/* 디버그 패널 (?debug=1) */
+#ui{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:none;align-items:center;gap:14px;padding:11px 18px;border-radius:16px;
+  background:rgba(14,10,11,.92);border:1px solid rgba(255,255,255,.12);font:13px/1 system-ui,sans-serif;color:#C9BFB8;z-index:99}
+#ui.on{display:flex}
+#ui button{background:#33292B;color:#fff;border:none;padding:8px 14px;border-radius:9px;font:inherit;cursor:pointer}
+#scrub{width:360px;accent-color:#E2825A}
+#clock{font-variant-numeric:tabular-nums;min-width:6ch;text-align:right}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bg"><div class="glow" id="gC"></div><div class="glow" id="gP"></div><div id="dots"></div></div>
+
+  <div id="world">
+    <svg id="track" viewBox="0 0 1920 1080">
+      <defs>
+        <linearGradient id="fillG" x1="0" x2="1">
+          <stop offset="0" stop-color="#E2825A"/><stop offset=".12" stop-color="#B98DB0"/><stop offset="1" stop-color="#8C98F2"/>
+        </linearGradient>
+        <radialGradient id="headG"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".35" stop-color="#C9CFFA" stop-opacity=".9"/><stop offset="1" stop-color="#8C98F2" stop-opacity="0"/></radialGradient>
+      </defs>
+      <line id="base" x1="200" y1="760" x2="1720" y2="760" stroke="rgba(246,238,231,.14)" stroke-width="6" stroke-linecap="round"/>
+      <g id="bands"></g>
+      <line id="fill" x1="200" y1="760" x2="200" y2="760" stroke="url(#fillG)" stroke-width="6" stroke-linecap="round" opacity=".85"/>
+      <g id="ticks"></g>
+      <circle id="head" cx="200" cy="760" r="34" fill="url(#headG)" opacity="0"/>
+      <text class="epEnd" id="ep1" x="200" y="822" text-anchor="middle">EP.1</text>
+      <text class="epEnd" id="ep18" x="1720" y="822" text-anchor="middle" opacity="0">EP.18</text>
+    </svg>
+    <div id="nodes"></div>
+    <span class="chip" id="here"><span class="d"></span>지금 여기</span>
+    <span class="chip" id="bot"><span class="d"></span>AI 챗봇</span>
+  </div>
+
+  <div id="grain"></div>
+</div>
+
+<div id="ui">
+  <button id="btn-play">Pause</button><button id="btn-restart">처음</button>
+  <input id="scrub" type="range" min="0" max="1000" value="0"><span id="clock">0.00s</span>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const Q = new URLSearchParams(location.search);
+const DURATION = 10;
+const NS = 'http://www.w3.org/2000/svg';
+
+/* ---------- 18편 트랙: EP n의 x 좌표 ---------- */
+const X0 = 200, X1 = 1720, TY = 760;
+const epX = n => X0 + (n - 1) * (X1 - X0) / 17;
+
+/* ---------- 5단계 (curriculum.md "포트폴리오가 자라는 모습") ---------- */
+const ICONS = {
+  /* 탄생: 파일 한 장 + 새싹 */
+  birth: `<path class="ic icf" d="M24 10h34l18 18v62H24z"/><path class="ic" d="M58 10v18h18"/>
+          <path class="ic" d="M50 78V56"/><path class="ic icf" d="M50 60c-2-10-10-14-18-14 0 9 7 15 18 14z"/><path class="ic icf" d="M50 56c1-10 9-15 18-15 0 10-8 16-18 15z"/>`,
+  /* 꾸미기: 붓 + 물감 방울 */
+  style: `<path class="ic" d="M80 14L50 48"/><path class="ic icf" d="M44 44l12 12-7 7-12-12z"/>
+          <path class="ic icf" d="M37 51c-9 1-14 7-15 14-1 6-5 11-10 13 16 4 31-2 33-16z"/>
+          <circle class="ic icf" cx="74" cy="72" r="9"/>`,
+  /* 공개: 지구본 */
+  public: `<circle class="ic icf" cx="50" cy="50" r="36"/><ellipse class="ic" cx="50" cy="50" rx="15" ry="36"/>
+           <path class="ic" d="M14 50h72M20 32h60M20 68h60"/>`,
+  /* 기능: 톱니바퀴 (아래 JS가 이빨을 그림) */
+  feature: `<g id="gear"><g class="teeth"></g><circle class="ic icf" cx="50" cy="50" r="26"/><circle class="ic" cx="50" cy="50" r="10"/></g>`,
+  /* 완성: 말풍선 + 입력 중 점 3개 (AI 챗봇) */
+  done: `<path class="ic icf" d="M18 20h64a8 8 0 0 1 8 8v36a8 8 0 0 1-8 8H44l-16 14v-14H18a8 8 0 0 1-8-8V28a8 8 0 0 1 8-8z"/>
+         <circle class="tdot" cx="32" cy="46" r="6" fill="#C9CFFA"/><circle class="tdot" cx="50" cy="46" r="6" fill="#C9CFFA"/><circle class="tdot" cx="68" cy="46" r="6" fill="#C9CFFA"/>`,
+};
+const STAGES = [
+  { id: 'birth',   name: '탄생',   eps: 'EP01',     a: 1,  b: 1,  x: epX(1),   now: true },
+  { id: 'style',   name: '꾸미기', eps: 'EP04~08',  a: 4,  b: 8,  x: epX(6) },
+  { id: 'public',  name: '공개',   eps: 'EP09~10',  a: 9,  b: 10, x: epX(9.5) },
+  { id: 'feature', name: '기능',   eps: 'EP11~15',  a: 11, b: 15, x: epX(13) },
+  { id: 'done',    name: '완성',   eps: 'EP16~18',  a: 16, b: 18, x: epX(17) },
+];
+STAGES.forEach(s => {
+  const el = document.createElement('div');
+  el.className = 'node' + (s.now ? ' now' : '');
+  el.id = 'n-' + s.id;
+  el.style.left = s.x + 'px';
+  el.innerHTML = `<div class="disc"><span class="ring"></span><svg viewBox="0 0 100 100">${ICONS[s.id]}</svg></div>
+    <div class="name">${s.name}</div><div class="eps">${s.eps}</div><div class="stem"></div>`;
+  $('#nodes').appendChild(el);
+  /* 트랙 위 단계 구간 막대 */
+  const r = document.createElementNS(NS, 'rect');
+  const x = epX(s.a) - 22, w = epX(s.b) - epX(s.a) + 44;
+  Object.entries({ x, y: TY - 13, width: w, height: 26, rx: 13, class: 'band', id: 'band-' + s.id,
+    fill: s.now ? 'rgba(226,130,90,.55)' : 'rgba(140,152,242,.22)', stroke: s.now ? '#E2825A' : 'rgba(140,152,242,.7)', 'stroke-width': 2 })
+    .forEach(([k, v]) => r.setAttribute(k, v));
+  $('#bands').appendChild(r);
+});
+/* 톱니 8개 */
+for (let i = 0; i < 8; i++){
+  const r = document.createElementNS(NS, 'rect');
+  Object.entries({ x: 42, y: 8, width: 16, height: 18, rx: 4, class: 'ic icf', transform: `rotate(${i * 45} 50 50)` }).forEach(([k, v]) => r.setAttribute(k, v));
+  $('#gear .teeth').appendChild(r);
+}
+/* 눈금 18개 */
+const ticks = [];
+for (let n = 1; n <= 18; n++){
+  const l = document.createElementNS(NS, 'line');
+  Object.entries({ x1: epX(n), x2: epX(n), y1: TY - 30, y2: TY - 18, class: 'tick' }).forEach(([k, v]) => l.setAttribute(k, v));
+  $('#ticks').appendChild(l); ticks.push(l);
+}
+
+/* ===================== 타임라인 ===================== */
+const tl = gsap.timeline({ paused: true });
+const P = { cam: { s: 1.3, x: 548, y: -6 }, head: { n: 1 } };
+const ft = (target, from, to, at, dur, ease = 'power2.inOut') =>
+  tl.fromTo(target, from, Object.assign({}, to, { duration: dur, ease, immediateRender: false }), at);
+gsap.set(['#here', '#bot'], { xPercent: -50 });
+
+const HEAD_A = 1.0, HEAD_B = 4.4;                          // 머리 점이 EP1 → EP18 (선형, 편당 0.2초)
+const tAtEp = n => HEAD_A + (n - 1) / 17 * (HEAD_B - HEAD_A);
+const pop = (sel, at) => ft(sel, { opacity: 0, y: 40, scale: .7, filter: 'blur(10px)' }, { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }, at, .55, 'back.out(1.7)');
+
+/* 0~1.0 지금 위치: 탄생(EP01)에 가까이 */
+pop('#n-birth', 0);
+ft('#band-birth', { opacity: 0 }, { opacity: 1 }, .1, .4, 'power1.out');
+ft('#here', { opacity: 0, y: 24, scale: .9, filter: 'blur(8px)' }, { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }, .45, .45, 'back.out(2)');
+
+/* 1.0~4.4 "18편 동안 계속 자라요" — 머리 점이 트랙을 따라가며 단계가 하나씩 돋아남, 카메라는 넓게 */
+ft('#head', { opacity: 0 }, { opacity: 1 }, HEAD_A - .15, .2, 'power1.out');
+ft(P.head, { n: 1 }, { n: 18 }, HEAD_A, HEAD_B - HEAD_A, 'none');
+ft(P.cam, { s: 1.3, x: 548, y: -6 }, { s: 1, x: 0, y: 0 }, .9, 3.2, 'power2.inOut');
+STAGES.slice(1).forEach(s => {
+  pop('#n-' + s.id, tAtEp(s.a) - .05);
+  ft('#band-' + s.id, { opacity: 0 }, { opacity: 1 }, tAtEp(s.a), (s.b - s.a) * .2 + .25, 'power1.out');
+});
+ft('#ep18', { opacity: 0, y: 12 }, { opacity: 1, y: 0 }, HEAD_B - .1, .4, 'power2.out');
+ft('#head', { opacity: 1 }, { opacity: 0 }, HEAD_B + .1, .5, 'power1.in');
+ft('#fill', { opacity: .85 }, { opacity: .3 }, HEAD_B + .1, .8, 'power1.inOut');   // 앞으로 갈 길은 흐리게, 지금은 EP01
+
+/* 5.0~7.4 "마지막엔 AI 챗봇까지" — 완성 단계로 다가가 말풍선이 입력 중 */
+ft(P.cam, { s: 1, x: 0, y: 0 }, { s: 1.32, x: -560, y: -12 }, 4.9, 1.2, 'power3.inOut');
+ft('#n-done .disc', { scale: 1 }, { scale: 1.1 }, 5.5, .45, 'back.out(2)');
+ft('#n-done .ring', { opacity: 0, scale: .9 }, { opacity: 1, scale: 1 }, 5.5, .5, 'power2.out');
+ft('#bot', { opacity: 0, y: 24, scale: .9, filter: 'blur(8px)' }, { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }, 5.65, .45, 'back.out(2)');
+
+/* 7.4~10 다시 전체 → 지금 위치(탄생)로 시선 */
+ft(P.cam, { s: 1.32, x: -560, y: -12 }, { s: 1, x: 0, y: 0 }, 7.4, 1.3, 'power3.inOut');
+ft('#n-done .disc', { scale: 1.1 }, { scale: 1 }, 7.4, .8, 'power2.inOut');
+ft('#n-done .ring', { opacity: 1 }, { opacity: 0 }, 7.4, .6, 'power1.in');
+ft('#n-birth .disc', { scale: 1 }, { scale: 1.08 }, 8.5, .45, 'back.out(2)');
+ft('#n-birth .disc', { scale: 1.08 }, { scale: 1 }, 9.0, .6, 'power2.inOut');
+ft('#here', { y: 0 }, { y: -10 }, 8.5, .45, 'power2.out');
+ft('#here', { y: -10 }, { y: 0 }, 9.0, .6, 'power2.inOut');
+ft(P.cam, { s: 1 }, { s: 1.025 }, 8.7, 1.3, 'sine.inOut');
+
+tl.to({}, { duration: .01 }, DURATION - .01);
+$('#n-done .ring').style.borderColor = 'rgba(140,152,242,.75)';
+
+/* ===================== 매 프레임 그리기 (t의 순수 함수) ===================== */
+const ui = { gC: $('#gC'), gP: $('#gP'), dots: $('#dots'), grain: $('#grain'), world: $('#world'),
+  fill: $('#fill'), head: $('#head'), gear: $('#gear'), tdots: $$('.tdot'), birthRing: $('#n-birth .ring') };
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+function render(t){
+  ui.gC.style.transform = `translate(${50 * Math.sin(t * .35)}px,${34 * Math.cos(t * .3)}px) scale(${1 + .06 * Math.sin(t * .45)})`;
+  ui.gP.style.transform = `translate(${-44 * Math.sin(t * .32 + 1)}px,${30 * Math.sin(t * .28)}px) scale(${1 + .06 * Math.cos(t * .4)})`;
+  ui.dots.style.transform = `translate(${(-t * 6) % 48}px,0)`;
+  ui.dots.style.opacity = (.42 + .12 * Math.sin(t * .8)).toFixed(3);
+  const gs = Math.floor(t * 6);
+  ui.grain.style.backgroundPosition = `${(gs * 67) % 240}px ${(gs * 113) % 240}px`;
+
+  const s = P.cam.s * (1 + .003 * Math.sin(t * 1.1));
+  ui.world.style.transform = `translate(${P.cam.x.toFixed(2)}px,${(P.cam.y + 3 * Math.sin(t * .7)).toFixed(2)}px) scale(${s.toFixed(4)})`;
+
+  /* 머리 점 + 지나간 트랙 채우기 + 지나간 눈금 밝히기 */
+  const n = P.head.n, hx = epX(n);
+  ui.fill.setAttribute('x2', hx.toFixed(2));
+  ui.head.setAttribute('cx', hx.toFixed(2));
+  ui.head.setAttribute('r', (30 + 4 * Math.sin(t * 3)).toFixed(2));
+  ticks.forEach((l, i) => {
+    const lit = clamp((n - (i + 1)) * 3 + 1, 0, 1) * (t >= HEAD_A - .2 || i === 0 ? 1 : 0);
+    l.style.stroke = lit > 0 ? `rgba(${i === 0 ? '244,165,132' : '201,207,250'},${(.28 + .62 * lit).toFixed(3)})` : '';
+  });
+
+  /* 기능: 톱니가 천천히 돈다 */
+  ui.gear.setAttribute('transform', `rotate(${(t * 24).toFixed(2)} 50 50)`);
+
+  /* 완성: 입력 중 점 3개 (1초에 한 바퀴, 5.7초부터) */
+  ui.tdots.forEach((d, i) => {
+    const k = t >= 5.7 ? Math.max(0, Math.sin(2 * Math.PI * (t - 5.7) - i * .9)) : 0;
+    d.setAttribute('cy', (46 - 8 * k).toFixed(2));
+    d.setAttribute('opacity', (.55 + .45 * k).toFixed(3));
+  });
+
+  /* 지금 위치 고리: 2.5초에 한 번 부드럽게 숨 쉼 */
+  const br = .5 + .5 * Math.sin(2 * Math.PI * t / 2.5);
+  ui.birthRing.style.opacity = (.35 + .5 * br).toFixed(3);
+  ui.birthRing.style.transform = `scale(${(1 + .05 * br).toFixed(4)})`;
+}
+
+/* ===================== 재생기 ===================== */
+const stage = $('#stage');
+const fit = () => { stage.style.transform = `translate(-50%,-50%) scale(${Math.min(innerWidth / 1920, innerHeight / 1080)})`; };
+addEventListener('resize', fit); fit();
+const clock = $('#clock'), scrub = $('#scrub'), btn = $('#btn-play');
+let scrubbing = false;
+(function frame(){
+  const t = tl.time(); render(t);
+  clock.textContent = t.toFixed(2) + 's';
+  if (!scrubbing) scrub.value = String(t / DURATION * 1000);
+  requestAnimationFrame(frame);
+})();
+const toggle = () => {
+  if (tl.paused() || tl.progress() >= 1){ if (tl.progress() >= 1) tl.progress(0); tl.play(); btn.textContent = 'Pause'; }
+  else { tl.pause(); btn.textContent = 'Play'; }
+};
+btn.onclick = toggle;
+$('#btn-restart').onclick = () => { tl.pause(0); tl.play(); btn.textContent = 'Pause'; };
+scrub.addEventListener('pointerdown', () => { scrubbing = true; tl.pause(); btn.textContent = 'Play'; });
+addEventListener('pointerup', () => scrubbing = false);
+scrub.addEventListener('input', () => { tl.pause(); tl.time(scrub.value / 1000 * DURATION); });
+addEventListener('keydown', e => {
+  if (e.code === 'Space'){ e.preventDefault(); toggle(); }
+  if (/^[rR]$/.test(e.key)){ tl.pause(0); tl.play(); }
+  if (/^[hH]$/.test(e.key)) $('#ui').classList.toggle('on');
+});
+if (Q.has('debug')) $('#ui').classList.add('on');
+tl.eventCallback('onComplete', () => { tl.play(0); });
+
+const seek = t => { tl.pause(); tl.time(t, false); render(t); };
+window.OPENER = { tl, DURATION, seek, ready: false };
+
+const ALLTEXT = document.getElementById('stage').textContent;
+Promise.all([
+  ...['500', '700', '800'].map(w => document.fonts.load(`${w} 40px "Noto Sans KR"`, ALLTEXT)),
+  document.fonts.load('500 30px "JetBrains Mono"', 'EP.0123456789~'),
+]).catch(() => {}).then(() => document.fonts.ready).then(() => {
+  seek(0);
+  window.OPENER.ready = true;
+  if (Q.has('t')){ seek(parseFloat(Q.get('t')) || 0); return; }
+  if (!Q.has('clean')) tl.play(0);
+});
+</script>
+<script>window.SPEC={"id": "s05", "D": 10.0, "tail": 0.4, "t0": 41.3, "lines": [{"s": 0.65, "e": 3.789, "text": "이 포트폴리오는 18편 동안 계속 자라요.", "g": null}, {"s": 4.6, "e": 6.806, "text": "마지막엔 AI 챗봇까지 달려요.", "g": null}], "cues": [[0.65, 4.239, ["이 포트폴리오는 18편 동안 계속 자라요."]], [4.6, 7.256, ["마지막엔 AI 챗봇까지 달려요."]]], "chapter": null, "rec": false, "pip": false, "enter": "blur", "exit": "blur", "cool": 0.3, "env": [], "warp": [[0.0, 0.0], [0.65, 0.1], [4.6, 4.6], [10.0, 10.0]]};</script>
+<script src="ref-overlay.js"></script>
+</body>
+</html>

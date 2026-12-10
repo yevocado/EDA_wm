@@ -1,0 +1,11 @@
+@font-face{font-family:'Noto Sans KR';font-weight:500;src:url(../../fonts/NotoSansKR-500.ttf)}
+@font-face{font-family:'Noto Sans KR';font-weight:700;src:url(../../fonts/NotoSansKR-700.ttf)}
+@font-face{font-family:'Noto Sans KR';font-weight:800;src:url(../../fonts/NotoSansKR-700.ttf)}
+@font-face{font-family:'Noto Sans KR';font-weight:900;src:url(../../fonts/NotoSansKR-700.ttf)}
+@font-face{font-family:'JetBrains Mono';font-weight:500;src:url(../../fonts/JetBrainsMono-500.ttf)}
+@font-face{font-family:'JetBrains Mono';font-weight:700;src:url(../../fonts/JetBrainsMono-700.ttf)}
+#ovr{position:absolute;inset:0;pointer-events:none;z-index:60}
+#ovr .sub{position:absolute;bottom:42px;left:50%;transform:translateX(-50%);width:1400px;text-align:center;
+  font:700 46px/1.38 'Noto Sans KR',sans-serif;letter-spacing:-.005em;color:#fff;opacity:0;
+  -webkit-text-stroke:5px rgba(18,12,13,.62);paint-order:stroke fill;
+  text-shadow:0 2px 10px rgba(0,0,0,.55),0 6px 26px rgba(0,0,0,.35)}
