@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>김하늘 | Portfolio</title>
+  <meta name="description" content="숫자 속에서 이야기를 찾는 데이터 분석가 김하늘의 포트폴리오" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    :root {
+      --bg: #fcfaff;
+      --surface: #ffffff;
+      --text: #3d3850;
+      --muted: #7f7891;
+      --border: #ebe5f5;
+      --accent: #7563c4;          /* 글자용 라벤더 (읽기 쉬운 진하기) */
+      --accent-soft: #f0ebff;
+      --pastel-lavender: #ddd3fb;
+      --pastel-pink: #ffd9e8;
+      --pastel-peach: #ffe4d1;
+      --pastel-mint: #d3f2e4;
+      --pastel-sky: #d6ebfb;
+      --radius: 20px;
+      --max: 1040px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1c1926;
+        --surface: #25212f;
+        --text: #f3effa;
+        --muted: #b2aac4;
+        --border: #363048;
+        --accent: #c9bcfd;
+        --accent-soft: #2f2846;
+        --pastel-lavender: #c9bcfd;
+      }
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+
+    body {
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+      word-break: keep-all;
+      overflow-x: clip;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .container { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
+
+    /* Nav */
+    .nav {
+      position: sticky; top: 0; z-index: 10;
+      background: color-mix(in srgb, var(--bg) 80%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner { display: flex; justify-content: space-between; align-items: center; height: 64px; }
+    .logo { font-weight: 800; font-size: 1.25rem; letter-spacing: -0.02em; }
+    .logo span { color: var(--accent); }
+    .nav nav { display: flex; gap: 28px; }
+    .nav nav a { color: var(--muted); font-size: 0.95rem; font-weight: 500; transition: color .2s; }
+    .nav nav a:hover { color: var(--text); }
+
+    /* Hero */
+    .hero { padding: 120px 24px 100px; position: relative; }
+    .hero::before {
+      content: ""; position: absolute; inset: 40px -80px auto auto; width: 420px; height: 420px; z-index: -1;
+      background:
+        radial-gradient(circle at 30% 30%, var(--pastel-pink), transparent 60%),
+        radial-gradient(circle at 70% 60%, var(--pastel-sky), transparent 60%),
+        radial-gradient(circle at 40% 80%, var(--pastel-mint), transparent 55%);
+      filter: blur(40px); opacity: .75; pointer-events: none;
+    }
+    .eyebrow {
+      display: inline-block; font-size: 0.85rem; font-weight: 600; color: var(--accent);
+      background: var(--accent-soft); padding: 6px 14px; border-radius: 999px; margin-bottom: 24px;
+    }
+    .hero h1 {
+      font-size: clamp(2.2rem, 5.5vw, 3.8rem); line-height: 1.25;
+      letter-spacing: -0.035em; font-weight: 800;
+    }
+    .hero h1 em { font-style: normal; color: var(--accent); }
+    .lead { margin-top: 24px; font-size: 1.15rem; color: var(--muted); max-width: 540px; }
+    .hero-actions { display: flex; gap: 12px; margin-top: 40px; flex-wrap: wrap; }
+
+    .btn {
+      display: inline-block; padding: 14px 26px; border-radius: 12px;
+      font-weight: 600; font-size: 0.95rem; transition: transform .2s, border-color .2s;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary { background: var(--pastel-lavender); color: #3d3850; }
+    .btn-ghost { border: 1px solid var(--border); background: var(--surface); }
+    .btn-ghost:hover { border-color: var(--accent); }
+
+    /* Sections */
+    .section { padding: 80px 24px; }
+    .section-title {
+      font-size: 1.75rem; font-weight: 800; letter-spacing: -0.02em;
+      margin-bottom: 40px; display: flex; align-items: baseline; gap: 12px;
+    }
+    .section-title span { font-size: 0.95rem; color: var(--accent); font-weight: 700; }
+
+    /* About */
+    .about-grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: 56px; }
+    .about-text p { font-size: 1.08rem; margin-bottom: 18px; }
+    .about-side h3 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 16px; }
+
+    .tags { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
+    .tags li {
+      font-size: 0.88rem; font-weight: 500; padding: 6px 14px;
+      border: 1px solid var(--border); border-radius: 999px; background: var(--surface);
+    }
+    .tags.small li { font-size: 0.78rem; padding: 4px 10px; border-color: transparent; background: var(--accent-soft); color: var(--accent); }
+
+    /* Projects */
+    .projects { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      overflow: hidden; display: flex; flex-direction: column;
+      transition: transform .25s, box-shadow .25s, border-color .25s;
+    }
+    .card:hover {
+      transform: translateY(-6px); border-color: var(--accent);
+      box-shadow: 0 18px 40px -18px color-mix(in srgb, var(--accent) 35%, transparent);
+    }
+    .card-thumb { aspect-ratio: 16 / 10; display: grid; place-items: center; font-size: 3rem; }
+    .thumb-1 { background: linear-gradient(135deg, #ffe4d1, #fff3ea); }
+    .thumb-2 { background: linear-gradient(135deg, #ffd9e8, #ece4ff); }
+    .thumb-3 { background: linear-gradient(135deg, #d3f2e4, #d6ebfb); }
+    .card-body { padding: 24px; display: flex; flex-direction: column; gap: 14px; flex: 1; }
+    .card-body h3 { font-size: 1.15rem; letter-spacing: -0.01em; }
+    .card-body p { font-size: 0.93rem; color: var(--muted); flex: 1; }
+    .card-links { display: flex; gap: 18px; font-size: 0.9rem; font-weight: 600; }
+    .card-links a:hover { color: var(--accent); }
+
+    /* Contact */
+    .contact {
+      text-align: center; padding: 56px 24px; border-radius: var(--radius); color: #3d3850;
+      background: linear-gradient(135deg, var(--pastel-pink), var(--pastel-lavender) 50%, var(--pastel-sky));
+    }
+    .contact p { color: #5f5873 !important; }
+    .contact p { color: var(--muted); }
+    .contact-mail {
+      display: inline-block; margin: 16px 0 28px; font-size: clamp(1.4rem, 3.5vw, 2rem);
+      font-weight: 800; letter-spacing: -0.02em; border-bottom: 2px solid #7563c4;
+    }
+    .socials { display: flex; justify-content: center; gap: 24px; }
+    .socials a { color: #5f5873; font-weight: 500; transition: color .2s; }
+    .socials a:hover { color: #3d3850; }
+
+    /* Footer */
+    .footer { padding: 40px 24px; text-align: center; color: var(--muted); font-size: 0.85rem; }
+
+    /* Reveal animation */
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s ease; }
+    .reveal.visible { opacity: 1; transform: none; }
+    @media (prefers-reduced-motion: reduce) {
+      .reveal { opacity: 1; transform: none; transition: none; }
+      html { scroll-behavior: auto; }
+    }
+
+    /* Responsive */
+    @media (max-width: 860px) {
+      .projects { grid-template-columns: 1fr 1fr; }
+      .about-grid { grid-template-columns: 1fr; gap: 32px; }
+    }
+    @media (max-width: 580px) {
+      .projects { grid-template-columns: 1fr; }
+      .nav nav { gap: 18px; }
+      .hero { padding: 80px 24px 64px; }
+      .section { padding: 56px 24px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="container nav-inner">
+      <a href="#top" class="logo">김하늘<span>.</span></a>
+      <nav>
+        <a href="#about">소개</a>
+        <a href="#projects">프로젝트</a>
+        <a href="#contact">연락처</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero container">
+      <p class="eyebrow">Data Analyst</p>
+      <h1>안녕하세요,<br />숫자 속에서 <em>이야기</em>를 찾는<br />데이터 분석가 김하늘입니다.</h1>
+      <p class="lead">데이터를 정리하고 들여다보면서, 바로 실행할 수 있는 답을 찾는 일을 합니다.</p>
+      <div class="hero-actions">
+        <a href="#projects" class="btn btn-primary">프로젝트 보기</a>
+        <a href="#contact" class="btn btn-ghost">연락하기</a>
+      </div>
+    </section>
+
+    <!-- About -->
+    <section id="about" class="section container reveal">
+      <h2 class="section-title"><span>01</span> 자기소개</h2>
+      <div class="about-grid">
+        <div class="about-text">
+          <p>
+            매출 기록, 주문 내역, 설문 응답처럼 흩어진 숫자에는 저마다 이야기가 숨어 있다고 생각합니다.
+            저는 그 이야기를 찾아서 누구나 이해할 수 있는 말과 그림으로 풀어내는 일을 좋아합니다.
+          </p>
+          <p>
+            분석 결과가 보고서에서 끝나지 않고 "그래서 무엇을 하면 되는지"로 이어지도록,
+            질문을 먼저 분명히 하고 데이터를 살펴봅니다.
+          </p>
+        </div>
+        <div class="about-side">
+          <h3>사용 도구</h3>
+          <ul class="tags">
+            <li>Excel</li><li>피벗 테이블</li><li>SQL</li>
+            <li>Google Sheets</li><li>Python</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Projects -->
+    <section id="projects" class="section container reveal">
+      <h2 class="section-title"><span>02</span> 프로젝트</h2>
+      <div class="projects">
+        <article class="card">
+          <div class="card-thumb thumb-1">☕</div>
+          <div class="card-body">
+            <h3>매출 대시보드</h3>
+            <p>동네 카페의 1년 치 매출 데이터를 분석해 요일별·시간대별 인기 메뉴를 찾았습니다.</p>
+            <ul class="tags small"><li>Excel</li><li>피벗 테이블</li></ul>
+            <div class="card-links">
+              <a href="#" target="_blank" rel="noopener">자세히 보기 ↗</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-thumb thumb-2">🛒</div>
+          <div class="card-body">
+            <h3>고객 이탈 분석</h3>
+            <p>온라인 쇼핑몰 주문 기록에서 이탈하기 쉬운 고객의 특징을 찾아 쿠폰 발송 대상을 정했습니다.</p>
+            <ul class="tags small"><li>SQL</li></ul>
+            <div class="card-links">
+              <a href="#" target="_blank" rel="noopener">자세히 보기 ↗</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-thumb thumb-3">📋</div>
+          <div class="card-body">
+            <h3>설문 리포트</h3>
+            <p>고객 설문 500건을 분석해 만족도에 영향을 주는 요인 3가지를 찾았습니다.</p>
+            <ul class="tags small"><li>Google Sheets</li><li>Python</li></ul>
+            <div class="card-links">
+              <a href="#" target="_blank" rel="noopener">자세히 보기 ↗</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact" class="section container reveal">
+      <h2 class="section-title"><span>03</span> 연락처</h2>
+      <div class="contact">
+        <p>새로운 기회나 협업 제안은 언제든 환영합니다.</p>
+        <a class="contact-mail" href="mailto:hello@example.com">hello@example.com</a>
+        <div class="socials">
+          <a href="https://github.com/" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://www.linkedin.com/" target="_blank" rel="noopener">LinkedIn</a>
+          <a href="#" target="_blank" rel="noopener">Blog</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer container">
+    <p>© <span id="year"></span> 김하늘. All rights reserved.</p>
+  </footer>
+
+  <script>
+    // 푸터 연도 자동 표시
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    // 스크롤 시 섹션이 부드럽게 나타나는 효과
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12 }
+    );
+    document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+  </script>
+</body>
+</html>

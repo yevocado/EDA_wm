@@ -1,0 +1,27 @@
+  - 이미 열어둔 상태에서 제가 내용을 고치면, 브라우저에서 F5를 눌러 새로고침해야 바뀐 내용이 보여요.
+                                                                                                    
+✻ Brewed for 4s · done 오후 2:00                                                                    
+                                                                                                    
+────────────────────────────────────────────────────────────────────────────────────────────────────
+  Rewind                                                                                            
+                                                                                                    
+  Restore to the point before you sent this message:                                                
+                                                                                                    
+  │ 색을 파스텔톤으로 바꿔줘                                                                        
+  │ (4m ago)                                                                                        
+                                                                                                    
+  The conversation goes back to before this message.                                                
+  The code will be restored +27 -46 in index.html.                                                  
+                                                                                                    
+  ❯ 1. Restore code and conversation                                                                
+    2. Restore conversation                                                                         
+    3. Restore code                                                                                 
+    4. Summarize from here                                                                          
+  ↓ 5. Summarize up to here                                                                         
+                                                                                                    
+  ⚠ Restored files go back whole, losing later changes by anyone. Bash changes to other files are   
+  not undone.                                                                                       
+  enter to confirm · esc to go back                                                                 
+                                                                                                    
+                                                                                                    
+                                                                                                    

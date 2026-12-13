@@ -1,0 +1,46 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="xterm.css">
+<style>
+@font-face{font-family:'JBM';src:url(JetBrainsMono-500.ttf)}
+@font-face{font-family:'D2';font-weight:400;src:url(D2Coding.ttf)}
+@font-face{font-family:'D2';font-weight:700;src:url(D2CodingBold.ttf)}
+@font-face{font-family:'NKR';font-weight:500;src:url(NotoSansKR-500.ttf)}
+@font-face{font-family:'NKR';font-weight:700;src:url(NotoSansKR-700.ttf)}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#161112}
+#panel{position:absolute;inset:0;background:#161112;border-radius:22px;overflow:hidden;box-shadow:inset 0 0 0 1.5px rgba(246,238,231,.10)}
+#bar{height:54px;display:flex;align-items:center;gap:14px;padding:0 24px;background:#1F181A;border-bottom:1px solid rgba(246,238,231,.07);font:500 20px 'NKR';color:rgba(246,238,231,.62)}
+.dots{display:flex;gap:9px}.dots i{width:13px;height:13px;border-radius:50%;background:#E2825A;display:block}.dots i:nth-child(2){background:#6b5a55}.dots i:nth-child(3){background:#8C98F2}
+#title b{color:#F6EEE7;font-weight:700;margin-right:10px}
+#ff{margin-left:auto;display:flex;align-items:center;gap:8px;padding:5px 14px;border-radius:999px;background:rgba(140,152,242,.16);color:#B3BCFA;font:700 19px 'JBM','NKR';opacity:0}
+#ff svg{width:22px;height:18px}
+#wrap{position:absolute;left:26px;top:74px}
+.xterm-viewport{background:transparent!important;overflow:hidden!important}
+.xterm .xterm-screen{background:transparent}
+</style></head><body>
+<div id="panel"><div id="bar"><div class="dots"><i></i><i></i><i></i></div><div id="title"><b>터미널</b>my-portfolio</div>
+<div id="ff"><svg viewBox="0 0 30 24"><path d="M3 4l11 8-11 8zM16 4l11 8-11 8z" fill="#8C98F2"/></svg><span id="ffx">×8</span></div></div>
+<div id="wrap"><div id="term"></div></div></div>
+<script src="xterm.js"></script><script src="addon-unicode11.js"></script>
+<script>
+let term, EV = [], idx = 0;
+async function setup(cast, fontSize){
+  await document.fonts.load('20px JBM'); await document.fonts.load('400 20px D2', '가a'); await document.fonts.load('700 20px D2', '가a'); await document.fonts.load('500 20px NKR'); await document.fonts.load('700 20px NKR');
+  const lines = cast.trim().split('\n'); const head = JSON.parse(lines[0]);
+  EV = lines.slice(1).map(l => JSON.parse(l)).filter(e => e[1] === 'o');
+  term = new Terminal({ cols: head.width, rows: head.height, fontFamily: 'D2, JBM, monospace', fontWeightBold: 700, fontSize, lineHeight: 1.0, allowProposedApi: true,
+    theme: { background: '#161112', foreground: '#EDE6E1', cursor: '#EDE6E1', cursorAccent: '#161112' }, cursorBlink: false, scrollback: 0, customGlyphs: true });
+  term.loadAddon(new Unicode11Addon.Unicode11Addon()); term.unicode.activeVersion = '11';
+  term.open(document.getElementById('term'));
+  const sc = document.querySelector('.xterm-screen');
+  return { w: sc.offsetWidth, h: sc.offsetHeight };
+}
+function write(s){ return new Promise(r => term.write(s, r)); }
+async function feedTo(t, ff){
+  let buf = '';
+  while (idx < EV.length && EV[idx][0] <= t){ buf += EV[idx][2]; idx++; }
+  if (buf) await write(buf);
+  const f = document.getElementById('ff');
+  f.style.opacity = ff > 1 ? 1 : 0; document.getElementById('ffx').textContent = '×' + ff;
+  await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+}
+</script></body></html>
